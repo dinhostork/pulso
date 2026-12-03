@@ -1,6 +1,6 @@
 # Opinion Core (Phase 4)
 
-Status: proposed until the listed implementation issues land. This phase adds
+Status: implemented; see the [Phase 4 acceptance record](../acceptance/phase-4-opinion-core.md) for verification and device limitations. This phase adds
 participant-authored discussion. It does not publish the Pulse distribution,
 Perspective groupings, ranking, sharing, profile pages or recommendation.
 
@@ -21,7 +21,7 @@ name; `null` is permitted after operator reset and is rendered as “Pulso
 member”. Before an initial publish or reply, prompt for a name if absent.
 The authenticated user's private `/me` retains `username` and adds
 `display_name`. Issue #55 implements this Accounts contract via private GET
-and PATCH endpoints; the discussion APIs will use only the public display name.
+and PATCH endpoints; the discussion APIs use only the public display name.
 
 ## Lifecycle and database rules
 
@@ -78,7 +78,7 @@ News exposes `lock_story_for_participation` and `story_participation_state` in
 write path acquires PostgreSQL `FOR SHARE` on the Story before checking active
 status and membership. The read path obtains status and membership in one
 query and does not lock. Neither path exposes HTTP. The coupling between a
-published Opinion and an active Position is enforced by the later service
+published Opinion and an active Position is enforced by the participation service
 (#58), not by these tables.
 
 ### Cross-entity effects
