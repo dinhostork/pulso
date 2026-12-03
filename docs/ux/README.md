@@ -771,3 +771,11 @@ moderated and deleted states without leaking hidden content. Do not use
 “grouped with similar opinions”: grouping is not available. Pulse
 percentages, counts by position, “most relevant”, sharing, contributing
 factors, position-change reasons and public profiles are outside this phase.
+
+
+### Represents me copy
+
+Use “Represents me” for the argument, not the author's position. Show
+plain-language helper text such as “This argument represents my view. This is
+not a vote.” If the argument was edited, explain that the mark refers to the
+previous version and can be removed and added again for the new version.

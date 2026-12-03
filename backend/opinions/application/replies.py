@@ -1,30 +1,15 @@
 """Flat Reply transactions, with the lock order Story → Opinion → Reply."""
 
 from django.contrib.auth import get_user_model
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from news.application.story_read import lock_story_for_participation
+from opinions.application.opinion_locks import lock_opinion_for_discussion
 from opinions.application.participation import ParticipationError
 from opinions.domain.lifecycle import ContentState
 from opinions.models import ContentReport, Opinion, Reply, ReportResolution, ReportState
 
 _REPLY_REQUEST_UNIQUE = "opinions_reply_author_request_uniq"
-
-
-def _lock_parent(opinion_id, story_id):
-    """Take a shared parent lock so removal cannot overtake a reply."""
-    lock_story_for_participation(story_id)
-    fields = Opinion._meta
-    quote = connection.ops.quote_name
-    table, pk = quote(fields.db_table), quote(fields.pk.column)
-    state = quote(fields.get_field("state").column)
-    with connection.cursor() as cursor:
-        cursor.execute(f"SELECT {state} FROM {table} WHERE {pk} = %s FOR SHARE", [opinion_id])
-        parent = cursor.fetchone()
-    if parent is None:
-        raise ParticipationError("opinion_not_found")
-    return parent[0]
 
 
 def _replay(reply, opinion_id, body):
@@ -41,7 +26,7 @@ def create_reply(*, opinion_id, author_id, client_request_id, body: str):
     story_id = Opinion.objects.filter(pk=opinion_id).values_list("story_id", flat=True).first()
     if story_id is None:
         raise ParticipationError("opinion_not_found")
-    if _lock_parent(opinion_id, story_id) != ContentState.PUBLISHED:
+    if lock_opinion_for_discussion(opinion_id, story_id).state != ContentState.PUBLISHED:
         raise ParticipationError("opinion_not_open")
     if not get_user_model().objects.filter(pk=author_id, display_name__isnull=False).exists():
         raise ParticipationError("display_name_required")
@@ -85,7 +70,7 @@ def edit_reply(*, reply_id, author_id, body: str, expected_revision: int):
         raise ParticipationError("reply_not_found")
     # Unlike creating a new Reply, editing an existing published Reply is
     # allowed under a removed/deleted parent that still anchors discussion.
-    _lock_parent(*locator)
+    lock_opinion_for_discussion(*locator)
     reply = _locked_owned_reply(reply_id, author_id)
     if reply.state != ContentState.PUBLISHED:
         raise ParticipationError("reply_not_open")
