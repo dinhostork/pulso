@@ -268,7 +268,10 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
               {archived ? (
                 <Notice>This Story is no longer available.</Notice>
               ) : parent ? (
-                <OpinionCard opinion={parent} />
+                <OpinionCard
+                  opinion={parent}
+                  controls={{ accountId: account.id, refresh: reload }}
+                />
               ) : thread.header.isError ? (
                 <ErrorState
                   message="Could not open this Opinion."
@@ -300,6 +303,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
               reply={item}
               disabled={actionsDisabled}
               hideBody={archived}
+              refresh={reload}
               onEdit={
                 !archived
                   ? () => {

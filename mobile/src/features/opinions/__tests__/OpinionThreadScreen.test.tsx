@@ -52,6 +52,7 @@ it("opens a cold link with Feed beneath and renders flat, accessible reply cards
   expect(first.queryByText(/supports|represents/i)).toBeNull();
   const second = within(screen.getByTestId("reply-38"));
   expect(second.getByLabelText(/edited: My revised wording/)).toBeTruthy();
+  await fireEvent.press(second.getByRole("button", { name: "Reply options" }));
   expect(second.getByRole("button", { name: "Edit reply" })).toBeEnabled();
   expect(second.getByRole("button", { name: "Delete reply" })).toBeEnabled();
   await act(() => router.back());
@@ -74,6 +75,7 @@ it.each([
     expect(await screen.findByText(message)).toBeTruthy();
     expect(await screen.findByText("Replies are closed.")).toBeTruthy();
     expect(screen.queryByLabelText("Write a reply")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Reply options" }));
     await fireEvent.press(screen.getByRole("button", { name: "Edit reply" }));
     expect(await screen.findByLabelText("Edit your reply")).toHaveDisplayValue(ownReply.body);
   },
@@ -154,7 +156,8 @@ it("requires the current revision on edit and reloads after a conflict", async (
       return error(409, "revision_conflict");
     }
   });
-  await fireEvent.press(await screen.findByRole("button", { name: "Edit reply" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Reply options" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Edit reply" }));
   await fireEvent.changeText(screen.getByLabelText("Edit your reply"), "Not the latest");
   await fireEvent.press(screen.getByRole("button", { name: "Save reply" }));
   expect(await screen.findByText(/Your reply changed on another device/)).toBeTruthy();
@@ -180,6 +183,7 @@ it("withdraws a cached own reply after archival without displaying the old text"
   expect(await screen.findByText("This Story is no longer available.")).toBeTruthy();
   expect(screen.queryByText(ownReply.body)).toBeNull();
   expect(screen.queryByLabelText("Write a reply")).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Reply options" }));
   await fireEvent.press(screen.getByRole("button", { name: "Delete reply" }));
   expect(screen.getByText(/Delete your reply\?/)).toBeTruthy();
   expect(runtime.productCalls.filter((r) => r.method === "DELETE")).toHaveLength(0);

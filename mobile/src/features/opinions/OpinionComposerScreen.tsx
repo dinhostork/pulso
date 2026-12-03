@@ -93,10 +93,12 @@ function Composer({
   account,
   storyId,
   initial,
+  confirmDelete,
 }: {
   account: SessionAccount;
   storyId: string;
   initial: Participation;
+  confirmDelete: boolean;
 }) {
   const router = useRouter();
   const navigation = useNavigation();
@@ -115,7 +117,10 @@ function Composer({
   const [attempted, setAttempted] = useState(false);
   const [failure, setFailure] = useState<OpinionWriteFailure | null>(null);
   const [retry, setRetry] = useState<OpinionIntent | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [deleting, setDeleting] = useState(
+    confirmDelete &&
+      (initial.opinion?.state === "PUBLISHED" || initial.opinion?.state === "REMOVED"),
+  );
   const [reloading, setReloading] = useState(false);
   const [reloadError, setReloadError] = useState(false);
   const [discard, setDiscard] = useState<(() => void) | null>(null);
@@ -457,9 +462,25 @@ function Composer({
   );
 }
 
-function LoadComposer({ account, storyId }: { account: SessionAccount; storyId: string }) {
+function LoadComposer({
+  account,
+  storyId,
+  confirmDelete,
+}: {
+  account: SessionAccount;
+  storyId: string;
+  confirmDelete: boolean;
+}) {
   const query = useStoryParticipation(account.id, storyId);
-  if (query.data) return <Composer account={account} storyId={storyId} initial={query.data} />;
+  if (query.data)
+    return (
+      <Composer
+        account={account}
+        storyId={storyId}
+        initial={query.data}
+        confirmDelete={confirmDelete}
+      />
+    );
   return (
     <Screen edges={["bottom", "left", "right"]}>
       {query.isError ? (
@@ -475,7 +496,13 @@ function LoadComposer({ account, storyId }: { account: SessionAccount; storyId: 
   );
 }
 
-export function OpinionComposerScreen({ storyIdParam }: { storyIdParam: unknown }) {
+export function OpinionComposerScreen({
+  storyIdParam,
+  confirmDelete = false,
+}: {
+  storyIdParam: unknown;
+  confirmDelete?: boolean;
+}) {
   const storyId = parseStoryId(storyIdParam);
   const { state, controller } = useSession();
   if (storyId === null) return <InvalidStoryLink />;
@@ -485,6 +512,7 @@ export function OpinionComposerScreen({ storyIdParam }: { storyIdParam: unknown 
       key={`${controller.sessionEpoch()}:${storyId}`}
       account={state.account}
       storyId={storyId}
+      confirmDelete={confirmDelete}
     />
   );
 }

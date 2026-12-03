@@ -182,7 +182,13 @@ function DiscussionPanel({
         testID="story-opinions-list"
         data={data.items}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <OpinionCard opinion={item} replyHref={opinionHref(item.id)} />}
+        renderItem={({ item }) => (
+          <OpinionCard
+            opinion={item}
+            replyHref={opinionHref(item.id)}
+            controls={{ accountId, refresh: reload }}
+          />
+        )}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
           <View style={styles.listEdge}>

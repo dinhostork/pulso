@@ -7,6 +7,7 @@ import type { Opinion, Reply } from "@/api/types";
 import { MAX_RETAINED_PAGES, opinionWriteOptions, queryKeys } from "@/server-state/query";
 import { useSession } from "@/session/SessionProvider";
 
+import { discussionReadMark, withConfirmedOpinion, withConfirmedReply } from "./opinionCache";
 import { classifyOpinionWriteFailure, type OpinionWriteFailure } from "./errors";
 import { isComplete, updateParentPages, updateReplyWindow, type ReplyWindow } from "./replyCache";
 
@@ -52,11 +53,13 @@ export function useReplyWrite(accountId: string, opinionId: string) {
       const previous = client.getQueryData<Opinion>(headerKey);
       await client.cancelQueries({ queryKey: headerKey, exact: true });
       if (!current()) return;
+      const mark = discussionReadMark();
       let latest: Opinion | null = null;
       try {
         latest = await client.fetchQuery({
           queryKey: headerKey,
-          queryFn: ({ signal }) => api.opinion(opinionId, signal),
+          queryFn: async ({ signal }) =>
+            withConfirmedOpinion(client, accountId, mark, await api.opinion(opinionId, signal)),
           staleTime: 0,
           retry: false,
         });
@@ -69,7 +72,12 @@ export function useReplyWrite(accountId: string, opinionId: string) {
       const prefix = queryKeys.opinionsForStory(accountId, parent.story_id);
       await client.cancelQueries({ queryKey: prefix });
       if (!current()) return;
-      updateParentPages(client, accountId, parent, latest);
+      updateParentPages(
+        client,
+        accountId,
+        parent,
+        latest && withConfirmedOpinion(client, accountId, mark, latest),
+      );
       if (previous?.state !== latest?.state) {
         // Visibility/filter membership changed. Reload rather than replacing
         // a viewer's published card with a filtered-out tombstone.
@@ -77,11 +85,17 @@ export function useReplyWrite(accountId: string, opinionId: string) {
       }
     }
 
-    async function putWindow(window: ReplyWindow) {
+    async function putWindow(window: ReplyWindow, mark: number) {
       if (!current()) return;
       await client.cancelQueries({ queryKey: repliesKey, exact: true });
       if (current()) {
-        client.setQueryData(repliesKey, window);
+        client.setQueryData(repliesKey, {
+          ...window,
+          pages: window.pages.map((page) => ({
+            ...page,
+            results: page.results.map((row) => withConfirmedReply(client, accountId, mark, row)),
+          })),
+        });
         client.setQueryData(dirtyKey, false);
       }
     }
@@ -111,6 +125,7 @@ export function useReplyWrite(accountId: string, opinionId: string) {
         try {
           // Old cursors freeze the server watermark before the write. Walk
           // a new chain to its last reachable page, never beyond the cap.
+          const mark = discussionReadMark();
           const window: ReplyWindow = { pages: [], pageParams: [] };
           let cursor: string | null = null;
           do {
@@ -147,7 +162,7 @@ export function useReplyWrite(accountId: string, opinionId: string) {
                   item.body === intent.body &&
                   !item.viewer.client_request_id,
               ));
-          await putWindow(window);
+          await putWindow(window, mark);
           await refreshParent();
           if (!current()) return changed;
           if (applied) return { kind: "saved" };

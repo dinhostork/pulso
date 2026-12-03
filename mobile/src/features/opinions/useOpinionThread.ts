@@ -5,6 +5,7 @@ import { useMobileApi } from "@/api/MobileApiProvider";
 import { MAX_RETAINED_PAGES, nextRetainedCursor, queryKeys } from "@/server-state/query";
 import { useSession } from "@/session/SessionProvider";
 
+import { discussionReadMark, withConfirmedOpinion, withConfirmedReply } from "./opinionCache";
 import { compareReplies, type ReplyWindow } from "./replyCache";
 
 const explicit = {
@@ -28,13 +29,22 @@ export function useOpinionThread(accountId: string, opinionId: string) {
   });
   const header = useQuery({
     queryKey: headerKey,
-    queryFn: ({ signal }) => api.opinion(opinionId, signal),
+    queryFn: async ({ signal }) => {
+      const mark = discussionReadMark();
+      return withConfirmedOpinion(client, accountId, mark, await api.opinion(opinionId, signal));
+    },
     ...explicit,
   });
   const replies = useInfiniteQuery({
     queryKey: repliesKey,
-    queryFn: ({ pageParam, signal }) =>
-      api.replies(opinionId, { cursor: pageParam ?? undefined, signal }),
+    queryFn: async ({ pageParam, signal }) => {
+      const mark = discussionReadMark();
+      const page = await api.replies(opinionId, { cursor: pageParam ?? undefined, signal });
+      return {
+        ...page,
+        results: page.results.map((row) => withConfirmedReply(client, accountId, mark, row)),
+      };
+    },
     initialPageParam: null as string | null,
     getNextPageParam: nextRetainedCursor,
     ...explicit,
@@ -66,6 +76,7 @@ export function useOpinionThread(accountId: string, opinionId: string) {
     try {
       // Fetch from the first page to advance the cursor snapshot. Do not
       // replace existing data if the explicit refresh fails.
+      const mark = discussionReadMark();
       const [opinion, page] = await Promise.all([
         api.opinion(opinionId, attempt.signal),
         api.replies(opinionId, { signal: attempt.signal }),
@@ -76,8 +87,16 @@ export function useOpinionThread(accountId: string, opinionId: string) {
         client.cancelQueries({ queryKey: repliesKey, exact: true }),
       ]);
       if (!current()) return false;
-      client.setQueryData(headerKey, opinion);
-      client.setQueryData<ReplyWindow>(repliesKey, { pages: [page], pageParams: [null] });
+      client.setQueryData(headerKey, withConfirmedOpinion(client, accountId, mark, opinion));
+      client.setQueryData<ReplyWindow>(repliesKey, {
+        pages: [
+          {
+            ...page,
+            results: page.results.map((row) => withConfirmedReply(client, accountId, mark, row)),
+          },
+        ],
+        pageParams: [null],
+      });
       client.setQueryData(dirtyKey, false);
       return true;
     } catch (error) {

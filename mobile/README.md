@@ -903,3 +903,17 @@ is reconciled against a bounded fresh snapshot using the author's private
 request UUID and matching reply body. A manual retry reuses the same request;
 the app never queues or automatically replays a write. Drafts and cached
 reply state are discarded when the account changes.
+
+## Represents me and reporting
+
+Use **Represents me** on another person's published Opinion to mark that its
+argument represents your view. This does not change your Position or the
+order of Opinions. The count is public; who marked and whether their mark
+predates an edit are private. An outdated mark can be kept or replaced with
+**Mark again**, which confirms removal before adding the current mark.
+
+Use the options menu to report someone else's Opinion or reply. Choose a
+reason and submit; only you and authorized moderators can see the report.
+You can change the reason while the report is open. A resolved report keeps
+its recorded reason. Your own content uses the same menu for editing and
+deletion. Marks and reports update the screen only after confirmation.

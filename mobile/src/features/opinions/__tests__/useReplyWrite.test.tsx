@@ -138,7 +138,8 @@ it("removes a confirmed deletion, refreshes the count, and requires confirmation
       return new Response(null, { status: 204 });
     }
   });
-  await fireEvent.press(await screen.findByRole("button", { name: "Delete reply" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Reply options" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Delete reply" }));
   expect(deleted).toBe(false);
   await fireEvent.press(screen.getByRole("button", { name: "Confirm reply deletion" }));
   await waitFor(() => expect(screen.queryByTestId("reply-37")).toBeNull());
