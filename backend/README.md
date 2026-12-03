@@ -1944,3 +1944,19 @@ Run `python manage.py opinion_integrity` against the intended environment to
 audit Opinion/Position invariants without writing to the database. The command
 returns a non-zero exit code for inconsistent active, published or suspended
 state. Archived Stories with participation are counted for information only.
+
+
+### Opinion and reply lists
+
+Use the second page's cursor only with the same resource, page size and
+position filter. Omit `position` to include eligible tombstones.
+
+```sh
+curl -s "$API/api/stories/$STORY/opinions?limit=20&position=SUPPORT" \
+  -H "Authorization: Bearer $ACCESS"
+curl -s "$API/api/opinions/$OPINION/replies?limit=20" \
+  -H "Authorization: Bearer $ACCESS"
+```
+
+Both return `results`, `next_cursor` and `ordering`. Viewer-specific data
+lives under `viewer`; the shared fields and counts are not personalized.

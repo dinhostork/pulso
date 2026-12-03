@@ -62,3 +62,18 @@ def serialize_opinion(opinion, viewer_id):
             "reported": visible and opinion.viewer_reported,
         },
     }
+
+
+def serialize_reply(reply, viewer_id, *, reported):
+    """Serialize a published Reply without exposing login or account identifiers."""
+    return {
+        "id": str(reply.pk),
+        "opinion_id": str(reply.opinion_id),
+        "state": reply.state,
+        "author": {"display_name": reply.author.display_name},
+        "body": reply.body,
+        "created_at": utc_string(reply.created_at),
+        "edited_at": utc_string(reply.edited_at),
+        "revision": reply.revision,
+        "viewer": {"is_author": reply.author_id == viewer_id, "reported": reported},
+    }

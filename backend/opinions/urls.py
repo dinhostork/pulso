@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from .views import OpinionView, StoryOpinionsView, StoryParticipationView
+from .views import OpinionRepliesView, OpinionView, StoryOpinionsView, StoryParticipationView
 
 app_name = "opinions"
 urlpatterns = [
@@ -12,5 +12,6 @@ urlpatterns = [
         StoryParticipationView.as_view(),
         name="participation",
     ),
+    path("opinions/<str:opinion_id>/replies", OpinionRepliesView.as_view(), name="replies"),
     path("opinions/<str:opinion_id>", OpinionView.as_view(), name="opinion"),
 ]

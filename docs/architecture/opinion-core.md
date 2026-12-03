@@ -206,6 +206,37 @@ flags use subqueries, so the number of replies or marks does not grow the
 number of SQL statements. Opinion writes use one advisory per-process rate
 scope at 30/hour; reads do not consume that budget.
 
+### Discussion lists (#59 implemented)
+
+Opinion and reply pages are built inside short, module-owned PostgreSQL
+`REPEATABLE READ, READ ONLY` transactions. A signed keyset cursor binds the
+scope, Story or Opinion ID, filter, page size, and first-page upper watermark.
+Opinions sort by creation and ID descending; replies sort by creation and ID
+ascending. A new page does not reorder the discussion by viewer activity.
+
+The shared view contains the same rows and counts for all readers. Author
+display names come from a join; login fields are not serialized. The server
+batches counts and the authenticated viewer's marks/reports. A removed or
+deleted Opinion appears only as a tombstone if it has published replies, and
+position-filtered pages exclude tombstones. Published replies can be read
+under a tombstoned parent. A stale mark is still a mark for the public count,
+per ADR-0015; its age is exposed only to its owner.
+
+Measured on PostgreSQL in the integration suite (including JWT account lookup
+and transaction statements): **10 statements** for 1 or 50 Opinions, and **9**
+for 1 or 50 Replies on a first page. The ceilings are 12 and 11, respectively.
+The count is unchanged when an Opinion grows from 0 to 1,000 published replies
+and marks. Empty pages avoid decoration queries.
+
+On the analyzed 1,000-Opinion test dataset, PostgreSQL selected the existing
+`opinions_story_time_idx` for the unfiltered list and
+`opinions_story_pos_time_idx` for the position filter. Plans for selective
+grouped counts used index-only scans on `opinions_reply_published_idx` and
+`opinions_representation_opinion_user_uniq` after vacuuming the fixture.
+These are measured plans, not guarantees for all production distributions.
+If an Opinion exceeds 10,000 marks or load testing shows that the list p95
+exceeds its budget, evaluate a counter table with reconciliation in a new ADR.
+
 ## Reporting, moderation and erasure
 
 An authenticated viewer may report a published Opinion or Reply, except their

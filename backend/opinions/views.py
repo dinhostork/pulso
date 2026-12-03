@@ -1,21 +1,27 @@
 """Thin private HTTP adapters for Opinion participation."""
 
 import logging
+from dataclasses import asdict
 from time import monotonic
 from uuid import UUID
 
 from django.db import transaction
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
 from api.http import (
+    PageQuerySerializer,
     PrivateAPIView,
     bounded_json_body,
     error_response,
     parse_product_id,
+    validated_query,
     validation_error,
 )
+from news.application.story_cursors import CursorError
 from news.application.story_read import StoryNotFound, StoryUnavailable, story_participation_state
+from opinions.application.discussion_read import list_opinion_replies, list_story_opinions
 from opinions.application.participation import (
     ParticipationError,
     delete_opinion,
@@ -30,6 +36,7 @@ from opinions.serializers import opinion_projection, serialize_opinion
 logger = logging.getLogger("pulso.opinions.participation")
 
 _ERRORS = {
+    "invalid_cursor": (400, "The pagination cursor is invalid."),
     "story_not_found": (404, "This Story does not exist."),
     "story_unavailable": (410, "This Story is no longer available."),
     "opinion_not_found": (404, "This Opinion does not exist."),
@@ -103,12 +110,15 @@ class ParticipationView(PrivateAPIView):
             outcome = getattr(self, "outcome", None) or error.get("code", "ok")
             if outcome in {"validation_error", "request_too_large"}:
                 outcome = "invalid"
+            count = getattr(self, "result_count", None)
+            metadata = {"count": count} if count is not None else {}
             logger.info(
                 "opinion_participation",
                 extra={
                     "operation": operation,
                     "outcome": outcome,
                     "duration_ms": round((monotonic() - start) * 1000),
+                    **metadata,
                 },
             )
         return response
@@ -119,8 +129,46 @@ class ParticipationView(PrivateAPIView):
         return super().handle_exception(exc)
 
 
-class StoryOpinionsView(ParticipationView):
-    operations = {"POST": "opinion_publish"}
+class OpinionPageQuery(PageQuerySerializer):
+    position = serializers.ChoiceField(choices=list(PositionValue), required=False)
+
+
+def _discussion_query(request, serializer_class):
+    repeated = {
+        key: ["Parameter must not be repeated."]
+        for key, values in request.query_params.lists()
+        if len(values) > 1
+    }
+    if repeated:
+        return None, validation_error(repeated)
+    return validated_query(request, serializer_class)
+
+
+class DiscussionReadView(ParticipationView):
+    def handle_exception(self, exc):
+        if isinstance(exc, CursorError):
+            return _error("invalid_cursor")
+        return super().handle_exception(exc)
+
+    def page_response(self, page):
+        self.outcome = "success"
+        self.result_count = len(page.results)
+        return Response(asdict(page))
+
+
+class StoryOpinionsView(DiscussionReadView):
+    operations = {"POST": "opinion_publish", "GET": "opinion_list_read"}
+
+    def get(self, request, story_id):
+        story_id = parse_product_id(story_id)
+        if story_id is None:
+            return _error("story_not_found")
+        query, error = _discussion_query(request, OpinionPageQuery)
+        if error is not None:
+            return error
+        return self.page_response(
+            list_story_opinions(story_id=story_id, viewer_id=request.user.pk, **query)
+        )
 
     def post(self, request, story_id):
         story_id = parse_product_id(story_id)
@@ -203,3 +251,18 @@ class OpinionView(ParticipationView):
         changed = delete_opinion(author_id=request.user.pk, opinion_id=opinion_id)
         self.outcome = "deleted" if changed else "absent"
         return Response(status=204)
+
+
+class OpinionRepliesView(DiscussionReadView):
+    operations = {"GET": "reply_list_read"}
+
+    def get(self, request, opinion_id):
+        opinion_id = parse_product_id(opinion_id)
+        if opinion_id is None:
+            return _error("opinion_not_found")
+        query, error = _discussion_query(request, PageQuerySerializer)
+        if error is not None:
+            return error
+        return self.page_response(
+            list_opinion_replies(opinion_id=opinion_id, viewer_id=request.user.pk, **query)
+        )
