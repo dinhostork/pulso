@@ -12,7 +12,7 @@ import logging
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Generic, TypeVar
+from typing import Generic, Literal, TypeVar
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -626,3 +626,38 @@ def story_is_save_eligible(story: Story) -> bool:
     if not connection.in_atomic_block:
         raise RuntimeError("Bookmark eligibility requires a caller-owned transaction")
     return story.status == Story.Status.ACTIVE and StoryArticle.objects.filter(story=story).exists()
+
+
+def story_participation_state(story_id: int) -> Literal["AVAILABLE", "UNAVAILABLE"]:
+    """Return News-owned participation eligibility in the caller's transaction."""
+
+    if not connection.in_atomic_block:
+        raise RuntimeError("Story participation requires a caller-owned transaction")
+    try:
+        story = Story.objects.annotate(
+            has_members=Exists(StoryArticle.objects.filter(story_id=OuterRef("pk")))
+        ).get(pk=story_id)
+    except Story.DoesNotExist:
+        raise StoryNotFound() from None
+    return (
+        "AVAILABLE" if story.status == Story.Status.ACTIVE and story.has_members else "UNAVAILABLE"
+    )
+
+
+def lock_story_for_participation(story_id: int) -> Story:
+    """Lock the Story against lifecycle changes before checking its membership."""
+
+    if not connection.in_atomic_block:
+        raise RuntimeError("Story participation requires a caller-owned transaction")
+    table = connection.ops.quote_name(Story._meta.db_table)
+    pk_column = connection.ops.quote_name(Story._meta.pk.column)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"SELECT {pk_column} FROM {table} WHERE {pk_column} = %s FOR SHARE", [story_id]
+        )
+        if cursor.fetchone() is None:
+            raise StoryNotFound()
+    story = Story.objects.get(pk=story_id)
+    if not story_is_save_eligible(story):
+        raise StoryUnavailable()
+    return story
