@@ -30,6 +30,7 @@ from opinions.application.participation import (
     publish_opinion,
 )
 from opinions.application.replies import create_reply, delete_reply, edit_reply
+from opinions.application.representation import represent, unrepresent
 from opinions.domain.lifecycle import ContentState, PositionValue
 from opinions.domain.text import InvalidDiscussionText, normalize_discussion_text
 from opinions.serializers import opinion_projection, serialize_opinion, serialize_reply
@@ -45,6 +46,8 @@ _ERRORS = {
     "reply_not_open": (409, "This Reply is not open for editing."),
     "opinion_exists": (409, "An Opinion already exists for this Story."),
     "opinion_not_open": (409, "This Opinion is not open for editing."),
+    "own_opinion": (409, "You cannot represent your own Opinion."),
+    "representation_conflict": (409, "Representation changed. Try again."),
     "idempotency_conflict": (409, "The request ID is already in use."),
     "revision_conflict": (409, "The content changed. Reload and try again."),
     "display_name_required": (409, "Choose a display name first."),
@@ -106,7 +109,7 @@ def _empty_body_error(request):
 
 class DiscussionWriteThrottle(ScopedRateThrottle):
     def allow_request(self, request, view):
-        return request.method not in {"POST", "PATCH", "DELETE"} or super().allow_request(
+        return request.method not in {"POST", "PUT", "PATCH", "DELETE"} or super().allow_request(
             request, view
         )
 
@@ -330,3 +333,41 @@ class ReplyView(ParticipationView):
             "deleted" if delete_reply(reply_id=reply_id, author_id=request.user.pk) else "absent"
         )
         return Response(status=204)
+
+
+class RepresentationView(ParticipationView):
+    operations = {"PUT": "represents_me_set", "DELETE": "represents_me_clear"}
+    throttle_scope = "represents_me_writes"
+
+    @staticmethod
+    def _response(result):
+        return Response(
+            {
+                "opinion_id": str(result.opinion_id),
+                "represents_me": result.represents_me,
+                "represents_count": result.represents_count,
+            }
+        )
+
+    def put(self, request, opinion_id):
+        opinion_id = parse_product_id(opinion_id)
+        if opinion_id is None:
+            return _error("opinion_not_found")
+        payload, error = bounded_json_body(request)
+        if error is not None:
+            return error
+        if payload:
+            return validation_error({"body": ["Expected an empty JSON object."]})
+        result = represent(opinion_id=opinion_id, viewer_id=request.user.pk)
+        self.outcome = "set" if result.changed else "existing"
+        return self._response(result)
+
+    def delete(self, request, opinion_id):
+        opinion_id = parse_product_id(opinion_id)
+        if opinion_id is None:
+            return _error("opinion_not_found")
+        if (error := _empty_body_error(request)) is not None:
+            return error
+        result = unrepresent(opinion_id=opinion_id, viewer_id=request.user.pk)
+        self.outcome = "cleared" if result.changed else "absent"
+        return self._response(result)

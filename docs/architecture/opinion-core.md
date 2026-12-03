@@ -160,7 +160,7 @@ request-specific actions, eligibility and representation state live under
 | POST /api/opinions/{id}/replies | client_request_id, body | 201 Reply; 200 replay | 404 absent, 409 display_name_required, opinion_not_open or replay conflict, 410 archived |
 | PATCH /api/replies/{id} | body, expected_revision | 200 Reply | 403 non-owner, 404 absent, 409 stale revision or closed Reply, 410 archived |
 | DELETE /api/replies/{id} | empty | 204, repeat safe for owner | 403 non-owner, 404 absent |
-| PUT /api/opinions/{id}/represents-me | empty | 200 current mark / count | 403 self, 404 absent, 409 closed Opinion or own Opinion, 410 archived |
+| PUT /api/opinions/{id}/represents-me | `{}` | 200 current mark / count | 404 absent, 409 closed or own Opinion, 410 archived |
 | DELETE /api/opinions/{id}/represents-me | empty | 200 cleared mark / count | 404 absent; allowed for archived Stories |
 | PUT /api/opinions/{id}/report; PUT /api/replies/{id}/report | reason | 200 acknowledged, one report per viewer/target | 404 absent, 409 own_content or content_not_open, 410 archived, 429 after 30/hour |
 
@@ -253,6 +253,21 @@ not on an archived Story. Deleting it remains possible on archived Stories:
 the Reply keeps its identity, clears its text and resolves open reports with
 their snapshots removed. Only published Replies contribute to counts. The
 write throttle is 60 requests/hour per account across these routes.
+
+### Represents me writes (#61 implemented)
+
+A mark records the revision of another account's published Opinion. It is
+not a vote and does not affect Positions, counts of Pulse participants, or
+ordering. Only the person who marked an Opinion can see their own viewer state;
+the count exposes no identities.
+
+PUT requires an empty JSON object. A repeat preserves the original revision
+and creation time; after a material edit, remove and add the mark again to
+represent the new revision. A PUT checks Story and Opinion under shared locks
+and recovers only the existing Opinion/account unique constraint. DELETE
+removes only the current viewer's mark, even when the Story is archived or the
+Opinion was removed. The response count is calculated inside the same
+transaction. Both writes share an advisory rate limit of 300 per account/hour.
 
 ## Reporting, moderation and erasure
 
