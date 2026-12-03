@@ -54,10 +54,17 @@ def test_create_matches_contract_and_leaves_participation_unchanged(make_story):
         "id": row["id"],
         "opinion_id": str(parent.pk),
         "created_at": row["created_at"],
-        "viewer": {"is_author": True, "reported": False},
+        "viewer": {"is_author": True, "reported": False, "client_request_id": str(key)},
     }
     replay = post_reply(client, parent, key=key, body=expected["body"])
     assert replay.status_code == 200 and replay.json() == row and Reply.objects.count() == 1
+    own = client.get(reply_url(parent)).json()["results"][0]
+    public = opinion_author.get(reply_url(parent)).json()["results"][0]
+    assert own["viewer"]["client_request_id"] == str(key)
+    assert public["viewer"] == {"is_author": False, "reported": False}
+    assert {k: v for k, v in public.items() if k != "viewer"} == {
+        k: v for k, v in own.items() if k != "viewer"
+    }
     assert opinion_author.get(f"/api/opinions/{parent.pk}").json()["reply_count"] == 1
     assert post_reply(opinion_author, parent).status_code == 201
     assert opinion_author.get(f"/api/opinions/{parent.pk}").json()["reply_count"] == 2

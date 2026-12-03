@@ -1,4 +1,4 @@
-import { useRouter, useSitemap, type SitemapType } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
 
@@ -24,15 +24,6 @@ const FILTERS: { label: string; value: PositionValue | null }[] = [
   { label: "Partly", value: "PARTIAL" },
   { label: "Still forming a view", value: "UNDECIDED" },
 ];
-
-function hasRoute(node: SitemapType | null, pattern: RegExp): boolean {
-  if (node === null) return false;
-  const href = typeof node.href === "string" ? node.href.replace(/\/\([^/]+\)/g, "") : null;
-  return (
-    (!node.isInternal && href !== null && pattern.test(href)) ||
-    node.children.some((child) => hasRoute(child, pattern))
-  );
-}
 
 function PositionFilters({
   value,
@@ -124,14 +115,12 @@ function DiscussionPanel({
   storyId,
   position,
   header,
-  threadReady,
   refreshParticipation,
 }: {
   accountId: string;
   storyId: string;
   position: PositionValue | null;
   header: ReactNode;
-  threadReady: boolean;
   refreshParticipation: () => void;
 }) {
   const data = useStoryOpinions(accountId, storyId, position);
@@ -193,9 +182,7 @@ function DiscussionPanel({
         testID="story-opinions-list"
         data={data.items}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <OpinionCard opinion={item} replyHref={threadReady ? opinionHref(item.id) : undefined} />
-        )}
+        renderItem={({ item }) => <OpinionCard opinion={item} replyHref={opinionHref(item.id)} />}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
           <View style={styles.listEdge}>
@@ -226,11 +213,8 @@ function DiscussionPanel({
 
 function Discussion({ accountId, storyId }: { accountId: string; storyId: string }) {
   const router = useRouter();
-  const sitemap = useSitemap();
   const [position, setPosition] = useState<PositionValue | null>(null);
   const participation = useStoryParticipation(accountId, storyId);
-  // Reply threads are enabled when their route ships in #66.
-  const threadReady = hasRoute(sitemap, /^\/opinions\/\[[^\]]+\]$/);
   const header = (
     <View style={styles.header}>
       <AppText variant="title">Opinions from Pulso users</AppText>
@@ -251,7 +235,6 @@ function Discussion({ accountId, storyId }: { accountId: string; storyId: string
       storyId={storyId}
       position={position}
       header={header}
-      threadReady={threadReady}
       refreshParticipation={() => void participation.refetch()}
     />
   );

@@ -25,3 +25,9 @@ Verification:
 ```sh
 python3 docs/contracts/opinion-core/check.py
 ```
+
+
+Reply responses use the same DTO as `reply-page.json`. For the authenticated
+Reply author only, `viewer.client_request_id` contains their original request
+UUID. It is absent for every other viewer. This private field allows exact
+send reconciliation without guessing from identical reply text.

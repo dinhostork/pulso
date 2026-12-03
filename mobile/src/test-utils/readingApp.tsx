@@ -12,6 +12,7 @@ import { MobileApiProvider } from "@/api/MobileApiProvider";
 import { ImpressionQueueProvider } from "@/features/impressions/FeedImpressions";
 
 import DisplayNameRoute from "@/app/(app)/account/display-name";
+import OpinionThreadRoute from "@/app/(app)/opinions/[opinionId]";
 import OpinionComposerRoute from "@/app/(app)/stories/[storyId]/opinions/compose";
 import TabsLayout from "@/app/(app)/(tabs)/_layout";
 import FeedRoute from "@/app/(app)/(tabs)/index";
@@ -177,6 +178,7 @@ export function readingRoutes(
     "(app)/stories/[storyId]/opinions/index": StoryOpinionsRoute,
     "(app)/stories/[storyId]/opinions/compose": OpinionComposerRoute,
     "(app)/account/display-name": DisplayNameRoute,
+    "(app)/opinions/[opinionId]": OpinionThreadRoute,
     ...overrides,
   };
 }

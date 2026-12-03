@@ -66,6 +66,10 @@ def serialize_opinion(opinion, viewer_id):
 
 def serialize_reply(reply, viewer_id, *, reported):
     """Serialize a published Reply without exposing login or account identifiers."""
+    is_author = reply.author_id == viewer_id
+    viewer = {"is_author": is_author, "reported": reported}
+    if is_author:
+        viewer["client_request_id"] = str(reply.client_request_id)
     return {
         "id": str(reply.pk),
         "opinion_id": str(reply.opinion_id),
@@ -75,5 +79,5 @@ def serialize_reply(reply, viewer_id, *, reported):
         "created_at": utc_string(reply.created_at),
         "edited_at": utc_string(reply.edited_at),
         "revision": reply.revision,
-        "viewer": {"is_author": reply.author_id == viewer_id, "reported": reported},
+        "viewer": viewer,
     }

@@ -884,3 +884,22 @@ if the result is unclear. It shows **Try again** with the same request ID
 for an unconfirmed publication; it never retries a write by itself. For an
 edit conflict, reload the latest revision before submitting again. The
 native airplane-mode and two-account acceptance pass is tracked in #68.
+
+## Opinion threads and replies
+
+Open an Opinion's reply count to read the conversation oldest first.
+Replies are flat plain text; they do not declare a Position and cannot
+receive a “Represents me” mark. Published replies remain visible beneath
+a deleted or removed Opinion, but only a published Opinion accepts new
+replies. You can still edit a visible reply you wrote under a tombstone.
+If a Story becomes unavailable while open, the app hides the conversation;
+your own previously loaded replies can still be withdrawn.
+
+The thread retains at most ten pages. Pull to refresh to start a fresh
+cursor snapshot. A confirmed new reply joins a complete list; if there
+are older pages left to read, **Load newer replies** keeps that cursor
+chain intact and offers to refresh after it ends. A lost write response
+is reconciled against a bounded fresh snapshot using the author's private
+request UUID and matching reply body. A manual retry reuses the same request;
+the app never queues or automatically replays a write. Drafts and cached
+reply state are discarded when the account changes.

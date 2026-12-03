@@ -182,7 +182,10 @@ export interface Reply {
   created_at: string;
   edited_at: string | null;
   revision: number;
-  viewer: Pick<OpinionViewer, "is_author" | "reported">;
+  viewer: Pick<OpinionViewer, "is_author" | "reported"> & {
+    /** Private to the authenticated Reply author. Older servers may omit it. */
+    client_request_id?: string;
+  };
 }
 
 export interface Participation {
