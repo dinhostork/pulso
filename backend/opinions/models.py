@@ -2,8 +2,8 @@
 
 from django.conf import settings
 from django.db import models
-from django.db.models.functions import Length, Trim
-from django.db.models.lookups import GreaterThan, GreaterThanOrEqual, LessThanOrEqual
+from django.db.models.functions import Length
+from django.db.models.lookups import GreaterThanOrEqual, LessThanOrEqual
 
 from .domain.lifecycle import ContentState, PositionEventKind, PositionState, PositionValue
 from .domain.text import MAX_DISCUSSION_TEXT
@@ -277,6 +277,6 @@ class ModerationAction(models.Model):
                 LessThanOrEqual(Length("note"), MAX_DISCUSSION_TEXT), "moderation_note_length"
             ),
             _checked(
-                GreaterThan(Length(Trim("actor_label")), 0), "moderation_actor_label_nonblank"
+                models.Q(actor_label__regex=r"[^[:space:]]"), "moderation_actor_label_nonblank"
             ),
         ]

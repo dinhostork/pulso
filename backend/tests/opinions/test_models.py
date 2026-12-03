@@ -122,7 +122,7 @@ CASES = [
     (ModerationAction, "moderation_action_valid", {"action": "BAD"}),
     (ModerationAction, "moderation_note_length", {"note": "x" * 501}),
     (ModerationAction, "moderation_actor_label_nonblank", {"actor_label": ""}),
-    (ModerationAction, "moderation_actor_label_nonblank", {"actor_label": "  "}),
+    (ModerationAction, "moderation_actor_label_nonblank", {"actor_label": " \t\n "}),
 ]
 
 
