@@ -764,6 +764,22 @@ docs/ux/
 
 ## Phase 4 interaction boundary
 
+### Phase 4 route map
+
+The #62 Story discussion route sits above the existing Feed/Saved stack.
+Opening it from a Story returns to that Story on back; a cold deep link has
+Feed beneath it.
+
+- `/stories/{storyId}`: facts, sources, then a single Discussion entrance.
+- `/stories/{storyId}/opinions`: newest-first, position-filtered Opinions and
+  the viewer's private participation banner.
+- `/stories/{storyId}/opinions/compose` (#65) and `/opinions/{opinionId}`
+  (#66): action destinations, enabled only once those routes exist.
+
+The list labels opinions as people's views rather than facts. A representation
+count is informational; it is not a vote or an order for the list.
+
+
 Phase 4 supports opening a Story's discussion, filtering by position,
 publishing one position and argument, editing/withdrawing it, flat replies,
 “Represents me” on Opinions, and private reporting. Show empty, unavailable,

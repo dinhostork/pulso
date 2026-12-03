@@ -4,7 +4,8 @@ import { ApiError } from "@/api/errors";
 import { isProductId } from "@/api/ids";
 import { POSITION_VALUES, type Page, type PositionValue } from "@/api/types";
 
-export const MAX_FEED_PAGES = 10;
+export const MAX_RETAINED_PAGES = 10;
+export const MAX_FEED_PAGES = MAX_RETAINED_PAGES;
 
 function accountScope(accountId: string): string {
   if (!isProductId(accountId)) {
@@ -141,12 +142,20 @@ export async function clearAccountServerState(client: QueryClient, accountId: st
   client.removeQueries({ queryKey });
 }
 
-export function capFeedPages<T>(
+/** Stop rather than evict the newest pages of an explicitly refreshed chain. */
+export function nextRetainedCursor<T>(lastPage: Page<T>, pages: readonly Page<T>[]) {
+  return pages.length < MAX_RETAINED_PAGES ? nextCursor(lastPage) : undefined;
+}
+
+export function capRetainedPages<T>(
   data: InfiniteData<T, string | null>,
 ): InfiniteData<T, string | null> {
-  if (data.pages.length <= MAX_FEED_PAGES) return data;
+  if (data.pages.length <= MAX_RETAINED_PAGES) return data;
   return {
-    pages: data.pages.slice(0, MAX_FEED_PAGES),
-    pageParams: data.pageParams.slice(0, MAX_FEED_PAGES),
+    pages: data.pages.slice(0, MAX_RETAINED_PAGES),
+    pageParams: data.pageParams.slice(0, MAX_RETAINED_PAGES),
   };
 }
+
+/** Compatibility for existing Feed cache writes. */
+export const capFeedPages = capRetainedPages;

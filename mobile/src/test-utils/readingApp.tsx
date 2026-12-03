@@ -16,6 +16,7 @@ import FeedRoute from "@/app/(app)/(tabs)/index";
 import SavedRoute from "@/app/(app)/(tabs)/saved";
 import ProtectedLayout, { unstable_settings } from "@/app/(app)/_layout";
 import StoryRoute from "@/app/(app)/stories/[storyId]/index";
+import StoryOpinionsRoute from "@/app/(app)/stories/[storyId]/opinions/index";
 import StorySourcesRoute from "@/app/(app)/stories/[storyId]/sources";
 import NotFoundRoute from "@/app/+not-found";
 import SignInRoute from "@/app/sign-in";
@@ -162,6 +163,7 @@ export function readingRoutes(
     "(app)/(tabs)/saved": SavedRoute,
     "(app)/stories/[storyId]/index": StoryRoute,
     "(app)/stories/[storyId]/sources": StorySourcesRoute,
+    "(app)/stories/[storyId]/opinions/index": StoryOpinionsRoute,
     ...overrides,
   };
 }

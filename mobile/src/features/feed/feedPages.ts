@@ -1,7 +1,7 @@
 import type { InfiniteData } from "@tanstack/react-query";
 
 import type { FeedPage, StoryCard } from "@/api/types";
-import { MAX_FEED_PAGES } from "@/server-state/query";
+import { MAX_FEED_PAGES, nextRetainedCursor } from "@/server-state/query";
 
 /** One rendered Feed row: a Story and its zero-based absolute position in the rendered order. */
 export interface FeedItem {
@@ -32,8 +32,7 @@ export function feedItems(data: FeedData | undefined): FeedItem[] {
 
 /** The next cursor of the chain, or none once the retained-page bound is reached. */
 export function nextFeedCursor(lastPage: FeedPage, pages: readonly FeedPage[]): string | undefined {
-  if (pages.length >= MAX_FEED_PAGES) return undefined;
-  return lastPage.next_cursor ?? undefined;
+  return nextRetainedCursor(lastPage, pages);
 }
 
 /**
