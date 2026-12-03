@@ -11,7 +11,7 @@ import { SourceRow } from "@/components/SourceRow";
 import { ErrorState, LoadingState, StatusLabel } from "@/components/StatusState";
 import { BookmarkButton } from "@/features/bookmarks/BookmarkButton";
 import { openPublisherUrl, type PublisherOpenResult } from "@/navigation/external";
-import { FEED_HREF, parseStoryId, storySourcesHref } from "@/navigation/routes";
+import { FEED_HREF, parseStoryId, storyOpinionsHref, storySourcesHref } from "@/navigation/routes";
 import { useAccountId } from "@/session/SessionProvider";
 import { spacing, useTheme } from "@/theme";
 
@@ -47,7 +47,7 @@ function useGoBack() {
   return () => (router.canGoBack() ? router.back() : router.replace(FEED_HREF));
 }
 
-function InvalidStoryLink() {
+export function InvalidStoryLink() {
   const router = useRouter();
   return (
     <Screen edges={[...EDGES]}>
@@ -61,7 +61,7 @@ function InvalidStoryLink() {
 }
 
 /** 404/410 get a recoverable back action; other failures a retry. No obsolete facts are shown. */
-function StoryLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+export function StoryLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const goBack = useGoBack();
   const router = useRouter();
   const status = error instanceof ApiError ? error.status : undefined;
@@ -277,6 +277,13 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
         <Button
           label="View current sources"
           onPress={() => router.push(storySourcesHref(story.id))}
+          variant="secondary"
+        />
+      </Section>
+      <Section title="Discussion">
+        <Button
+          label="Opinions from Pulso users"
+          onPress={() => router.push(storyOpinionsHref(story.id))}
           variant="secondary"
         />
       </Section>

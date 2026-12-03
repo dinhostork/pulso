@@ -54,3 +54,13 @@ export function articleTimeLabel(article: {
 export function articlesFromSources(articles: number, sources: number): string {
   return `${countLabel(articles, "article", "articles")} from ${countLabel(sources, "source", "sources")}`;
 }
+
+/** Relative metadata for user contributions; distinct from publication time. */
+export function formatRelativeTime(iso: string, now = Date.now()): string {
+  const seconds = Math.max(0, Math.floor((now - Date.parse(iso)) / 1000));
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${countLabel(Math.floor(seconds / 60), "minute", "minutes")} ago`;
+  if (seconds < 86400) return `${countLabel(Math.floor(seconds / 3600), "hour", "hours")} ago`;
+  if (seconds < 604800) return `${countLabel(Math.floor(seconds / 86400), "day", "days")} ago`;
+  return formatTimestamp(iso);
+}

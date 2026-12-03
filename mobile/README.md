@@ -844,3 +844,25 @@ text check mirrors the Unicode and line limits; the backend is authoritative.
 Decoders and the test-only fake server use the Opinion Core fixtures. Report
 contracts are available to callers before the server-side moderation routes
 land in #63. This boundary does not enable new screens or offline data.
+
+## Discussion
+
+From the factual Story, **Opinions from Pulso users** opens
+`/stories/{id}/opinions`. The Story itself does not fetch discussion data.
+Each position filter keeps an independent account-scoped chain, in server
+order. The active chain holds at most ten pages and is not implicitly
+refetched. A failed refresh preserves the loaded pages.
+
+| State                                  | What the reader sees                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| First load or failure                  | An announced loading label, or an error with Retry.                                          |
+| An empty filter                        | No Opinions yet, with a suggestion to try another position.                                  |
+| Published or tombstoned Opinions       | Plain argument text and read-only counts, or the deletion/removal label and any reply count. |
+| Loading the next page or a failed page | An announced loading label, or an explicit pagination retry.                                 |
+| Cursor expired or page cap reached     | Reload Opinions to restart from the first page.                                              |
+| Story no longer available              | The existing Story not found/unavailable screen and back actions.                            |
+
+The composition and thread destinations activate only when their routes
+ship (#65 and #66); the present route does not render controls that would
+navigate to a missing screen. The private banner can show the viewer's
+position or a removal notice. Sign-out clears the account's list and banner.

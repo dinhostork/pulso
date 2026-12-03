@@ -64,7 +64,6 @@ const FUTURE_FIELDS = [
   /key points/i,
   /why it matters/i,
   /pulse/i,
-  /opinion/i,
   /perspective/i,
   /recommended/i,
 ];
@@ -115,6 +114,7 @@ describe("Story details", () => {
     }
     // Citations resolve from detail metadata, before and without any source page.
     expect(calls(runtime, "/api/stories/45/sources")).toEqual([]);
+    expect(screen.getByRole("button", { name: "Opinions from Pulso users" })).toBeTruthy();
     for (const invented of FUTURE_FIELDS) expect(screen.queryByText(invented)).toBeNull();
   });
 
@@ -159,6 +159,7 @@ describe("Story details", () => {
     ).toBeTruthy();
     expect(row.queryByText(/^Published /)).toBeNull();
     expect(row.queryByText(/^By /)).toBeNull();
+    expect(screen.getByRole("button", { name: "Opinions from Pulso users" })).toBeTruthy();
     for (const invented of FUTURE_FIELDS) expect(screen.queryByText(invented)).toBeNull();
   });
 
