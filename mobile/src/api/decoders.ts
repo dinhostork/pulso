@@ -405,6 +405,16 @@ export function decodeReply(value: unknown, path = "reply"): Reply {
   if ((state === "DELETED") !== (body === "")) {
     throw new DecodeError(`${path}.body`, "does not match the reply state");
   }
+  const isAuthor = boolean(viewer.is_author, `${path}.viewer.is_author`);
+  const requestId = viewer.client_request_id;
+  if (
+    requestId !== undefined &&
+    (!isAuthor ||
+      typeof requestId !== "string" ||
+      !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(requestId))
+  ) {
+    throw new DecodeError(`${path}.viewer.client_request_id`, "expected an author-only UUID");
+  }
   return {
     id: id(row.id, `${path}.id`),
     opinion_id: id(row.opinion_id, `${path}.opinion_id`),
@@ -415,7 +425,8 @@ export function decodeReply(value: unknown, path = "reply"): Reply {
     edited_at: nullable(row.edited_at, `${path}.edited_at`, timestamp),
     revision: revision(row.revision, `${path}.revision`),
     viewer: {
-      is_author: boolean(viewer.is_author, `${path}.viewer.is_author`),
+      is_author: isAuthor,
+      ...(requestId === undefined ? {} : { client_request_id: requestId }),
       reported: boolean(viewer.reported, `${path}.viewer.reported`),
     },
   };

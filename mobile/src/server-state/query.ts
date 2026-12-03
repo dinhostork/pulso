@@ -45,6 +45,12 @@ export const queryKeys = {
     [...queryKeys.account(accountId), "opinion", productId(opinionId, "opinionId")] as const,
   replies: (accountId: string, opinionId: string) =>
     [...queryKeys.account(accountId), "replies", productId(opinionId, "opinionId")] as const,
+  replyWindowDirty: (accountId: string, opinionId: string) =>
+    [
+      ...queryKeys.account(accountId),
+      "reply-window-dirty",
+      productId(opinionId, "opinionId"),
+    ] as const,
   opinionWrite: (accountId: string, storyId: string) =>
     [...queryKeys.account(accountId), "opinion-write", productId(storyId, "storyId")] as const,
   replyWrite: (accountId: string, opinionId: string) =>

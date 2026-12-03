@@ -773,8 +773,10 @@ Feed beneath it.
 - `/stories/{storyId}`: facts, sources, then a single Discussion entrance.
 - `/stories/{storyId}/opinions`: newest-first, position-filtered Opinions and
   the viewer's private participation banner.
-- `/stories/{storyId}/opinions/compose` (#65) and `/opinions/{opinionId}`
-  (#66): action destinations, enabled only once those routes exist.
+- `/stories/{storyId}/opinions/compose`: publish, edit or withdraw an Opinion.
+- `/opinions/{opinionId}`: a flat, oldest-first conversation. An Opinion
+  tombstone keeps existing replies visible and shows “Replies are closed.”
+  A cold thread link opens with Feed beneath it.
 
 The list labels opinions as people's views rather than facts. A representation
 count is informational; it is not a vote or an order for the list.

@@ -2,6 +2,8 @@ import { isProductId } from "@/api/ids";
 
 const PROTECTED_RETURN_ROUTE = /^\/stories\/([^/]+)(?:\/(?:sources|opinions))?(?![\s\S])/;
 
+const OPINION_THREAD = /^\/opinions\/([^/]+)(?![\s\S])/;
+
 export function validatedPendingReturnRoute(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 256) return null;
   if (
@@ -13,6 +15,6 @@ export function validatedPendingReturnRoute(value: unknown): string | null {
   ) {
     return null;
   }
-  const story = PROTECTED_RETURN_ROUTE.exec(value)?.[1];
-  return isProductId(story) ? value : null;
+  const id = (PROTECTED_RETURN_ROUTE.exec(value) ?? OPINION_THREAD.exec(value))?.[1];
+  return isProductId(id) ? value : null;
 }

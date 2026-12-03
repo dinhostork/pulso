@@ -252,8 +252,11 @@ Reply and compares revisions, except that identical normalized text is a
 no-op. A published Reply remains editable under a tombstoned Opinion but
 not on an archived Story. Deleting it remains possible on archived Stories:
 the Reply keeps its identity, clears its text and resolves open reports with
-their snapshots removed. Only published Replies contribute to counts. The
-write throttle is 60 requests/hour per account across these routes.
+their snapshots removed. Only published Replies contribute to counts. Reply DTOs include the request
+UUID in `viewer.client_request_id` only for their author. This lets the mobile
+client distinguish a lost send response from another reply with identical
+wording without exposing any account identifiers or keys to other viewers.
+The write throttle is 60 requests/hour per account across these routes.
 
 ### Represents me writes (#61 implemented)
 

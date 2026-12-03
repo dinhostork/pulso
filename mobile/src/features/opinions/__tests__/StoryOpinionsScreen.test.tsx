@@ -71,7 +71,7 @@ it("shows loading, retry, then empty with the composer action", async () => {
   expect(screen.getByRole("button", { name: "Give my Opinion" })).toBeTruthy();
 });
 
-it("filters using each separate cached key; hides voting, sort, and unavailable thread placeholders", async () => {
+it("filters using each separate cached key; hides voting, sort, and exposes reply counts as links", async () => {
   const support = { ...sample, position: "SUPPORT", body: "Support argument" };
   const { runtime } = await visit(({ path, query }) => {
     if (path.endsWith("/participation")) return json(f.participationPublished);
@@ -84,7 +84,7 @@ it("filters using each separate cached key; hides voting, sort, and unavailable 
   expect(await screen.findByText("This Opinion was deleted.")).toBeTruthy();
   expect(await screen.findByText("Your Opinion · Partly supports")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Edit" })).toBeTruthy();
-  expect(screen.queryByRole("link", { name: "1 reply" })).toBeNull();
+  expect(screen.getAllByRole("link", { name: "1 reply" })).not.toHaveLength(0);
   for (const forbidden of [/pulse/i, /%/, /grouped with similar opinions/i, /share/i, /sort/i]) {
     expect(screen.queryByText(forbidden)).toBeNull();
   }
@@ -210,7 +210,7 @@ it("uses a real link when the thread route is available in the app", async () =>
     path.endsWith("/opinions") ? page([sample]) : json(f.participationNone),
   );
   const app = await renderReadingApp(runtime, THREAD, {
-    "(app)/opinions/[opinionId]/index": () => null,
+    "(app)/opinions/[opinionId]": () => null,
   });
   await fireEvent.press(await screen.findByRole("link", { name: "1 reply" }));
   expect(app.pathname()).toBe("/opinions/29");

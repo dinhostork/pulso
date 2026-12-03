@@ -96,3 +96,21 @@ it("normalizes every error fixture through the production transport", async () =
     });
   }
 });
+
+it("only accepts a well-formed reply request ID for the author", () => {
+  const sample = f.replyPage.results[0];
+  const requestId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const fixture = (isAuthor: boolean, key: string) => ({
+    ...sample,
+    viewer: { ...sample.viewer, is_author: isAuthor, client_request_id: key },
+  });
+  expect(
+    decodeReplyPage({ ...f.replyPage, results: [fixture(true, requestId)] }).results[0].viewer,
+  ).toMatchObject({ is_author: true, client_request_id: requestId });
+  expect(() => decodeReplyPage({ ...f.replyPage, results: [fixture(false, requestId)] })).toThrow(
+    DecodeError,
+  );
+  expect(() => decodeReplyPage({ ...f.replyPage, results: [fixture(true, "invalid")] })).toThrow(
+    DecodeError,
+  );
+});
