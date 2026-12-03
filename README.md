@@ -465,6 +465,9 @@ Major architectural and domain decisions are documented as ADRs.
 | [ADR-0010](docs/adr/0010-article-identity-and-deduplication.md) | Article Identity and Deduplication |
 | [ADR-0011](docs/adr/0011-reading-ownership-and-story-references.md) | Reading Owns Durable User References to Stories |
 | [ADR-0012](docs/adr/0012-qualified-feed-impressions.md) | FeedImpression Is a Qualified Client-Reported Exposure |
+| [ADR-0013](docs/adr/0013-opinion-core-participation.md) | Opinion Core Participation |
+| [ADR-0014](docs/adr/0014-opinion-core-authorship-moderation.md) | Authorship and Moderation |
+| [ADR-0015](docs/adr/0015-opinion-representation-state.md) | Revision-scoped Representation |
 
 ADRs describe **why** these decisions were made, which alternatives were considered and the conditions under which they may be revisited.
 
@@ -609,6 +612,8 @@ and the [acceptance record](docs/acceptance/phase-3-mobile-feed.md).
 - FeedImpressions.
 
 ### Phase 4 — Opinion Core
+
+Planned; see the [Opinion Core contract](docs/architecture/opinion-core.md).
 
 - positions;
 - Opinions;

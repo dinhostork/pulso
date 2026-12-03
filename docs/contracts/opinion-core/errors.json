@@ -1,0 +1,35 @@
+[
+  {
+    "code": "validation_error",
+    "detail": "The request is invalid.",
+    "fields": {
+      "body": [
+        "Expected non-empty text."
+      ]
+    }
+  },
+  {
+    "code": "idempotency_conflict",
+    "detail": "The request ID is already in use."
+  },
+  {
+    "code": "revision_conflict",
+    "detail": "The content changed. Reload and try again."
+  },
+  {
+    "code": "forbidden",
+    "detail": "The action is forbidden."
+  },
+  {
+    "code": "display_name_required",
+    "detail": "Choose a display name first."
+  },
+  {
+    "code": "story_unavailable",
+    "detail": "This Story is no longer available."
+  },
+  {
+    "code": "rate_limited",
+    "detail": "Too many requests. Try again later."
+  }
+]

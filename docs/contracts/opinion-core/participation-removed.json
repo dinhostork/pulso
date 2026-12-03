@@ -1,0 +1,30 @@
+{
+  "story_id": "45",
+  "story_available": true,
+  "can_publish": false,
+  "blocked_reason": "opinion_removed",
+  "position": "PARTIAL",
+  "opinion": {
+    "id": "28",
+    "story_id": "45",
+    "state": "REMOVED",
+    "author": null,
+    "position": null,
+    "body": "This example is only visible to its author.",
+    "created_at": "2026-09-25T12:30:00Z",
+    "edited_at": null,
+    "revision": null,
+    "reply_count": 1,
+    "represents_count": null,
+    "viewer": {
+      "is_author": false,
+      "represents_me": false,
+      "represents_me_outdated": false,
+      "reported": false
+    },
+    "moderation": {
+      "reason": "SPAM",
+      "removed_at": "2026-09-25T12:30:00Z"
+    }
+  }
+}

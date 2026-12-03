@@ -1,0 +1,22 @@
+{
+  "results": [
+    {
+      "id": "37",
+      "opinion_id": "29",
+      "state": "PUBLISHED",
+      "author": {
+        "display_name": "Caio Vale"
+      },
+      "body": "Here is one way to fund it.",
+      "created_at": "2026-09-25T12:30:00Z",
+      "edited_at": null,
+      "revision": 1,
+      "viewer": {
+        "is_author": false,
+        "reported": false
+      }
+    }
+  ],
+  "next_cursor": null,
+  "ordering": "reply_created_asc_v1"
+}
