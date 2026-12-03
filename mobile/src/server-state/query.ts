@@ -32,15 +32,12 @@ export const queryKeys = {
       "sources",
       synthesisId === null ? null : productId(synthesisId, "synthesisId"),
     ] as const,
+  opinionsForStory: (accountId: string, storyId: string) =>
+    [...queryKeys.account(accountId), "opinions", productId(storyId, "storyId")] as const,
   opinions: (accountId: string, storyId: string, position: PositionValue | null) => {
     if (position !== null && !POSITION_VALUES.includes(position))
       throw new TypeError("invalid position filter");
-    return [
-      ...queryKeys.account(accountId),
-      "opinions",
-      productId(storyId, "storyId"),
-      position,
-    ] as const;
+    return [...queryKeys.opinionsForStory(accountId, storyId), position] as const;
   },
   participation: (accountId: string, storyId: string) =>
     [...queryKeys.account(accountId), "participation", productId(storyId, "storyId")] as const,

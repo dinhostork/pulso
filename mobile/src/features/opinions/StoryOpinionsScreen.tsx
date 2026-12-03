@@ -100,6 +100,9 @@ function ParticipationBanner({
         <AppText variant="label">Your Opinion was removed.</AppText>
         {reason ? <AppText>Reason: {reason.replace(/_/g, " ")}</AppText> : null}
         <AppText tone="muted">Delete to post again.</AppText>
+        {onCompose ? (
+          <Button label="Manage Opinion" onPress={onCompose} variant="secondary" />
+        ) : null}
       </View>
     );
   }
@@ -226,9 +229,7 @@ function Discussion({ accountId, storyId }: { accountId: string; storyId: string
   const sitemap = useSitemap();
   const [position, setPosition] = useState<PositionValue | null>(null);
   const participation = useStoryParticipation(accountId, storyId);
-  // These destinations are deliberately absent until their respective issues
-  // ship. The same screen activates both affordances once routes are present.
-  const composerReady = hasRoute(sitemap, /^\/stories\/\[[^\]]+\]\/opinions\/compose$/);
+  // Reply threads are enabled when their route ships in #66.
   const threadReady = hasRoute(sitemap, /^\/opinions\/\[[^\]]+\]$/);
   const header = (
     <View style={styles.header}>
@@ -238,7 +239,7 @@ function Discussion({ accountId, storyId }: { accountId: string; storyId: string
       </AppText>
       <ParticipationBanner
         value={participation.data}
-        onCompose={composerReady ? () => router.push(storyOpinionComposeHref(storyId)) : undefined}
+        onCompose={() => router.push(storyOpinionComposeHref(storyId))}
       />
       <PositionFilters value={position} onChange={setPosition} />
     </View>

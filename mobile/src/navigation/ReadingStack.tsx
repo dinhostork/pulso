@@ -35,6 +35,14 @@ export function ReadingStack() {
         name="stories/[storyId]/opinions/index"
         options={{ headerShown: true, title: "Opinions" }}
       />
+      <Stack.Screen
+        name="stories/[storyId]/opinions/compose"
+        options={{ headerShown: true, title: "Opinion" }}
+      />
+      <Stack.Screen
+        name="account/display-name"
+        options={{ headerShown: true, title: "Display name" }}
+      />
     </Stack>
   );
 }

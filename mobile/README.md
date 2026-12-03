@@ -866,3 +866,21 @@ The composition and thread destinations activate only when their routes
 ship (#65 and #66); the present route does not render controls that would
 navigate to a missing screen. The private banner can show the viewer's
 position or a removal notice. Sign-out clears the account's list and banner.
+
+## Opinion composer
+
+Open a Story's Opinions, then pick **Give my Opinion** or **Edit**. One
+Opinion declares one Position on the Story; deleting it withdraws that
+Position and does not remove other people's replies. Moderated content can
+be deleted but not edited. Set a public display name before publishing if
+the profile has none. Returning from the name form keeps the text and
+position in memory; leaving the composer asks before discarding changes.
+Changing accounts discards the draft.
+
+Publication and editing validate the normalized argument with the server's
+code-point and line-break rules. Writes are scoped to one account and Story,
+never optimistic and never queued offline. Pulso re-reads your participation
+if the result is unclear. It shows **Try again** with the same request ID
+for an unconfirmed publication; it never retries a write by itself. For an
+edit conflict, reload the latest revision before submitting again. The
+native airplane-mode and two-account acceptance pass is tracked in #68.
