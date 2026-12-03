@@ -120,8 +120,16 @@ export interface FeedImpressionResponse {
 export const POSITION_VALUES = ["SUPPORT", "OPPOSE", "PARTIAL", "UNDECIDED"] as const;
 export type PositionValue = (typeof POSITION_VALUES)[number];
 export type ContentState = "PUBLISHED" | "REMOVED" | "DELETED";
-export type ReportReason =
-  "SPAM" | "HARASSMENT" | "HATE" | "VIOLENCE" | "SEXUAL_CONTENT" | "PRIVATE_INFORMATION" | "OTHER";
+export const REPORT_REASONS = [
+  "SPAM",
+  "HARASSMENT",
+  "HATE",
+  "VIOLENCE",
+  "SEXUAL_CONTENT",
+  "PRIVATE_INFORMATION",
+  "OTHER",
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
 
 export interface OpinionViewer {
   is_author: boolean;
@@ -204,4 +212,5 @@ export interface RepresentsMeResult {
 export interface ReportResult {
   target: { kind: "opinion" | "reply"; id: string };
   reported: true;
+  reason: ReportReason;
 }

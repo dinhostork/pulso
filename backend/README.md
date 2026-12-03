@@ -1977,3 +1977,36 @@ curl -s -X PATCH "$API/api/replies/$REPLY" \
   --data '{"body":"One option is a pilot before rollout.","expected_revision":1}'
 curl -s -X DELETE "$API/api/replies/$REPLY" -H "Authorization: Bearer $ACCESS"
 ```
+
+
+## Moderation runbook
+
+Reports are private. List OPEN targets grouped by reasons, or pass
+`--state RESOLVED`. Include `--show-content` only when you need to inspect
+the text or open snapshots in an operator terminal: stdout is sensitive when
+that flag is used. Reporter identities are never printed.
+
+```sh
+python manage.py opinion_reports --state OPEN --limit 25
+python manage.py opinion_reports --state OPEN --limit 5 --show-content
+python manage.py opinion_moderate remove --opinion 42 --reason SPAM --actor STAFF_USERNAME
+python manage.py opinion_moderate remove --opinion 42 --reason SPAM --actor STAFF_USERNAME --apply
+python manage.py opinion_moderate restore --opinion 42 --reason OTHER --actor STAFF_USERNAME --apply
+python manage.py opinion_moderate dismiss --reply 37 --reason OTHER --actor STAFF_USERNAME --apply
+python manage.py opinion_moderate reset-display-name --user USERNAME --actor STAFF_USERNAME --apply
+python manage.py opinion_integrity
+```
+
+Without `--apply`, the moderation command does not write. Every applied
+decision records the active staff actor. Removing an Opinion hides its body
+from public reads and suspends its Position; the author alone can inspect
+the removed text in their participation view. An author can still erase
+removed content, and an operator cannot restore erased content. Reply
+moderation does not change a Position. Report snapshots are cleared on
+resolution or content deletion.
+
+Resetting a display name leaves the login unchanged and requires a new name
+before the next post. Suspending the whole account is separate: set
+`is_active=False` through the Accounts operator workflow; this does not
+remove their published content. The integrity command reports mismatches in
+Position coupling and report snapshot retention without changing data.

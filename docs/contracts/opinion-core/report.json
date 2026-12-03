@@ -3,5 +3,6 @@
     "kind": "opinion",
     "id": "29"
   },
-  "reported": true
+  "reported": true,
+  "reason": "SPAM"
 }

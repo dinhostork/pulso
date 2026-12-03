@@ -22,6 +22,7 @@ from api.http import (
 from news.application.story_cursors import CursorError
 from news.application.story_read import StoryNotFound, StoryUnavailable, story_participation_state
 from opinions.application.discussion_read import list_opinion_replies, list_story_opinions
+from opinions.application.moderation import TargetKind, report_content
 from opinions.application.participation import (
     ParticipationError,
     delete_opinion,
@@ -33,6 +34,7 @@ from opinions.application.replies import create_reply, delete_reply, edit_reply
 from opinions.application.representation import represent, unrepresent
 from opinions.domain.lifecycle import ContentState, PositionValue
 from opinions.domain.text import InvalidDiscussionText, normalize_discussion_text
+from opinions.models import ReportReason
 from opinions.serializers import opinion_projection, serialize_opinion, serialize_reply
 
 logger = logging.getLogger("pulso.opinions.participation")
@@ -45,6 +47,8 @@ _ERRORS = {
     "reply_not_found": (404, "This Reply does not exist."),
     "reply_not_open": (409, "This Reply is not open for editing."),
     "opinion_exists": (409, "An Opinion already exists for this Story."),
+    "content_not_open": (409, "This content is not open for reporting."),
+    "own_content": (409, "You cannot report your own content."),
     "opinion_not_open": (409, "This Opinion is not open for editing."),
     "own_opinion": (409, "You cannot represent your own Opinion."),
     "representation_conflict": (409, "Representation changed. Try again."),
@@ -371,3 +375,34 @@ class RepresentationView(ParticipationView):
         result = unrepresent(opinion_id=opinion_id, viewer_id=request.user.pk)
         self.outcome = "cleared" if result.changed else "absent"
         return self._response(result)
+
+
+class ReportContentView(ParticipationView):
+    operations = {"PUT": "content_report"}
+    throttle_scope = "content_reports"
+    kind: TargetKind = "opinion"
+
+    def put(self, request, target_id):
+        target_id = parse_product_id(target_id)
+        if target_id is None:
+            return _error(f"{self.kind}_not_found")
+        payload, error = bounded_json_body(request)
+        if error is not None:
+            return error
+        if payload.keys() != {"reason"}:
+            return validation_error({"body": ["Expected exactly: reason"]})
+        try:
+            reason = ReportReason(payload["reason"])
+        except TypeError, ValueError:
+            return validation_error({"reason": ["Expected one of the supported report reasons."]})
+        result = report_content(
+            kind=self.kind, target_id=target_id, reporter_id=request.user.pk, reason=reason
+        )
+        self.outcome = result.outcome
+        return Response(
+            {
+                "target": {"kind": self.kind, "id": str(target_id)},
+                "reported": True,
+                "reason": result.reason,
+            }
+        )

@@ -6,6 +6,7 @@ from .views import (
     OpinionRepliesView,
     OpinionView,
     ReplyView,
+    ReportContentView,
     RepresentationView,
     StoryOpinionsView,
     StoryParticipationView,
@@ -26,5 +27,15 @@ urlpatterns = [
         name="represents-me",
     ),
     path("opinions/<str:opinion_id>", OpinionView.as_view(), name="opinion"),
+    path(
+        "opinions/<str:target_id>/report",
+        ReportContentView.as_view(kind="opinion"),
+        name="report-opinion",
+    ),
+    path(
+        "replies/<str:target_id>/report",
+        ReportContentView.as_view(kind="reply"),
+        name="report-reply",
+    ),
     path("replies/<str:reply_id>", ReplyView.as_view(), name="reply"),
 ]

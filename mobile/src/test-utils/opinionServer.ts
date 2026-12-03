@@ -192,7 +192,7 @@ export function opinionServer(
         if (owners.get(id) === user) return error(409, "own_content");
         if (row.state !== "PUBLISHED") return error(409, "content_not_open");
         reports.add(`${user}:opinion:${id}`);
-        return json({ ...f.report, target: { kind: "opinion", id } });
+        return json({ ...f.report, target: { kind: "opinion", id }, reason: body.reason });
       }
       if (!kind && method === "GET")
         return row.state === "PUBLISHED" || visible(id).length
@@ -239,7 +239,7 @@ export function opinionServer(
         if (own) return error(409, "own_content");
         if (reply.state !== "PUBLISHED") return error(409, "content_not_open");
         reports.add(`${user}:reply:${id}`);
-        return json({ ...f.report, target: { kind: "reply", id } });
+        return json({ ...f.report, target: { kind: "reply", id }, reason: body.reason });
       }
       if (!own) return error(403, "forbidden");
       if (method === "DELETE") {
