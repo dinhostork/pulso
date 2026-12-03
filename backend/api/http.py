@@ -5,6 +5,7 @@ wire envelope: bounded `{code, detail, fields}` errors, the private no-store
 cache policy and strict query/ID validation.
 """
 
+import json
 import math
 import re
 
@@ -13,6 +14,7 @@ from rest_framework.exceptions import (
     AuthenticationFailed,
     NotAuthenticated,
     ParseError,
+    PermissionDenied,
     Throttled,
 )
 from rest_framework.response import Response
@@ -39,6 +41,58 @@ def validation_error(fields: dict) -> Response:
         status.HTTP_400_BAD_REQUEST,
         fields=fields,
     )
+
+
+def forbidden() -> Response:
+    return error_response("forbidden", "This action is not allowed.", status.HTTP_403_FORBIDDEN)
+
+
+def _reject_json_constant(_value: str):
+    raise ValueError("Nonfinite JSON constant")
+
+
+def _strict_json_object(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError("Duplicate JSON field")
+        value[key] = item
+    return value
+
+
+def bounded_json_body(
+    request, *, max_bytes: int = 16 * 1024
+) -> tuple[dict | None, Response | None]:
+    """Read at most one byte beyond the cap; reject malformed JSON and non-objects."""
+
+    def too_large():
+        return error_response(
+            "request_too_large",
+            "The request body is too large.",
+            status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+        )
+
+    length = request.META.get("CONTENT_LENGTH")
+    if length and length.isascii() and length.isdecimal():
+        significant = length.lstrip("0") or "0"
+        if len(significant) > len(str(max_bytes)) or int(significant) > max_bytes:
+            return None, too_large()
+    if (request.content_type or "").partition(";")[0].strip().lower() != "application/json":
+        return None, validation_error({"body": ["Expected application/json."]})
+    raw = request.stream.read(max_bytes + 1) if request.stream is not None else b""
+    if len(raw) > max_bytes:
+        return None, too_large()
+    try:
+        body = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_reject_json_constant,
+            object_pairs_hook=_strict_json_object,
+        )
+    except ValueError, RecursionError:
+        return None, validation_error({"body": ["Malformed request body."]})
+    if not isinstance(body, dict):
+        return None, validation_error({"body": ["Expected a JSON object."]})
+    return body, None
 
 
 def parse_product_id(value: str) -> int | None:
@@ -103,6 +157,8 @@ class PrivateAPIView(APIView):
                 "Authentication credentials were not provided.",
                 status.HTTP_401_UNAUTHORIZED,
             )
+        if isinstance(exc, PermissionDenied):
+            return forbidden()
         if isinstance(exc, ParseError):
             return validation_error({"body": ["Malformed request body."]})
         if isinstance(exc, Throttled):

@@ -80,7 +80,7 @@ rotation-triggered blacklisting to reason about.
 | `POST` | `/api/auth/login` | None (`AllowAny`) | Exchange username/password for `{access, refresh}` |
 | `POST` | `/api/auth/refresh` | None — the refresh token itself is the credential | Exchange a valid, non-blacklisted refresh token for a new `access` token |
 | `POST` | `/api/auth/logout` | None — the refresh token itself is the credential | Blacklist a refresh token |
-| `GET` | `/api/auth/me` | `Authorization: Bearer <access>` | Return the caller's own `{id, username}` |
+| `GET` | `/api/auth/me` | `Authorization: Bearer <access>` | Return the caller's own `{id, username, display_name}` (the nullable display name was added in #55) |
 
 `/api/auth/refresh` and `/api/auth/logout` deliberately do **not** require
 an `Authorization` header: possessing the refresh token is itself

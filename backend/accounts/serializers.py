@@ -33,8 +33,8 @@ class LogoutSerializer(serializers.Serializer):
 class CurrentUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
-        # Deliberately minimal: no email, name or permission fields yet.
-        fields = ["id", "username"]
+        # Never include email, legal names or permission fields.
+        fields = ["id", "username", "display_name"]
         read_only_fields = fields
 
 
