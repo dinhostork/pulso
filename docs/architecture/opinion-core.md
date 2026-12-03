@@ -237,6 +237,23 @@ These are measured plans, not guarantees for all production distributions.
 If an Opinion exceeds 10,000 marks or load testing shows that the list p95
 exceeds its budget, evaluate a counter table with reconciliation in a new ADR.
 
+### Reply writes (#60 implemented)
+
+A signed-in account with a public display name can post a plain-text Reply to
+a published Opinion. Replies are one level deep: a Reply points to an
+Opinion, not another Reply. The Opinion's own author can also reply, as can
+readers who have not taken a Position. Reply writes never change Positions,
+Perspective inputs or Pulse counts, and they do not notify the Opinion author.
+
+Creation takes Story then Opinion shared locks and deduplicates by the
+author's request UUID. Editing takes the same shared locks then locks the
+Reply and compares revisions, except that identical normalized text is a
+no-op. A published Reply remains editable under a tombstoned Opinion but
+not on an archived Story. Deleting it remains possible on archived Stories:
+the Reply keeps its identity, clears its text and resolves open reports with
+their snapshots removed. Only published Replies contribute to counts. The
+write throttle is 60 requests/hour per account across these routes.
+
 ## Reporting, moderation and erasure
 
 An authenticated viewer may report a published Opinion or Reply, except their

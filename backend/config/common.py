@@ -53,6 +53,7 @@ REST_FRAMEWORK = {
         "feed_impressions": "60/min",
         "profile_writes": "10/hour",
         "opinion_writes": "30/hour",
+        "reply_writes": "60/hour",
     },
 }
 # See ADR-0009 for the lifetime/rotation rationale, including the documented
