@@ -1,0 +1,217 @@
+# Opinion Core (Phase 4)
+
+Status: proposed until the listed implementation issues land. This phase adds
+participant-authored discussion. It does not publish the Pulse distribution,
+Perspective groupings, ranking, sharing, profile pages or recommendation.
+
+## Ownership and public authorship
+
+| Module | Responsibility |
+| --- | --- |
+| Accounts (#55, #64) | Owns identity, nullable non-unique display name and coordinated account deletion. |
+| News (#56) | Owns story lifecycle and grants a transactional participation check. |
+| Opinions (#56, #58–#61, #63–#64) | Owns positions, opinion/reply lifecycle, representation, reports and moderation. |
+| Reading | Remains unchanged: no position or opinion data in factual DTOs. |
+| Mobile (#57, #62, #65–#68) | Maintains account-scoped viewer cache and explicit discussion actions. |
+
+An active position requires a published Opinion (D-1 = A). Authors choose a
+public display name (D-2 = A), not necessarily unique. Never expose login
+identifiers or account IDs in discussion DTOs. Public author data is a display
+name; `null` is permitted after operator reset and is rendered as “Pulso
+member”. Before an initial publish or reply, prompt for a name if absent.
+The authenticated user's private `/me` retains `username` and adds
+`display_name`.
+
+## Lifecycle and database rules
+
+- A Position is unique per user and Story. Its value is SUPPORT, OPPOSE,
+  PARTIAL or UNDECIDED. Its state is ACTIVE, SUSPENDED or WITHDRAWN.
+- An Opinion holds the position it was written under, content, author,
+  creation/update times, revision and client request ID. A partial unique
+  constraint permits at most one PUBLISHED or REMOVED Opinion per author and
+  Story. A client request ID is unique per author in the Opinion table.
+- Creating or republishing sets the current Position ACTIVE. Editing changes
+  argument and position together, increments revision, and does not change
+  creation order. Append a private PositionEvent only for real lifecycle/value
+  changes. Author deletion purges body and position, withdraws the active
+  Position and is terminal. An Opinion can be republished via a new row.
+- Replies are flat, oldest first, editable/deletable by their authors, with
+  their own retry IDs and revisions. Only PUBLISHED replies appear in lists.
+  Replies never record a position. A DELETED Opinion appears in discussion
+  lists only as a tombstone anchoring published replies. Removed content never
+  discloses its text; retained published replies remain readable.
+- Representation is unique per viewer and Opinion, scoped to the revision
+  represented. An edit makes old marks stale without deleting them; the count
+  is the number of mark rows, and the viewer sees an outdated flag. Viewers renew a stale mark by removing and adding it again; a repeated PUT is a no-op. Viewers cannot mark their own
+  Opinion. Marks are neither votes nor a ranking signal.
+- Indexes: discussion by Story and creation/ID, optional position filter;
+  replies by Opinion and creation/ID; reports by state and creation; use
+  uniqueness for replay and viewer-state lookups. Prefer constraints for
+  allowed states, legal lengths and logical erasure over application-only rules.
+
+### Cross-entity effects
+
+| Action | Position | Opinion/reply | Representation |
+| --- | --- | --- | --- |
+| Publish Opinion | ACTIVE, append DECLARED | PUBLISHED revision 1 | None |
+| Edit Opinion | ACTIVE, append CHANGED only if value changed | Increment revision | Old marks become stale |
+| Remove Opinion | SUSPENDED, append SUSPENDED | REMOVED, text hidden | Hidden; retain marks for audit/restore |
+| Restore Opinion | ACTIVE, append REINSTATED | PUBLISHED | Retained marks reappear |
+| Delete Opinion | WITHDRAWN, append WITHDRAWN | DELETED, clear body and position | No public count |
+| Remove/delete Reply | No change | Hide or erase reply | No change |
+| Delete account | Erase positions, history and own marks | Erase authored content; preserve others' replies | Own marks removed |
+
+### Lock order and concurrency
+
+Use a short transaction. Acquire Story FOR SHARE before participation changes
+that require an available Story. Acquire Position FOR UPDATE before Opinion,
+then Reply, then leaf state (mark, report, audit). Do not query public identity
+from a login field. Account deletion takes its account lock before removing
+owned participation; use module-owned operations rather than deleting rows
+behind their owner’s back. A concurrent initial position insert resolves the
+uniqueness race in a savepoint before acquiring the existing row. Use
+`expected_revision` for edits; transport retries reuse the same request ID.
+A retry for the same operation returns the authoritative current state rather
+than creating a second row. Same key with a different target or a conflicting
+first-revision payload is a conflict.
+
+### Availability and visibility
+
+| State | Public discussion | Private viewer |
+| --- | --- | --- |
+| PUBLISHED Opinion | Body, position, display name, reply and active-mark counts | Own controls and mark state |
+| REMOVED Opinion | Tombstone only where needed for published replies; no body/position/author | Owner can see original body and moderation reason in private participation and can withdraw |
+| DELETED Opinion | Tombstone only where needed for published replies; no body/position/author | No active Opinion |
+| PUBLISHED Reply | Body, display name, revision and timestamps | Own edit/delete controls |
+| REMOVED or DELETED Reply | Excluded from lists | No public body |
+| Archived Story | Discussion operations return 410 | Own participation remains readable and deletable |
+
+## Text rules
+
+Normalize display names with NFC, reject controls (C0, DEL, C1), bidi overrides
+U+202A–U+202E, isolates U+2066–U+2069 and lone surrogates, trim and collapse
+whitespace, require 2–40 code points and at least one Unicode letter or digit.
+Reject casefolded `pulso`, `pulso team`, `moderator`, `moderation`, `admin`,
+`administrator`, `deleted`, `deleted account` and `removed`. ZWJ and LRM are
+allowed. Reject line breaks before collapsing whitespace.
+
+For Opinion and Reply bodies, normalize CRLF/CR to LF, NFC and trim. Accept
+1–500 code points and at most 20 LF characters. Keep the same rejected control
+and bidi ranges, allowing LF as the line separator. Reject lone surrogates
+even when provided as a JSON escape. Length counts characters, not JS UTF-16
+units. Regression cases: decomposed accents compose; emoji ZWJ sequences count
+by code point; CRLF becomes one newline; whitespace-only fails; 501 code
+points and 21 line breaks fail.
+
+## API and DTOs
+
+All routes require auth and return `private, no-store`. IDs are decimal strings
+in response DTOs and strict positive decimal path segments within bigint.
+Dates are UTC ISO-8601, cursors are opaque and filter scoped. Writes accept
+bounded JSON only; reject unknown fields, NaN and Infinity. Empty-body
+DELETE and mark writes are exceptions. Entries sort by creation timestamp and
+ID, never by representation. Public data is identical for every viewer;
+request-specific actions, eligibility and representation state live under
+`viewer`. See the [contract examples](../contracts/opinion-core/README.md).
+
+| Method and path | Body / query | Success | Exceptional outcomes |
+| --- | --- | --- | --- |
+| GET /api/auth/me | — | 200 account | — |
+| PATCH /api/auth/me | display_name | 200 account, same value idempotent | 429 after 10/hour |
+| GET /api/stories/{story_id}/opinions | position?, limit?, cursor? | 200 Opinion page, newest first | 400 invalid cursor, 404 unknown Story, 410 archived |
+| POST /api/stories/{story_id}/opinions | client_request_id, position, body | 201 Opinion; 200 replay | 403 participation forbidden, 404 unknown Story, 409 display_name_required, opinion_exists or replay conflict, 410 archived |
+| GET /api/stories/{story_id}/participation | — | 200 private participation | 404 unknown Story; archived returns story_available=false |
+| GET /api/opinions/{id} | — | 200 Opinion or permitted tombstone | 404 unavailable Opinion, 410 archived Story |
+| PATCH /api/opinions/{id} | position, body, expected_revision | 200 Opinion | 403 non-owner, 404 absent, 409 stale revision or closed Opinion, 410 archived |
+| DELETE /api/opinions/{id} | empty | 204, repeat safe for owner | 403 non-owner, 404 absent; owner deletion allowed when archived |
+| GET /api/opinions/{id}/replies | limit?, cursor? | 200 Reply page, oldest first | 400 invalid cursor, 404 absent, 410 archived |
+| POST /api/opinions/{id}/replies | client_request_id, body | 201 Reply; 200 replay | 404 absent, 409 display_name_required, opinion_not_open or replay conflict, 410 archived |
+| PATCH /api/replies/{id} | body, expected_revision | 200 Reply | 403 non-owner, 404 absent, 409 stale revision or closed Reply, 410 archived |
+| DELETE /api/replies/{id} | empty | 204, repeat safe for owner | 403 non-owner, 404 absent |
+| PUT /api/opinions/{id}/represents-me | empty | 200 current mark / count | 403 self, 404 absent, 409 closed Opinion or own Opinion, 410 archived |
+| DELETE /api/opinions/{id}/represents-me | empty | 200 cleared mark / count | 404 absent; allowed for archived Stories |
+| PUT /api/opinions/{id}/report; PUT /api/replies/{id}/report | reason | 200 acknowledged, one report per viewer/target | 404 absent, 409 own_content or content_not_open, 410 archived, 429 after 30/hour |
+
+Common errors: 400 `validation_error` with per-field errors, 401
+`not_authenticated`, 403 `forbidden`, 404 resource-specific `*_not_found`,
+410 `story_unavailable`, 413 `request_too_large`, 429 `rate_limited` with
+Retry-After, and generic 500 `server_error`. Cursor failures use
+`invalid_cursor`; reused IDs with conflicting input use
+`idempotency_conflict`; stale revisions use `revision_conflict`; non-open
+targets use target-specific codes (e.g. `opinion_not_open`). Check expected
+revision against the stored value, not a client timestamp.
+
+### Participation DTO and limits
+
+Private participation returns `story_id`, `story_available`, `can_publish`,
+`blocked_reason` (null, story_unavailable, display_name_required,
+opinion_exists, opinion_removed), `position` (null unless ACTIVE/SUSPENDED)
+and the viewer's live or most recent `opinion`. For a removed Opinion only
+its author receives the stored body and `moderation {reason, removed_at}`
+from the latest removal. A byte cap of 16 KiB applies to JSON writes before
+decoding; profile writes are limited to 10/hour, reports to 30/hour and
+representation writes to 300/hour per account.
+
+## Reporting, moderation and erasure
+
+An authenticated viewer may report a published Opinion or Reply, except their
+own. Reasons: SPAM, HARASSMENT, HATE, VIOLENCE, SEXUAL_CONTENT,
+PRIVATE_INFORMATION, OTHER. Report identity and reason are private. Save a
+snapshot of the reported revision only while the report is open. Resolve
+reports on action, dismissal or deletion and clear their snapshots. Repeated
+submissions must not reopen resolved reports. Operator commands default to
+dry run, identify the operator, and write append-only ModerationAction rows
+on removal/restoration/dismissal/name reset. Restoration never restores
+author-deleted material. See #63 and #64.
+
+The account deletion command previews affected counts, then erases private
+state and authored content in one transaction. Replies from other authors
+remain under deleted Opinion tombstones. Resetting a display name is not
+account deletion. Store no content in audit notes by default; limit operator
+access and test cross-account visibility at HTTP boundaries.
+
+## Mobile data and cache
+
+Use existing native fetch, strict decoders and account-prefixed TanStack Query
+keys (#57). Clear both query and mutation state on session change; drafts are
+not stored in the server cache. Do not auto-retry writes; a retry after an
+ambiguous response reuses the client request ID. Render facts before the
+discussion, marker text as “Represents me” rather than “vote”, and explicit
+closed/empty/error/signed-out states. Do not display hypothetical Pulse
+percentages or inferred groups in Phase 4. The server resolves ownership and
+eligibility; hiding controls on mobile is not authorization.
+
+## Quality and rollout
+
+Unit-test text, transitions, timestamps and DTO decoding. Assert database
+constraints, ownership and conflict behavior under retries/concurrent edits.
+Use bounded pages and batched viewer-state queries; compare small and max
+page query counts. Run two-account HTTP/device acceptance, including offline
+write recovery, moderation, deletion, archived stories and access separation.
+Run a physical device and document any platform exceptions (#68).
+
+Threat review: account isolation on each lookup; no username enumeration or
+private-state bleed; bounded input, request throttling and report dedup against
+flooding; normalize text and strip spoofing controls; revision checks and
+unique replay keys against races; operator permissions, audit and reversible
+removal against operator error. Logs may contain operation, outcome, duration
+and bounded counts. Never log bodies, display names, user/Story/Opinion/report
+IDs, reporter-linked reasons or tokens. Profiles and public participation
+statistics remain future work.
+
+| Issue | Implementation boundary |
+| --- | --- |
+| #55 | Public authorship, text rules and private profile endpoint |
+| #56 | Module ownership, constraints and Story participation interface |
+| #57 | Mobile API, fixtures, cache and client pre-validation |
+| #58 | Opinion publication, positions and revisions |
+| #59 | Shared discussion reads and private viewer decoration |
+| #60 | Flat replies |
+| #61 | Revision-scoped representation |
+| #62 | Discussion list and filters |
+| #63 | Moderation and reports |
+| #64 | Coordinated account erasure |
+| #65 | Composer and author lifecycle UI |
+| #66 | Opinion thread and replies UI |
+| #67 | Representation and report UI |
+| #68 | Cross-layer and native acceptance |

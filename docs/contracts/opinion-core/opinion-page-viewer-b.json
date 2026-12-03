@@ -1,0 +1,86 @@
+{
+  "results": [
+    {
+      "id": "29",
+      "story_id": "45",
+      "state": "PUBLISHED",
+      "author": {
+        "display_name": "Ana Luz"
+      },
+      "position": "PARTIAL",
+      "body": "The proposal addresses access but needs a funding plan.",
+      "created_at": "2026-09-25T12:30:00Z",
+      "edited_at": null,
+      "revision": 1,
+      "reply_count": 1,
+      "represents_count": 0,
+      "viewer": {
+        "is_author": true,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      }
+    },
+    {
+      "id": "28",
+      "story_id": "45",
+      "state": "REMOVED",
+      "author": null,
+      "position": null,
+      "body": null,
+      "created_at": "2026-09-25T12:30:00Z",
+      "edited_at": null,
+      "revision": null,
+      "reply_count": 1,
+      "represents_count": null,
+      "viewer": {
+        "is_author": true,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      }
+    },
+    {
+      "id": "27",
+      "story_id": "45",
+      "state": "DELETED",
+      "author": null,
+      "position": null,
+      "body": null,
+      "created_at": "2026-09-25T12:30:00Z",
+      "edited_at": null,
+      "revision": null,
+      "reply_count": 1,
+      "represents_count": null,
+      "viewer": {
+        "is_author": true,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      }
+    },
+    {
+      "id": "26",
+      "story_id": "45",
+      "state": "PUBLISHED",
+      "author": {
+        "display_name": "Ana Luz"
+      },
+      "position": "PARTIAL",
+      "body": "The proposal addresses access but needs a funding plan.",
+      "created_at": "2026-09-25T12:30:00Z",
+      "edited_at": "2026-09-25T12:30:00Z",
+      "revision": 2,
+      "reply_count": 1,
+      "represents_count": 0,
+      "viewer": {
+        "is_author": false,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      }
+    }
+  ],
+  "next_cursor": null,
+  "ordering": "opinion_created_desc_v1"
+}

@@ -1658,3 +1658,6 @@ do not create additional votes.
 A position change replaces the user's previous contribution in the current distribution while preserving historical information.
 
 The Pulse is a community participation signal, not a measure of content volume and not a statistically representative poll of the general population.
+The participation lifecycle and separate Position persistence are refined by
+[ADR 0013](0013-opinion-core-participation.md). Phase 4 does not publish Pulse
+counts.

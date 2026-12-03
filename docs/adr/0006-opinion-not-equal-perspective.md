@@ -1337,3 +1337,6 @@ An Opinion preserves what a person actually said.
 A Perspective helps explain what groups of people are saying in common.
 
 Keeping these concepts separate allows Pulso to structure public discussion without erasing authorship, provenance or individual nuance.
+Public authorship and content lifecycle are refined by
+[ADR 0014](0014-opinion-core-authorship-moderation.md); representation storage
+is refined by [ADR 0015](0015-opinion-representation-state.md).

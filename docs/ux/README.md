@@ -761,3 +761,13 @@ docs/ux/
 - [ADR-0006 — Opinion != Perspective](../adr/0006-opinion-not-equal-perspective.md)
 - [ADR-0007 — Pulse Counts Unique Users](../adr/0007-pulse-counts-unique-users.md)
 - [ADR-0008 — Recommendation Personalizes Discovery, Not Truth](../adr/0008-recommend-stories-not-truth.md)
+
+## Phase 4 interaction boundary
+
+Phase 4 supports opening a Story's discussion, filtering by position,
+publishing one position and argument, editing/withdrawing it, flat replies,
+“Represents me” on Opinions, and private reporting. Show empty, unavailable,
+moderated and deleted states without leaking hidden content. Do not use
+“grouped with similar opinions”: grouping is not available. Pulse
+percentages, counts by position, “most relevant”, sharing, contributing
+factors, position-change reasons and public profiles are outside this phase.

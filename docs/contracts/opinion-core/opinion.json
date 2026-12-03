@@ -1,0 +1,21 @@
+{
+  "id": "29",
+  "story_id": "45",
+  "state": "PUBLISHED",
+  "author": {
+    "display_name": "Ana Luz"
+  },
+  "position": "PARTIAL",
+  "body": "The proposal addresses access but needs a funding plan.",
+  "created_at": "2026-09-25T12:30:00Z",
+  "edited_at": null,
+  "revision": 1,
+  "reply_count": 1,
+  "represents_count": 0,
+  "viewer": {
+    "is_author": false,
+    "represents_me": false,
+    "represents_me_outdated": false,
+    "reported": false
+  }
+}
