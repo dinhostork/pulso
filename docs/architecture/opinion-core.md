@@ -49,6 +49,37 @@ The authenticated user's private `/me` retains `username` and adds
   uniqueness for replay and viewer-state lookups. Prefer constraints for
   allowed states, legal lengths and logical erasure over application-only rules.
 
+### Database and index plan (#56 implemented)
+
+The reversible, additive `opinions/0001_initial` migration depends on the
+swappable user and News' `0012_story_feed_order_index`; it does not backfill
+or modify Accounts, News or Reading rows. Reversing it drops the Opinions
+tables and their data, so do that only before release.
+
+| Table | Integrity enforced in PostgreSQL |
+| --- | --- |
+| `opinions_position` | Unique account/Story; valid value and state. Account cascades; Story is protected. |
+| `opinions_positionevent` | Valid event kind and nullable old/new values; cascades with its Position. |
+| `opinions_opinion` | Valid state, nullable valid position, positive revision and unique author/request. A live row requires author, position and a 1–500 character body. A deleted row has no position or body and releases its partial unique author/Story slot. Story is protected; account deletion can null only erased authorship. |
+| `opinions_reply` | Same content, author, revision and request guarantees, without a position or author/Story slot. Parent Opinion is protected. |
+| `opinions_representation` | Unique Opinion/account and positive represented revision; cascades with either parent. |
+| `opinions_contentreport` | Exactly one protected Opinion or Reply target, unique reporter/target, positive target revision, closed-set reason/state/resolution, resolution only if resolved, and snapshot at most 500 characters and empty once resolved. Reporter can be nulled. |
+| `opinions_moderationaction` | Exactly one Opinion, Reply or account target; valid action, bounded note and nonblank actor label. Content targets are protected, target-account deletion cascades and actor deletion nulls only the actor relation. |
+
+Discussion reads have an index on `(story, created_at DESC, id DESC)`, a
+published-only filter index on `(story, position, created_at DESC, id DESC)`,
+and a published-only reply index on `(opinion, created_at, id)`. The report
+queue has `(state, created_at)`. Beyond primary and unique keys, the schema
+does not add standalone FK indexes or indexes for future features.
+
+News exposes `lock_story_for_participation` and `story_participation_state` in
+`news.application.story_read`; both require a caller-owned transaction. The
+write path acquires PostgreSQL `FOR SHARE` on the Story before checking active
+status and membership. The read path obtains status and membership in one
+query and does not lock. Neither path exposes HTTP. The coupling between a
+published Opinion and an active Position is enforced by the later service
+(#58), not by these tables.
+
 ### Cross-entity effects
 
 | Action | Position | Opinion/reply | Representation |

@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "database.apps.DatabaseConfig",
     "diagnostics.apps.DiagnosticsConfig",
     "news.apps.NewsConfig",
+    "opinions.apps.OpinionsConfig",
     "reading.apps.ReadingConfig",
 ]
 MIDDLEWARE = [
