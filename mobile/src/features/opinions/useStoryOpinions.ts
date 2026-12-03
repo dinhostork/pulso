@@ -53,6 +53,9 @@ export function useStoryOpinions(
     initialPageParam: null as string | null,
     getNextPageParam: nextRetainedCursor,
     ...explicitOnly,
+    // Fresh filter caches still stay put; a confirmed author write invalidates
+    // every filter, including ones that were not mounted when it committed.
+    refetchOnMount: true,
   });
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<unknown>(null);

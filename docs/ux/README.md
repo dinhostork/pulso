@@ -795,3 +795,15 @@ Use “Represents me” for the argument, not the author's position. Show
 plain-language helper text such as “This argument represents my view. This is
 not a vote.” If the argument was edited, explain that the mark refers to the
 previous version and can be removed and added again for the new version.
+
+
+### Opinion composer copy
+
+| State | Shown to the reader |
+| --- | --- |
+| Position and argument | “You have one Opinion per Story. Your position counts once, however much you write.” |
+| Guidance | “Comment on the event, not on other people.” |
+| Missing public name | “Choose a display name” before publishing. A pseudonym is fine; the login name is not used. |
+| Publish not found after reconciliation | “Not published.” Offer “Try again” with the same request or “Discard”. |
+| Revision conflict | “Your Opinion changed on another device.” Offer to reload the current revision. |
+| Confirm deletion | “Delete your Opinion? Your position on this Story will be withdrawn. Replies from others stay visible.” |

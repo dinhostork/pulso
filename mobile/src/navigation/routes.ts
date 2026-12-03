@@ -3,6 +3,7 @@ import type { Href } from "expo-router";
 import { isProductId } from "@/api/ids";
 
 export const FEED_HREF = "/" as Href;
+export const DISPLAY_NAME_HREF = "/account/display-name" as Href;
 export const SAVED_HREF = "/saved" as Href;
 
 /** Route params arrive as strings (or arrays for repeated keys); anything else is invalid. */

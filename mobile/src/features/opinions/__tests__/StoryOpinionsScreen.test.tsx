@@ -57,7 +57,7 @@ it("opens the cold deep link with Feed underneath and does not add a tab", async
   expect(await screen.findByRole("header", { name: "Feed" })).toBeTruthy();
 });
 
-it("shows loading, retry, then empty without an unfinished composer", async () => {
+it("shows loading, retry, then empty with the composer action", async () => {
   const first = deferred<Response>();
   let attempt = 0;
   await visit(({ path }) =>
@@ -68,10 +68,10 @@ it("shows loading, retry, then empty without an unfinished composer", async () =
   expect(await screen.findByText("Opinions unavailable right now")).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("No Opinions yet")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Give my Opinion" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Give my Opinion" })).toBeTruthy();
 });
 
-it("filters using each separate cached key; hides voting, sort, thread and composer placeholders", async () => {
+it("filters using each separate cached key; hides voting, sort, and unavailable thread placeholders", async () => {
   const support = { ...sample, position: "SUPPORT", body: "Support argument" };
   const { runtime } = await visit(({ path, query }) => {
     if (path.endsWith("/participation")) return json(f.participationPublished);
@@ -83,7 +83,7 @@ it("filters using each separate cached key; hides voting, sort, thread and compo
   ).toBeTruthy();
   expect(await screen.findByText("This Opinion was deleted.")).toBeTruthy();
   expect(await screen.findByText("Your Opinion · Partly supports")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Edit" })).toBeTruthy();
   expect(screen.queryByRole("link", { name: "1 reply" })).toBeNull();
   for (const forbidden of [/pulse/i, /%/, /grouped with similar opinions/i, /share/i, /sort/i]) {
     expect(screen.queryByText(forbidden)).toBeNull();
@@ -216,7 +216,7 @@ it("uses a real link when the thread route is available in the app", async () =>
   expect(app.pathname()).toBe("/opinions/29");
 });
 
-it("offers the composer only if that route exists, including when a display name is needed", async () => {
+it("opens the composer route even when a display name is needed", async () => {
   const runtime = await storedSession("reader", ({ path }) =>
     path.endsWith("/opinions")
       ? page([sample])

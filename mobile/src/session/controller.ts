@@ -70,6 +70,18 @@ export class SessionController {
     return this.state;
   }
 
+  /** Apply a confirmed profile response without creating a new session. */
+  applyConfirmedProfile(account: SessionAccount, epoch: number): boolean {
+    if (
+      !this.current(epoch) ||
+      this.accountId !== account.id ||
+      this.state.status !== "authenticated"
+    )
+      return false;
+    this.publish({ status: "authenticated", account });
+    return true;
+  }
+
   accessToken(): string | null {
     return this.access;
   }

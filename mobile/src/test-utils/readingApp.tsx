@@ -11,6 +11,8 @@ import type { ComponentType } from "react";
 import { MobileApiProvider } from "@/api/MobileApiProvider";
 import { ImpressionQueueProvider } from "@/features/impressions/FeedImpressions";
 
+import DisplayNameRoute from "@/app/(app)/account/display-name";
+import OpinionComposerRoute from "@/app/(app)/stories/[storyId]/opinions/compose";
 import TabsLayout from "@/app/(app)/(tabs)/_layout";
 import FeedRoute from "@/app/(app)/(tabs)/index";
 import SavedRoute from "@/app/(app)/(tabs)/saved";
@@ -84,6 +86,7 @@ export interface TestRuntime extends SessionRuntime {
 export function testSession(
   store: RefreshTokenStore = createWebMemoryRefreshTokenStore(),
   product: ProductHandler = defaultProduct,
+  displayNames: Record<string, string | null> = {},
 ): TestRuntime {
   const productCalls: ProductRequest[] = [];
   const fetch = jest.fn(async (url: string | URL | Request, init?: RequestInit) => {
@@ -102,7 +105,11 @@ export function testSession(
     }
     if (path === "/api/auth/me" && (init?.method ?? "GET") === "GET") {
       const username = auth.replace("Bearer access-", "");
-      return json({ id: TEST_USERS[username].id, username });
+      return json({
+        id: TEST_USERS[username].id,
+        username,
+        display_name: displayNames[username] ?? null,
+      });
     }
     if (path === "/api/auth/logout") return new Response(null, { status: 205 });
     const username = auth.replace("Bearer access-", "");
@@ -132,10 +139,14 @@ export function testSession(
 }
 
 /** Restores a stored session for `username`, so the app opens straight into protected routes. */
-export async function storedSession(username = "reader", product?: ProductHandler) {
+export async function storedSession(
+  username = "reader",
+  product?: ProductHandler,
+  displayNames?: Record<string, string | null>,
+) {
   const store = createWebMemoryRefreshTokenStore();
   await store.write(`refresh-${username}`);
-  return testSession(store, product);
+  return testSession(store, product, displayNames);
 }
 
 /** The production route tree, with the root layout's global runtime replaced. */
@@ -164,6 +175,8 @@ export function readingRoutes(
     "(app)/stories/[storyId]/index": StoryRoute,
     "(app)/stories/[storyId]/sources": StorySourcesRoute,
     "(app)/stories/[storyId]/opinions/index": StoryOpinionsRoute,
+    "(app)/stories/[storyId]/opinions/compose": OpinionComposerRoute,
+    "(app)/account/display-name": DisplayNameRoute,
     ...overrides,
   };
 }
