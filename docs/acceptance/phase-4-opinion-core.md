@@ -38,7 +38,7 @@ no real content. iOS: not run (no iOS device or simulator was used).
 | Two accounts on one device, including switching mid-draft and mid-write | Pass for sign-out/sign-in and access separation: the second local account saw the first account's public Opinion without its author controls. Mid-draft and mid-write switches are automated passes only, not run on the handset. |
 | Reply, edit, mark again, report, removal/restoration and parent deletion | Pass for the second account marking the Opinion and posting a reply. The reply draft survived the display-name round trip; the reply appeared under the Opinion. Edit, mark again, report, removal/restoration and parent deletion were not run on the handset. |
 | Airplane mode during publish and reply | Not run. USB forwarding would bypass airplane mode; use a network path actually cut off by airplane mode. |
-| TalkBack on composer, reply list and Represents me | Represents me passed on Moto G17: the device operator confirmed that TalkBack announced “Selecionado”, the Represents me button label, the English hint and the double-tap instruction. Audible composer and reply-field announcements have not yet been confirmed. |
+| TalkBack on composer, reply list and Represents me | Represents me passed on Moto G17: the device operator confirmed that TalkBack announced “Selecionado”, the Represents me button label, the English hint and the double-tap instruction. The reply field also passed: TalkBack announced its editable-text role and double-tap instruction. The audible Opinion composer check remains pending. |
 | Small and large Android font scale | Not run. |
 | iOS | Not run; no iOS device or simulator used. |
 
