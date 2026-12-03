@@ -29,9 +29,10 @@ from opinions.application.participation import (
     participation_for_viewer,
     publish_opinion,
 )
+from opinions.application.replies import create_reply, delete_reply, edit_reply
 from opinions.domain.lifecycle import ContentState, PositionValue
 from opinions.domain.text import InvalidDiscussionText, normalize_discussion_text
-from opinions.serializers import opinion_projection, serialize_opinion
+from opinions.serializers import opinion_projection, serialize_opinion, serialize_reply
 
 logger = logging.getLogger("pulso.opinions.participation")
 
@@ -40,6 +41,8 @@ _ERRORS = {
     "story_not_found": (404, "This Story does not exist."),
     "story_unavailable": (410, "This Story is no longer available."),
     "opinion_not_found": (404, "This Opinion does not exist."),
+    "reply_not_found": (404, "This Reply does not exist."),
+    "reply_not_open": (409, "This Reply is not open for editing."),
     "opinion_exists": (409, "An Opinion already exists for this Story."),
     "opinion_not_open": (409, "This Opinion is not open for editing."),
     "idempotency_conflict": (409, "The request ID is already in use."),
@@ -67,10 +70,11 @@ def _body(request, required):
         payload["body"] = normalize_discussion_text(payload["body"])
     except InvalidDiscussionText as exc:
         errors["body"] = [str(exc)]
-    try:
-        payload["position"] = PositionValue(payload["position"])
-    except TypeError, ValueError:
-        errors["position"] = ["Expected SUPPORT, OPPOSE, PARTIAL, or UNDECIDED."]
+    if "position" in required:
+        try:
+            payload["position"] = PositionValue(payload["position"])
+        except TypeError, ValueError:
+            errors["position"] = ["Expected SUPPORT, OPPOSE, PARTIAL, or UNDECIDED."]
     if "client_request_id" in required:
         key = payload["client_request_id"]
         try:
@@ -89,7 +93,18 @@ def _body(request, required):
     return (None, validation_error(errors)) if errors else (payload, None)
 
 
-class OpinionWriteThrottle(ScopedRateThrottle):
+def _empty_body_error(request):
+    if request.stream is None:
+        return None
+    raw = request.stream.read(16 * 1024 + 1)
+    if len(raw) > 16 * 1024:
+        return error_response("request_too_large", "The request body is too large.", 413)
+    if raw:
+        return validation_error({"body": ["Expected an empty body."]})
+    return None
+
+
+class DiscussionWriteThrottle(ScopedRateThrottle):
     def allow_request(self, request, view):
         return request.method not in {"POST", "PATCH", "DELETE"} or super().allow_request(
             request, view
@@ -97,7 +112,7 @@ class OpinionWriteThrottle(ScopedRateThrottle):
 
 
 class ParticipationView(PrivateAPIView):
-    throttle_classes = [OpinionWriteThrottle]
+    throttle_classes = [DiscussionWriteThrottle]
     throttle_scope = "opinion_writes"
     operations = {}
 
@@ -242,19 +257,16 @@ class OpinionView(ParticipationView):
         opinion_id = parse_product_id(opinion_id)
         if opinion_id is None:
             return _error("opinion_not_found")
-        if request.stream is not None:
-            raw = request.stream.read(16 * 1024 + 1)
-            if len(raw) > 16 * 1024:
-                return error_response("request_too_large", "The request body is too large.", 413)
-            if raw:
-                return validation_error({"body": ["Expected an empty body."]})
+        if (error := _empty_body_error(request)) is not None:
+            return error
         changed = delete_opinion(author_id=request.user.pk, opinion_id=opinion_id)
         self.outcome = "deleted" if changed else "absent"
         return Response(status=204)
 
 
 class OpinionRepliesView(DiscussionReadView):
-    operations = {"GET": "reply_list_read"}
+    operations = {"GET": "reply_list_read", "POST": "reply_create"}
+    throttle_scope = "reply_writes"
 
     def get(self, request, opinion_id):
         opinion_id = parse_product_id(opinion_id)
@@ -266,3 +278,55 @@ class OpinionRepliesView(DiscussionReadView):
         return self.page_response(
             list_opinion_replies(opinion_id=opinion_id, viewer_id=request.user.pk, **query)
         )
+
+    def post(self, request, opinion_id):
+        opinion_id = parse_product_id(opinion_id)
+        if opinion_id is None:
+            return _error("opinion_not_found")
+        fields, error = _body(request, {"client_request_id", "body"})
+        if error is not None:
+            return error
+        with transaction.atomic():
+            reply, created = create_reply(
+                opinion_id=opinion_id,
+                author_id=request.user.pk,
+                client_request_id=fields["client_request_id"],
+                body=fields["body"],
+            )
+            data = serialize_reply(reply, request.user.pk, reported=False)
+        self.outcome = "created" if created else "replayed"
+        return Response(data, status=201 if created else 200)
+
+
+class ReplyView(ParticipationView):
+    operations = {"PATCH": "reply_edit", "DELETE": "reply_delete"}
+    throttle_scope = "reply_writes"
+
+    def patch(self, request, reply_id):
+        reply_id = parse_product_id(reply_id)
+        if reply_id is None:
+            return _error("reply_not_found")
+        fields, error = _body(request, {"body", "expected_revision"})
+        if error is not None:
+            return error
+        with transaction.atomic():
+            reply, changed = edit_reply(
+                reply_id=reply_id,
+                author_id=request.user.pk,
+                body=fields["body"],
+                expected_revision=fields["expected_revision"],
+            )
+            data = serialize_reply(reply, request.user.pk, reported=False)
+        self.outcome = "updated" if changed else "unchanged"
+        return Response(data)
+
+    def delete(self, request, reply_id):
+        reply_id = parse_product_id(reply_id)
+        if reply_id is None:
+            return _error("reply_not_found")
+        if (error := _empty_body_error(request)) is not None:
+            return error
+        self.outcome = (
+            "deleted" if delete_reply(reply_id=reply_id, author_id=request.user.pk) else "absent"
+        )
+        return Response(status=204)

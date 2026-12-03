@@ -1960,3 +1960,20 @@ curl -s "$API/api/opinions/$OPINION/replies?limit=20" \
 
 Both return `results`, `next_cursor` and `ordering`. Viewer-specific data
 lives under `viewer`; the shared fields and counts are not personalized.
+
+
+### Reply writes
+
+Reuse a request UUID only when retrying the same creation. To edit a Reply,
+use its current revision. Deletion is idempotent and also works on archived
+Stories. A Reply never records a Position.
+
+```sh
+curl -s -X POST "$API/api/opinions/$OPINION/replies" \
+  -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' \
+  --data '{"client_request_id":"cf9215cb-a51d-4ba5-9685-095f0f49f610","body":"One option is to phase it in."}'
+curl -s -X PATCH "$API/api/replies/$REPLY" \
+  -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' \
+  --data '{"body":"One option is a pilot before rollout.","expected_revision":1}'
+curl -s -X DELETE "$API/api/replies/$REPLY" -H "Authorization: Bearer $ACCESS"
+```
