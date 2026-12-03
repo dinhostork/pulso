@@ -12,6 +12,8 @@ import type { OpinionPage, PositionValue } from "@/api/types";
 import { MAX_RETAINED_PAGES, nextRetainedCursor, queryKeys } from "@/server-state/query";
 import { useSession } from "@/session/SessionProvider";
 
+import { discussionReadMark, withConfirmedOpinion } from "./opinionCache";
+
 type DiscussionData = InfiniteData<OpinionPage, string | null>;
 
 const explicitOnly = {
@@ -23,9 +25,16 @@ const explicitOnly = {
 
 export function useStoryParticipation(accountId: string, storyId: string) {
   const api = useMobileApi();
+  const client = useQueryClient();
   return useQuery({
     queryKey: queryKeys.participation(accountId, storyId),
-    queryFn: ({ signal }) => api.participation(storyId, signal),
+    queryFn: async ({ signal }) => {
+      const mark = discussionReadMark();
+      const data = await api.participation(storyId, signal);
+      return data.opinion?.state === "PUBLISHED"
+        ? { ...data, opinion: withConfirmedOpinion(client, accountId, mark, data.opinion) }
+        : data;
+    },
     ...explicitOnly,
   });
 }
@@ -49,7 +58,14 @@ export function useStoryOpinions(
   );
   const query = useInfiniteQuery({
     queryKey: key,
-    queryFn: ({ pageParam, signal }) => read(signal, pageParam ?? undefined),
+    queryFn: async ({ pageParam, signal }) => {
+      const mark = discussionReadMark();
+      const page = await read(signal, pageParam ?? undefined);
+      return {
+        ...page,
+        results: page.results.map((row) => withConfirmedOpinion(cache, accountId, mark, row)),
+      };
+    },
     initialPageParam: null as string | null,
     getNextPageParam: nextRetainedCursor,
     ...explicitOnly,
@@ -79,13 +95,22 @@ export function useStoryOpinions(
     const isCurrent = () =>
       refreshAttempt.current === attempt && controller.sessionEpoch() === epoch;
     try {
+      const mark = discussionReadMark();
       const page = await read(attempt.signal);
       if (!isCurrent()) return false;
       // Replace data only after a successful first page. An in-flight older
       // cursor must never append to the new chain or recreate a logged-out cache.
       await cache.cancelQueries({ queryKey: key, exact: true });
       if (!isCurrent()) return false;
-      cache.setQueryData<DiscussionData>(key, { pages: [page], pageParams: [null] });
+      cache.setQueryData<DiscussionData>(key, {
+        pages: [
+          {
+            ...page,
+            results: page.results.map((row) => withConfirmedOpinion(cache, accountId, mark, row)),
+          },
+        ],
+        pageParams: [null],
+      });
       return true;
     } catch (error) {
       if (isCurrent()) setRefreshError(error);
@@ -96,7 +121,7 @@ export function useStoryOpinions(
         setRefreshing(false);
       }
     }
-  }, [cache, controller, key, read]);
+  }, [accountId, cache, controller, key, read]);
 
   const fetchNext = query.fetchNextPage;
   function loadMore(retry = false) {

@@ -809,3 +809,15 @@ previous version and can be removed and added again for the new version.
 | Publish not found after reconciliation | “Not published.” Offer “Try again” with the same request or “Discard”. |
 | Revision conflict | “Your Opinion changed on another device.” Offer to reload the current revision. |
 | Confirm deletion | “Delete your Opinion? Your position on this Story will be withdrawn. Replies from others stay visible.” |
+
+
+### Marking and reporting copy
+
+| State | Shown to the reader |
+| --- | --- |
+| Mark | “Represents me”; show the public count beside the action and announce the selected state. |
+| Screen-reader hint | “Marks that this argument represents your view. It is not a vote and does not change your position.” |
+| Own Opinion | “Your own Opinion.” The mark control is disabled. |
+| Earlier revision | “Edited after you marked it.” Offer “Keep” and “Mark again”. |
+| Report confirmed | “Thanks. Pulso's team will review it.” |
+| Existing private report | “You reported this.” Offer “Change report reason”. |

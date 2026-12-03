@@ -2,9 +2,10 @@ import { StyleSheet, View } from "react-native";
 
 import type { Reply } from "@/api/types";
 import { AppText } from "@/components/AppText";
-import { Button } from "@/components/Button";
 import { formatRelativeTime } from "@/features/stories/format";
 import { radius, spacing, useTheme } from "@/theme";
+
+import { ContentActions } from "./ContentActions";
 
 export function ReplyCard({
   reply,
@@ -12,12 +13,14 @@ export function ReplyCard({
   onEdit,
   onDelete,
   hideBody = false,
+  refresh,
 }: {
   reply: Reply;
   disabled: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
   hideBody?: boolean;
+  refresh?: () => Promise<unknown>;
 }) {
   const { colors } = useTheme();
   const name = reply.author.display_name ?? "Pulso member";
@@ -44,16 +47,25 @@ export function ReplyCard({
           <AppText>{reply.body}</AppText>
         </View>
       )}
-      {reply.viewer.is_author && (
-        <View style={styles.actions}>
-          {onEdit ? (
-            <Button label="Edit reply" variant="link" onPress={onEdit} disabled={disabled} />
-          ) : null}
-          {onDelete ? (
-            <Button label="Delete reply" variant="link" onPress={onDelete} disabled={disabled} />
-          ) : null}
-        </View>
-      )}
+      <ContentActions
+        kind="reply"
+        disabled={disabled}
+        onEdit={reply.viewer.is_author ? onEdit : undefined}
+        onDelete={reply.viewer.is_author ? onDelete : undefined}
+        report={
+          !reply.viewer.is_author && !hideBody && refresh
+            ? {
+                target: {
+                  kind: "reply",
+                  id: reply.id,
+                  opinionId: reply.opinion_id,
+                  reported: reply.viewer.reported,
+                },
+                refresh,
+              }
+            : undefined
+        }
+      />
     </View>
   );
 }
@@ -61,5 +73,4 @@ export function ReplyCard({
 const styles = StyleSheet.create({
   card: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, gap: spacing.sm },
   content: { gap: spacing.xs },
-  actions: { flexDirection: "row", flexWrap: "wrap" },
 });

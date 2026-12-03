@@ -25,9 +25,9 @@ export function storyOpinionsHref(storyId: string): Href {
   return `/stories/${storyId}/opinions` as Href;
 }
 
-export function storyOpinionComposeHref(storyId: string): Href {
+export function storyOpinionComposeHref(storyId: string, action?: "delete"): Href {
   if (!isProductId(storyId)) throw new TypeError("invalid Story ID");
-  return `/stories/${storyId}/opinions/compose` as Href;
+  return `/stories/${storyId}/opinions/compose${action === "delete" ? "?action=delete" : ""}` as Href;
 }
 
 export function opinionHref(opinionId: string): Href {

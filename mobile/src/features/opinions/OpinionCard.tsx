@@ -1,10 +1,14 @@
-import { Link, type Href } from "expo-router";
+import { Link, useRouter, type Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import type { Opinion, PositionValue } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { countLabel, formatRelativeTime } from "@/features/stories/format";
+import { storyOpinionComposeHref } from "@/navigation/routes";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
+
+import { ContentActions } from "./ContentActions";
+import { RepresentsMeButton } from "./RepresentsMeButton";
 
 export const POSITION_LABELS: Record<PositionValue, string> = {
   SUPPORT: "Supports",
@@ -22,10 +26,12 @@ export function OpinionCard({
   opinion,
   replyHref,
   now,
+  controls,
 }: {
   opinion: Opinion;
   replyHref?: Href;
   now?: number;
+  controls?: { accountId: string; refresh: () => Promise<unknown> };
 }) {
   const { colors } = useTheme();
   const replies = countLabel(opinion.reply_count, "reply", "replies");
@@ -73,6 +79,7 @@ export function OpinionCard({
           {TOMBSTONES[opinion.state]}
         </AppText>
       ) : null}
+      {controls ? <OpinionActions opinion={opinion} {...controls} /> : null}
       {replyHref ? (
         <Link
           href={replyHref}
@@ -87,6 +94,52 @@ export function OpinionCard({
         </AppText>
       )}
     </View>
+  );
+}
+
+function OpinionActions({
+  opinion,
+  accountId,
+  refresh,
+}: {
+  opinion: Opinion;
+  accountId: string;
+  refresh: () => Promise<unknown>;
+}) {
+  const router = useRouter();
+  const own = opinion.viewer.is_author;
+  return (
+    <>
+      {opinion.state === "PUBLISHED" ? (
+        <RepresentsMeButton accountId={accountId} opinion={opinion} refresh={refresh} />
+      ) : null}
+      <ContentActions
+        kind="opinion"
+        onEdit={
+          own && opinion.state === "PUBLISHED"
+            ? () => router.push(storyOpinionComposeHref(opinion.story_id))
+            : undefined
+        }
+        onDelete={
+          own && opinion.state !== "DELETED"
+            ? () => router.push(storyOpinionComposeHref(opinion.story_id, "delete"))
+            : undefined
+        }
+        report={
+          !own && opinion.state === "PUBLISHED"
+            ? {
+                target: {
+                  kind: "opinion",
+                  id: opinion.id,
+                  story_id: opinion.story_id,
+                  reported: opinion.viewer.reported,
+                },
+                refresh,
+              }
+            : undefined
+        }
+      />
+    </>
   );
 }
 
