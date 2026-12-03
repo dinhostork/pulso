@@ -39,7 +39,7 @@ no real content. iOS: not run (no iOS device or simulator was used).
 | Reply, edit, mark again, report, removal/restoration and parent deletion | Pass for the second account marking the Opinion and posting a reply. The reply draft survived the display-name round trip; the reply appeared under the Opinion. Edit, mark again, report, removal/restoration and parent deletion were not run on the handset. |
 | Airplane mode during publish and reply | Not run. USB forwarding would bypass airplane mode; use a network path actually cut off by airplane mode. |
 | TalkBack on composer, reply list and Represents me | Represents me passed on Moto G17: the device operator confirmed that TalkBack announced “Selecionado”, the Represents me button label, the English hint and the double-tap instruction. The reply field also passed: TalkBack announced its editable-text role and double-tap instruction. The composer Support option also passed: the device operator confirmed the label and checked-state announcement. |
-| Small and large Android font scale | Not run. |
+| Small and large Android font scale | Incomplete. Changing font scale recreated the Android activity and returned the test session to Feed; the discussion layout was not confirmed. The original scale was restored. |
 | iOS | Not run; no iOS device or simulator used. |
 
 ## Quality gates
@@ -51,4 +51,4 @@ no real content. iOS: not run (no iOS device or simulator was used).
 | Ruff, Django system checks, migration drift | Passed. |
 | Mobile Jest | 440 passed, including the four server-fixture render states. |
 | ESLint, Prettier, TypeScript, web export route check | Passed. |
-| Expo Doctor | 20/21 with the Nitro's existing installation; seven local Expo packages were behind the versions pinned in the lockfile, including Expo 57.0.25 versus 57.0.34. Recheck after reinstalling from the lockfile. |
+| Expo Doctor | 20/21 with the Nitro's existing installation; seven local Expo packages were behind the versions pinned in the lockfile, including Expo 57.0.25 versus 57.0.34. The GitHub Actions mobile job passed the Expo project health check after a lockfile-only install (CI run 47097765941). The discrepancy is local to the Nitro's existing installation. |
