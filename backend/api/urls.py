@@ -7,4 +7,5 @@ urlpatterns = [
     path("auth/", include("accounts.urls")),
     path("", include("reading.urls")),
     path("", include("news.urls")),
+    path("", include("opinions.urls")),
 ]
