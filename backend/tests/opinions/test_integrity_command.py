@@ -22,6 +22,9 @@ def test_integrity_command_handles_clean_and_inconsistent_states(make_story):
         "active_without_published=0",
         "published_without_matching_active=0",
         "suspended_without_removed=0",
+        "removed_without_matching_suspended=0",
+        "open_report_empty_snapshot=0",
+        "resolved_report_with_snapshot=0",
         "archived_with_participation=1",
     ]
     Position.objects.update(value="OPPOSE")

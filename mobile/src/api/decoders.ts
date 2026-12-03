@@ -3,27 +3,28 @@ import type { SessionAccount } from "@/session/types";
 import { DecodeError } from "./errors";
 import { isProductId } from "./ids";
 import { isSafePublisherUrl } from "./urlSafety";
-import type {
-  BookmarkResult,
-  Opinion,
-  OpinionPage,
-  OpinionViewer,
-  Participation,
-  Reply,
-  ReplyPage,
-  ReportResult,
-  RepresentsMeResult,
-  StoryContentState,
-  Entity,
-  FeedImpressionResponse,
-  FeedPage,
-  Page,
-  SavedEntry,
-  SourceArticle,
-  StoryCard,
-  StoryDetail,
-  StoryElement,
-  Topic,
+import {
+  REPORT_REASONS,
+  type BookmarkResult,
+  type Opinion,
+  type OpinionPage,
+  type OpinionViewer,
+  type Participation,
+  type Reply,
+  type ReplyPage,
+  type ReportResult,
+  type RepresentsMeResult,
+  type StoryContentState,
+  type Entity,
+  type FeedImpressionResponse,
+  type FeedPage,
+  type Page,
+  type SavedEntry,
+  type SourceArticle,
+  type StoryCard,
+  type StoryDetail,
+  type StoryElement,
+  type Topic,
 } from "./types";
 
 type JsonObject = Record<string, unknown>;
@@ -499,6 +500,7 @@ export function decodeReportResult(value: unknown, path = "report"): ReportResul
       id: id(target.id, `${path}.target.id`),
     },
     reported: true,
+    reason: enumValue(row.reason, `${path}.reason`, new Set(REPORT_REASONS)),
   };
 }
 

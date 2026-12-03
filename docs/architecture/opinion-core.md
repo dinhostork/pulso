@@ -162,7 +162,7 @@ request-specific actions, eligibility and representation state live under
 | DELETE /api/replies/{id} | empty | 204, repeat safe for owner | 403 non-owner, 404 absent |
 | PUT /api/opinions/{id}/represents-me | `{}` | 200 current mark / count | 404 absent, 409 closed or own Opinion, 410 archived |
 | DELETE /api/opinions/{id}/represents-me | empty | 200 cleared mark / count | 404 absent; allowed for archived Stories |
-| PUT /api/opinions/{id}/report; PUT /api/replies/{id}/report | reason | 200 acknowledged, one report per viewer/target | 404 absent, 409 own_content or content_not_open, 410 archived, 429 after 30/hour |
+| PUT /api/opinions/{id}/report; PUT /api/replies/{id}/report | reason | 200 acknowledgement with the reporter’s stored reason, one report per viewer/target | 404 absent, 409 own_content or content_not_open, 410 archived, 429 after 30/hour |
 
 Common errors: 400 `validation_error` with per-field errors, 401
 `not_authenticated`, 403 `forbidden`, 404 resource-specific `*_not_found`,
@@ -286,6 +286,18 @@ state and authored content in one transaction. Replies from other authors
 remain under deleted Opinion tombstones. Resetting a display name is not
 account deletion. Store no content in audit notes by default; limit operator
 access and test cross-account visibility at HTTP boundaries.
+
+### Minimum moderation (#63 implemented)
+
+Only the reporting account receives its acknowledgement and sees its own
+reported flag. Retaining a report does not affect participation. A repeat
+while OPEN can change its reason but keeps the original revision and
+text snapshot; a resolved report is never reopened, and its snapshot is
+cleared. An Opinion removal suspends only its author's Position; restoring
+reinstates the same value and retains marks. Reply moderation does not affect
+positions. Moderation actions are append-only records with a staff actor,
+and commands preview by default. Operator text inspection is explicit and
+never included in ordinary logs.
 
 ## Mobile data and cache
 

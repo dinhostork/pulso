@@ -5,7 +5,7 @@ from django.db.models import Exists, OuterRef, Q
 
 from news.models import Story
 from opinions.domain.lifecycle import ContentState, PositionState
-from opinions.models import Opinion, Position
+from opinions.models import ContentReport, Opinion, Position, ReportState
 
 
 class Command(BaseCommand):
@@ -18,7 +18,6 @@ class Command(BaseCommand):
         position = Position.objects.filter(
             story_id=OuterRef("story_id"),
             user_id=OuterRef("author_id"),
-            state=PositionState.ACTIVE,
             value=OuterRef("position"),
         )
         archived = Story.objects.filter(
@@ -33,10 +32,21 @@ class Command(BaseCommand):
             "published_without_matching_active": Opinion.objects.filter(
                 state=ContentState.PUBLISHED
             )
-            .filter(~Exists(position))
+            .filter(~Exists(position.filter(state=PositionState.ACTIVE)))
             .count(),
             "suspended_without_removed": Position.objects.filter(state=PositionState.SUSPENDED)
             .filter(~Exists(authored.filter(state=ContentState.REMOVED)))
+            .count(),
+            "removed_without_matching_suspended": Opinion.objects.filter(state=ContentState.REMOVED)
+            .filter(~Exists(position.filter(state=PositionState.SUSPENDED)))
+            .count(),
+            "open_report_empty_snapshot": ContentReport.objects.filter(
+                state=ReportState.OPEN, body_snapshot=""
+            ).count(),
+            "resolved_report_with_snapshot": ContentReport.objects.filter(
+                state=ReportState.RESOLVED
+            )
+            .exclude(body_snapshot="")
             .count(),
         }
         for name, count in {**checks, "archived_with_participation": archived}.items():
