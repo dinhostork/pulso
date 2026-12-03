@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from django.test import Client
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
+from accounts.application.deletion import delete_account
+
 LOGIN_URL = "/api/auth/login"
 LOGOUT_URL = "/api/auth/logout"
 REFRESH_URL = "/api/auth/refresh"
@@ -226,7 +228,7 @@ def test_refresh_for_a_deleted_account_is_a_401_and_recreates_nothing(user):
     user_model = get_user_model()
     refresh = RefreshToken.for_user(user)
     deleted_id = user.pk
-    user.delete()
+    delete_account(user)
 
     response = post_refresh(refresh)
 

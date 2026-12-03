@@ -334,6 +334,14 @@ docker compose --env-file backend/.env --profile beat logs beat   # only if Beat
 docker compose --env-file backend/.env restart postgres redis backend worker
 ```
 
+### Remove a local test account
+
+Preview with `python manage.py account_delete --user USERNAME` using your
+local backend settings, then add `--apply` only for the intended account.
+Do not delete accounts directly in the Django shell: use the
+[account deletion command](../backend/README.md#deleting-an-account) so
+authored content and private participation are erased together.
+
 ### Destructive reset — deletes the local database permanently
 
 ```bash
