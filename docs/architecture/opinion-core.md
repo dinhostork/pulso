@@ -289,10 +289,12 @@ access and test cross-account visibility at HTTP boundaries.
 
 ## Mobile data and cache
 
-Use existing native fetch, strict decoders and account-prefixed TanStack Query
-keys (#57). Clear both query and mutation state on session change; drafts are
-not stored in the server cache. Do not auto-retry writes; a retry after an
-ambiguous response reuses the client request ID. Render facts before the
+Issue #57 implements the native-fetch API boundary, strict discussion
+decoders and account-prefixed TanStack Query keys. Both query and mutation
+state are cleared on a session change; drafts are not stored in that cache.
+Writes run in resource-scoped mutations without automatic retries or an
+offline queue. An explicit retry of the same ambiguous creation reuses its
+request ID. Render facts before the
 discussion, marker text as “Represents me” rather than “vote”, and explicit
 closed/empty/error/signed-out states. Do not display hypothetical Pulse
 percentages or inferred groups in Phase 4. The server resolves ownership and

@@ -172,7 +172,7 @@ describe("cold restore", () => {
     expect(h.calls[1].auth).toMatch(/^access-1-/);
     expect(h.controller.snapshot()).toEqual({
       status: "authenticated",
-      account: { id: "1", username: "reader" },
+      account: { id: "1", username: "reader", display_name: null },
     });
     expect(h.store.writes).toEqual([]);
   });
@@ -437,7 +437,7 @@ describe("account isolation", () => {
     expect(h.controller.accessToken()).toBe(accessB);
     expect(h.controller.snapshot()).toEqual({
       status: "authenticated",
-      account: { id: "2", username: "other" },
+      account: { id: "2", username: "other", display_name: null },
     });
   });
 

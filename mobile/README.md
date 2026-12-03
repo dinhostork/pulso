@@ -825,3 +825,22 @@ printf 'test("x", () => { expect(true).toBe(false); });' > src/config/_probe.tes
 npx jest _probe     # exits 1
 rm src/config/_probe.test.ts
 ```
+
+## Opinion Core API boundary
+
+The existing native-fetch client exposes Opinion lists and single reads,
+participation, replies, representation, report contracts and display name
+updates. Route paths contain validated resource IDs, and only opaque cursors,
+page sizes and the position enum go in list query parameters. Bodies, tokens
+and request IDs do not enter the query cache keys.
+
+Query and mutation keys are account-prefixed. Use `opinionWriteOptions` for
+a resource's mutation key: it serializes writes to that target, disables
+automatic retry and does not queue commands for a later connection.
+Generate a request ID with `newOpinionRequestId` once per creation intent and
+reuse it on an explicit retry after an unconfirmed result. The preflight
+text check mirrors the Unicode and line limits; the backend is authoritative.
+
+Decoders and the test-only fake server use the Opinion Core fixtures. Report
+contracts are available to callers before the server-side moderation routes
+land in #63. This boundary does not enable new screens or offline data.

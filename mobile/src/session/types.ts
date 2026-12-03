@@ -1,6 +1,7 @@
 export interface SessionAccount {
   id: string;
   username: string;
+  display_name: string | null;
 }
 
 export type SessionErrorCode =
