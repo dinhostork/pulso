@@ -98,10 +98,11 @@ published Opinion and an active Position is enforced by the later service
 Use a short transaction. Acquire Story FOR SHARE before participation changes
 that require an available Story. Acquire Position FOR UPDATE before Opinion,
 then Reply, then leaf state (mark, report, audit). Do not query public identity
-from a login field. Account deletion takes its account lock before removing
-owned participation; use module-owned operations rather than deleting rows
-behind their owner’s back. A concurrent initial position insert resolves the
-uniqueness race in a savepoint before acquiring the existing row. Use
+from a login field. Creation of account-owned Opinion Core records takes an Account
+FOR KEY SHARE before any Story/participation locks. Account deletion takes
+FOR UPDATE on the Account before locking its Positions, Opinions and Replies.
+Use module-owned operations rather than deleting rows behind their owner’s
+back. A concurrent initial position insert resolves the uniqueness race in a savepoint before acquiring the existing row. Use
 `expected_revision` for edits; transport retries reuse the same request ID.
 A retry for the same operation returns the authoritative current state rather
 than creating a second row. Same key with a different target or a conflicting
@@ -281,10 +282,24 @@ dry run, identify the operator, and write append-only ModerationAction rows
 on removal/restoration/dismissal/name reset. Restoration never restores
 author-deleted material. See #63 and #64.
 
-The account deletion command previews affected counts, then erases private
-state and authored content in one transaction. Replies from other authors
-remain under deleted Opinion tombstones. Resetting a display name is not
-account deletion. Store no content in audit notes by default; limit operator
+### Account deletion (#64 implemented)
+
+`account_delete --user USERNAME` previews affected counts without writes.
+`--apply` uses the Accounts service to lock the account, ask Opinion Core
+to apply its normal terminal erasure transitions to published and removed
+content, and delete the account through the declared foreign-key policies.
+The single transaction is bounded by the participation and dependent rows
+of one account; operators should process accounts one at a time.
+
+Only Opinions with another author's published reply remain visible as
+tombstones. The user's positions, events, marks, bookmarks and impressions
+are removed. Open reports on erased content resolve as `CONTENT_DELETED`
+and lose their snapshots. Reports filed by the account retain no reporter
+reference. Display-name reset audits targeting the account cascade; audits
+where it acted retain the recorded actor label. Raw ORM deletion is not
+supported and fails the live-author constraint for authored content.
+
+Resetting a display name is not account deletion. Store no content in audit notes by default; limit operator
 access and test cross-account visibility at HTTP boundaries.
 
 ### Minimum moderation (#63 implemented)

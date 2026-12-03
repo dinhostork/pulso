@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from django.db import IntegrityError, transaction
 
+from accounts.application.locks import lock_active_account_for_participation
 from opinions.application.opinion_locks import lock_opinion_for_discussion
 from opinions.application.participation import ParticipationError
 from opinions.domain.lifecycle import ContentState
@@ -50,6 +51,8 @@ def _retain_or_insert(own_mark, *, opinion_id, viewer_id, revision):
 
 @transaction.atomic
 def represent(*, opinion_id: int, viewer_id: int) -> RepresentationResult:
+    if not lock_active_account_for_participation(viewer_id):
+        raise ParticipationError("forbidden")
     story_id = Opinion.objects.filter(pk=opinion_id).values_list("story_id", flat=True).first()
     if story_id is None:
         raise ParticipationError("opinion_not_found")

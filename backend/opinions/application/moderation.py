@@ -8,6 +8,7 @@ from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 
 from accounts.application import reset_display_name
+from accounts.application.locks import lock_active_account_for_participation
 from accounts.models import User
 from opinions.application.opinion_locks import lock_opinion_for_discussion
 from opinions.application.participation import ParticipationError
@@ -70,6 +71,8 @@ def _locked_for_report(kind: TargetKind, target_id: int):
 
 @transaction.atomic
 def report_content(*, kind: TargetKind, target_id: int, reporter_id: int, reason: ReportReason):
+    if not lock_active_account_for_participation(reporter_id):
+        raise ParticipationError("forbidden")
     target = _locked_for_report(kind, target_id)
     if target.state != ContentState.PUBLISHED:
         raise ParticipationError("content_not_open")

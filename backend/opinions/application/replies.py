@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from accounts.application.locks import lock_active_account_for_participation
 from opinions.application.opinion_locks import lock_opinion_for_discussion
 from opinions.application.participation import ParticipationError
 from opinions.domain.lifecycle import ContentState
@@ -23,6 +24,8 @@ def _replay(reply, opinion_id, body):
 @transaction.atomic
 def create_reply(*, opinion_id, author_id, client_request_id, body: str):
     """Create or replay a Reply from already normalized plain text."""
+    if not lock_active_account_for_participation(author_id):
+        raise ParticipationError("forbidden")
     story_id = Opinion.objects.filter(pk=opinion_id).values_list("story_id", flat=True).first()
     if story_id is None:
         raise ParticipationError("opinion_not_found")
@@ -91,6 +94,11 @@ def delete_reply(*, reply_id, author_id):
     reply = _locked_owned_reply(reply_id, author_id)
     if reply.state == ContentState.DELETED:
         return False
+    _erase_locked_reply(reply)
+    return True
+
+
+def _erase_locked_reply(reply):
     now = timezone.now()
     reply.body = ""
     reply.state = ContentState.DELETED
@@ -103,4 +111,3 @@ def delete_reply(*, reply_id, author_id):
         resolved_at=now,
         updated_at=now,
     )
-    return True

@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from accounts.application.locks import lock_active_account_for_participation
 from news.application.story_read import (
     lock_story_for_participation,
     story_participation_state,
@@ -92,6 +93,8 @@ def _replay(existing, story_id, value, body):
 
 @transaction.atomic
 def publish_opinion(*, author_id, story_id, client_request_id, value: PositionValue, body: str):
+    if not lock_active_account_for_participation(author_id):
+        raise ParticipationError("forbidden")
     lock_story_for_participation(story_id)
     now = timezone.now()
     position = _ensure_position(story_id, author_id, value, now)
@@ -168,6 +171,11 @@ def delete_opinion(*, opinion_id, author_id):
     opinion, position = _owned_locked_opinion(opinion_id, author_id, _locator(opinion_id))
     if opinion.state == ContentState.DELETED:
         return False
+    _erase_locked_opinion(opinion, position)
+    return True
+
+
+def _erase_locked_opinion(opinion, position):
     now = timezone.now()
     opinion.body = ""
     opinion.position = None
@@ -187,7 +195,6 @@ def delete_opinion(*, opinion_id, author_id):
     position.changed_at = now
     position.save(update_fields=["state", "changed_at", "updated_at"])
     _event(position, PositionEventKind.WITHDRAWN, previous, None, now)
-    return True
 
 
 @transaction.atomic

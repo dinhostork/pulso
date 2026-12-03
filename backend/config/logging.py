@@ -116,6 +116,14 @@ SAFE_FIELDS = (
     "rejected_count",
     "eligible_count",
     "batch_count",
+    # Account deletion (#64): aggregate counts, never account identifiers.
+    "opinions_count",
+    "replies_count",
+    "positions_count",
+    "representations_count",
+    "reports_filed_count",
+    "bookmarks_count",
+    "impressions_count",
     # Retention.
     "deleted",
     "retention_days",

@@ -2010,3 +2010,31 @@ before the next post. Suspending the whole account is separate: set
 `is_active=False` through the Accounts operator workflow; this does not
 remove their published content. The integrity command reports mismatches in
 Position coupling and report snapshot retention without changing data.
+
+
+## Deleting an account
+
+Run against the intended backend environment. Preview first; the second
+command permanently erases the account and its authored discussion text.
+
+```sh
+python manage.py account_delete --user USERNAME
+python manage.py account_delete --user USERNAME --apply
+```
+
+The preview prints only counts of affected Opinions, replies, positions,
+Representations, Bookmarks, feed impressions and reports filed. The
+Representation count includes the user's marks and marks on their Opinions
+that will be erased. Superuser
+accounts are refused unless `--allow-superuser` is explicitly supplied.
+Do not bypass the command with `user.delete()`: raw ORM deletion is
+unsupported and fails the live-author constraint when the user has
+published or removed discussion content.
+
+Accounts and Opinion Core erase the data in one transaction, bounded by the
+participation and dependent rows of one account. Replies by other users
+remain intact, under a tombstone if necessary. Open reports on erased
+content are resolved and their text snapshots cleared. Reports filed by
+the deleted user stay private and retain no reporter reference. The user's
+refresh tokens no longer authenticate. Process one account at a time and
+run `python manage.py opinion_integrity` to verify invariants if needed.
