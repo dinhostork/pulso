@@ -66,7 +66,12 @@ class BookmarkMutationView(PrivateAPIView):
     def _empty_body(request):
         return isinstance(request.data, dict) and not request.data
 
-    def put(self, request, story_id: int):
+    def put(self, request, story_id: str):
+        started = time.monotonic()
+        pk = parse_product_id(story_id)
+        if pk is None:
+            log_read("bookmark_put", "invalid", started)
+            return validation_error(INVALID_STORY_ID)
         if not self._empty_body(request):
             fields = {
                 str(name): ["Unknown field."]
@@ -79,14 +84,7 @@ class BookmarkMutationView(PrivateAPIView):
                 fields=fields or {"body": ["Expected an empty object."]},
             )
         try:
-            result = save_bookmark(user=request.user, story_id=story_id)
-        except ValueError:
-            return error_response(
-                "validation_error",
-                "The request is invalid.",
-                status.HTTP_400_BAD_REQUEST,
-                fields={"story_id": ["Must be a positive integer."]},
-            )
+            result = save_bookmark(user=request.user, story_id=pk)
         except BookmarkStoryNotFound:
             return error_response(
                 "story_not_found", "The Story was not found.", status.HTTP_404_NOT_FOUND
@@ -105,7 +103,12 @@ class BookmarkMutationView(PrivateAPIView):
             }
         )
 
-    def delete(self, request, story_id: int):
+    def delete(self, request, story_id: str):
+        started = time.monotonic()
+        pk = parse_product_id(story_id)
+        if pk is None:
+            log_read("bookmark_delete", "invalid", started)
+            return validation_error(INVALID_STORY_ID)
         if not self._empty_body(request):
             return error_response(
                 "validation_error",
@@ -113,15 +116,7 @@ class BookmarkMutationView(PrivateAPIView):
                 status.HTTP_400_BAD_REQUEST,
                 fields={"body": ["Expected an empty object."]},
             )
-        try:
-            remove_bookmark(user=request.user, story_id=story_id)
-        except ValueError:
-            return error_response(
-                "validation_error",
-                "The request is invalid.",
-                status.HTTP_400_BAD_REQUEST,
-                fields={"story_id": ["Must be a positive integer."]},
-            )
+        remove_bookmark(user=request.user, story_id=pk)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

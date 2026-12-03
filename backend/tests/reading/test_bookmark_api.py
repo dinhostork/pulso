@@ -1,9 +1,13 @@
+from datetime import UTC, datetime
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
 from news.models import Story
-from reading.application.bookmarks import save_bookmark
+from reading.application.bookmarks import BookmarkResult, save_bookmark
 
 
 @pytest.fixture
@@ -123,3 +127,41 @@ def test_malformed_mutation_body_uses_the_stable_validation_error(users, make_st
         "detail": "The request is invalid.",
         "fields": {"body": ["Malformed request body."]},
     }
+
+
+@pytest.mark.parametrize("method", ["put", "delete"])
+@pytest.mark.parametrize("invalid_id", ["abc", "045", "0", "-1", "+1", "10000000000000000000"])
+def test_bookmark_mutation_rejects_invalid_story_ids(method, invalid_id, monkeypatch, caplog):
+    user = SimpleNamespace(is_authenticated=True)
+    write = Mock()
+    monkeypatch.setattr("reading.views.save_bookmark", write)
+    monkeypatch.setattr("reading.views.remove_bookmark", write)
+    response = getattr(authenticated(user), method)(
+        f"/api/bookmarks/{invalid_id}", {}, format="json"
+    )
+    assert response.status_code == 400
+    assert response.json() == {
+        "code": "validation_error",
+        "detail": "The request is invalid.",
+        "fields": {"story_id": ["Must be a positive decimal ID."]},
+    }
+    assert response["Cache-Control"] == "private, no-store"
+    assert any(
+        getattr(record, "operation", None) == f"bookmark_{method}"
+        and getattr(record, "outcome", None) == "invalid"
+        and "story_id" not in record.__dict__
+        for record in caplog.records
+    )
+    write.assert_not_called()
+
+
+@pytest.mark.parametrize("method, status_code", [("put", 200), ("delete", 204)])
+def test_bookmark_mutation_passes_valid_story_id_as_integer(method, status_code, monkeypatch):
+    user = SimpleNamespace(is_authenticated=True)
+    write = Mock(return_value=BookmarkResult("45", datetime(2026, 9, 25, tzinfo=UTC)))
+    operation = "save_bookmark" if method == "put" else "remove_bookmark"
+    monkeypatch.setattr(f"reading.views.{operation}", write)
+    response = getattr(authenticated(user), method)("/api/bookmarks/45", {}, format="json")
+    assert response.status_code == status_code
+    assert response["Cache-Control"] == "private, no-store"
+    write.assert_called_once_with(user=user, story_id=45)

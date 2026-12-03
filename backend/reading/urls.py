@@ -10,7 +10,7 @@ urlpatterns = [
     path("stories/<str:story_id>", views.StoryDetailView.as_view(), name="story-detail"),
     path("bookmarks", views.BookmarkListView.as_view(), name="bookmark-list"),
     path(
-        "bookmarks/<int:story_id>",
+        "bookmarks/<str:story_id>",
         views.BookmarkMutationView.as_view(),
         name="bookmark-mutation",
     ),
