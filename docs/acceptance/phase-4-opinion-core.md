@@ -35,8 +35,8 @@ no real content. iOS: not run (no iOS device or simulator was used).
 | --- | --- |
 | Launch Pulso against local HTTP and sign in | Pass: Moto G17, Android 15, Expo Go 57.0.9 over USB. SDK 58 refused this SDK 57 project; replaced it with the official SDK 57 APK with operator approval. |
 | Open discussion, set a display name and publish SUPPORT | Pass: HTTP profile PATCH 200 and publish POST 201; the list displayed the public name, published argument and own-Opinion indicator. |
-| Two accounts on one device, including switching mid-draft and mid-write | Incomplete: first account passed; attempted a root deep-link transition to reach sign-out, but did not observe the sign-out control on that attempt. No account-switch pass claimed. |
-| Reply, edit, mark again, report, removal/restoration and parent deletion | Automated pass where covered above; remaining native walkthrough not run. |
+| Two accounts on one device, including switching mid-draft and mid-write | Pass for sign-out/sign-in and access separation: the second local account saw the first account's public Opinion without its author controls. Mid-draft and mid-write switches are automated passes only, not run on the handset. |
+| Reply, edit, mark again, report, removal/restoration and parent deletion | Pass for the second account marking the Opinion and posting a reply. The reply draft survived the display-name round trip; the reply appeared under the Opinion. Edit, mark again, report, removal/restoration and parent deletion were not run on the handset. |
 | Airplane mode during publish and reply | Not run. USB forwarding would bypass airplane mode; use a network path actually cut off by airplane mode. |
 | TalkBack on composer, reply list and Represents me | Not run yet. Automated assertions cover labels, a selected state and the exact mark hint; the audible native announcement must be checked separately. |
 | Small and large Android font scale | Not run. |
