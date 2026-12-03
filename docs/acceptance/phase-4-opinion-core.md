@@ -37,11 +37,29 @@ no real content. iOS: not run (no iOS device or simulator was used).
 | Open discussion, set a display name and publish SUPPORT | Pass: HTTP profile PATCH 200 and publish POST 201; the list displayed the public name, published argument and own-Opinion indicator. |
 | Switch accounts with an unsent reply draft | Passed: wrote an unsent reply on the Moto, left the thread to sign out, signed in as the other local account and reopened the thread. The reply field was empty, and the database contained no row for the unsent draft. |
 | Switch accounts with a pending reply response | Passed: the local proxy held the HTTP 201 response after the server committed. Logout HTTP 205 completed before the held response was released. After signing in as the other account and reopening the thread, no draft or retry from the old session was shown. Exactly one server-side reply was stored. |
-| Reply, edit, mark again, report, removal/restoration and parent deletion | Pass for the second account marking the Opinion and posting a reply. The reply draft survived the display-name round trip; the reply appeared under the Opinion. Edit, mark again, report, removal/restoration and parent deletion were not run on the handset. |
+| Reply, edit, and withdrawal | Passed: the second account posted a reply after the display-name round trip, edited it, then confirmed deletion. Four other replies stayed visible. |
+| Opinion edit and re-mark | Passed: the author changed wording and position from SUPPORT to PARTIAL. The other account saw the outdated indicator, used Mark again, and the stored mark moved to revision 2 after the confirmed clear/set sequence. |
+| Report and moderation | Passed: the other account sent a private report on the Moto. A local operator removed the Opinion through the moderation command; the Moto showed a removed tombstone and four existing replies, with new replies closed. Restoration brought the edited text and the same replies back. The report resolved with its snapshot cleared. |
+| Author deletion | Passed: the author confirmed deletion in the app; the list showed a tombstone. The second account still saw the four replies in the thread under that tombstone. The database showed the Position withdrawn and four published replies intact; the integrity command reported no violations. |
 | Airplane mode during publish and reply | Passed for offline submission and explicit retry on the Moto G17 with the API reached over Wi-Fi. For each action, airplane mode was on and Android had no Wi-Fi address at submission; the app kept its draft and offered Try again. Restored Wi-Fi, retried and verified exactly one published Opinion and one published reply in PostgreSQL. This did not simulate cutting off a response after the server had committed; the separate backend-timeout and automated reconciliation checks cover ambiguous results. |
 | TalkBack on composer, reply list and Represents me | Represents me passed on Moto G17: the device operator confirmed that TalkBack announced “Selecionado”, the Represents me button label, the English hint and the double-tap instruction. The reply field also passed: TalkBack announced its editable-text role and double-tap instruction. The composer Support option also passed: the device operator confirmed the label and checked-state announcement. |
 | Small and large Android font scale | Pass for reachability on the thread at 0.85× and 1.60×: after navigating back from Feed at each size, the thread title, editable reply field and Send reply action were reachable. Restored the original scale. This was not a visual-fidelity review of all screens. |
 | iOS | Not run; no iOS device or simulator used. |
+
+## Explicit coverage limits
+
+- Native checks used an active fictional Story and selected published, removed,
+  restored and deleted states. The native run did not repeat every cursor reset,
+  pagination limit, 404/410/429 response, forbidden write, edit conflict,
+  duplicate-report reason update, or the owner's private removed-body view.
+  Those cases are covered by the Opinion HTTP and mobile suites.
+- The native airplane-mode check turned radios off before selecting Send or
+  Publish. A separate backend failure test covered requests awaiting a
+  response, including an old session's late response. No claim is made about
+  the exact instant the radio is toggled after a write reaches the server.
+- Account deletion was exercised through the real operator command in the
+  automated HTTP loop, not through a native account-delete screen (none exists).
+- iOS was not run. No visual-fidelity or production acceptance is claimed.
 
 ## Quality gates
 
