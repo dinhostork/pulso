@@ -97,7 +97,7 @@ def test_current_user_returns_only_minimal_fields_for_a_valid_access_token(user)
     response = Client().get(ME_URL, **bearer(access))
 
     assert response.status_code == 200
-    assert response.json() == {"id": user.id, "username": "alice"}
+    assert response.json() == {"id": user.id, "username": "alice", "display_name": None}
     assert user.password not in response.content.decode()
 
 

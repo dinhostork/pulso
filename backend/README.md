@@ -1659,11 +1659,13 @@ that ADR.
 | `POST` | `/api/auth/login` | None | `{"username", "password"}` | 200 `{"access", "refresh"}` | 400, generic `"Invalid credentials."` for wrong password, unknown username **or** inactive account |
 | `POST` | `/api/auth/refresh` | None (refresh token is the credential) | `{"refresh"}` | 200 `{"access"}` | 401 if expired, blacklisted or wrong token type |
 | `POST` | `/api/auth/logout` | None (refresh token is the credential) | `{"refresh"}` | 205, empty body | 400 if missing/invalid/already-blacklisted |
-| `GET` | `/api/auth/me` | `Authorization: Bearer <access>` | — | 200 `{"id", "username"}` | 401 if missing/invalid/expired |
+| `GET` | `/api/auth/me` | `Authorization: Bearer <access>` | — | 200 `{"id", "username", "display_name"}` | 401 if missing/invalid/expired |
+| `PATCH` | `/api/auth/me` | `Authorization: Bearer <access>` | `{"display_name": "Reader Name"}` | 200, same shape as GET | 400 invalid, 401 unauthenticated, 413 too large, 429 over 10 writes/hour |
 
 Access tokens last 15 minutes; refresh tokens last 14 days
-(`SIMPLE_JWT` in `config/common.py`). `/api/auth/me` returns only `id` and
-`username` — no email, name or permission fields exist on the account yet.
+(`SIMPLE_JWT` in `config/common.py`). `/api/auth/me` returns the account ID, private login username, and nullable
+public display name. The display name is user-chosen and not unique. Updating it
+never changes the user’s login credentials. Both methods are private and not cached.
 
 ### Local account provisioning
 
@@ -1694,7 +1696,13 @@ curl -s -X POST http://127.0.0.1:8000/api/auth/login \
 
 # Current user (replace $ACCESS with the value above)
 curl -s http://127.0.0.1:8000/api/auth/me -H "Authorization: Bearer $ACCESS"
-# {"id": 1, "username": "local-dev"}
+
+# Choose or update the name shown on future discussion posts.
+curl -s -X PATCH http://127.0.0.1:8000/api/auth/me \
+  -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' \
+  --data '{"display_name":"Reader Name"}'
+
+# {"id": 1, "username": "local-dev", "display_name": "Reader Name"}
 
 # Refresh (replace $REFRESH with the value from login)
 curl -s -X POST http://127.0.0.1:8000/api/auth/refresh \

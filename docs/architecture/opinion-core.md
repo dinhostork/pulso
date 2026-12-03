@@ -20,7 +20,8 @@ identifiers or account IDs in discussion DTOs. Public author data is a display
 name; `null` is permitted after operator reset and is rendered as “Pulso
 member”. Before an initial publish or reply, prompt for a name if absent.
 The authenticated user's private `/me` retains `username` and adds
-`display_name`.
+`display_name`. Issue #55 implements this Accounts contract via private GET
+and PATCH endpoints; the discussion APIs will use only the public display name.
 
 ## Lifecycle and database rules
 
