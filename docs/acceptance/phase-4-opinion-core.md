@@ -1,0 +1,54 @@
+# Phase 4 acceptance: Opinion Core
+
+Backend baseline: `e7efc4b` (Phase 4 feature merge), plus the acceptance changes
+in this branch. Run on a disposable PostgreSQL/Redis stack on the Nitro.
+No production deployment or load-testing claim is made.
+
+## Automated loop
+
+`test_complete_discussion_loop` uses the repository corpus with the actual
+Story pipeline, then exercises real authenticated HTTP, staff moderation,
+account erasure and the integrity command. It compares the generated
+wire payload with `discussion-loop.json`. The mobile integration test
+renders the outdated mark, two public tombstones, the surviving reply
+and the private removed notice using that artifact.
+
+## Invariant review
+
+| Invariant | Evidence |
+| --- | --- |
+| One active Position per account/Story; no standalone position write | `test_complete_discussion_loop`; unique Position and live-Opinion constraints; publish, revision edit and withdrawal. |
+| Replies are flat and contribute no Position or Perspective | `test_complete_discussion_loop`; `Reply.opinion` FK; no parent-reply API. |
+| Represents me is not a vote and does not change order or Position | `test_complete_discussion_loop`; `representation.py`; creation/ID sorts in `discussion_read.py`; screen-reader hint test. |
+| Public authorship is a chosen name, never the login | `test_replies_api.py`; author-only request UUID and display-name serializers; `test_profile.py`. |
+| Reports are private and moderation is reversible without exposing erased text | `test_complete_discussion_loop`; `test_reports_api.py`; public tombstones and private author participation. |
+| Account erasure is atomic and preserves replies by other authors | `test_erasure.py`; `test_account_delete_command.py`; final HTTP read and integrity check in the discussion loop. |
+| Factual/reading scope and account isolation remain separate from discussion | Phase 3 reading loop and budget suites; `useOpinionWrite.test.tsx`, `useReplyWrite.test.tsx` and `ReportSheet.test.tsx` cover late writes after account changes. |
+
+## Device matrix
+
+The physical Android requirement is distinct from an emulator or automated
+React Native tests. Test on the local API, with two temporary accounts and
+no real content. iOS: not run (no iOS device or simulator was used).
+
+| Physical Android step | Result |
+| --- | --- |
+| Launch Pulso against local HTTP and sign in | Pass: Moto G17, Android 15, Expo Go 57.0.9 over USB. SDK 58 refused this SDK 57 project; replaced it with the official SDK 57 APK with operator approval. |
+| Open discussion, set a display name and publish SUPPORT | Pass: HTTP profile PATCH 200 and publish POST 201; the list displayed the public name, published argument and own-Opinion indicator. |
+| Two accounts on one device, including switching mid-draft and mid-write | Incomplete: first account passed; attempted a root deep-link transition to reach sign-out, but did not observe the sign-out control on that attempt. No account-switch pass claimed. |
+| Reply, edit, mark again, report, removal/restoration and parent deletion | Automated pass where covered above; remaining native walkthrough not run. |
+| Airplane mode during publish and reply | Not run. USB forwarding would bypass airplane mode; use a network path actually cut off by airplane mode. |
+| TalkBack on composer, reply list and Represents me | Not run yet. Automated assertions cover labels, a selected state and the exact mark hint; the audible native announcement must be checked separately. |
+| Small and large Android font scale | Not run. |
+| iOS | Not run; no iOS device or simulator used. |
+
+## Quality gates
+
+| Gate | Result |
+| --- | --- |
+| Backend suite on PostgreSQL | 1,293 passed; 7 deselected by default markers. Includes the unchanged Phase 3 reading loop and budget coverage. |
+| Real Celery / Redis smoke | 5 passed with a separate worker. |
+| Ruff, Django system checks, migration drift | Passed. |
+| Mobile Jest | 440 passed, including the four server-fixture render states. |
+| ESLint, Prettier, TypeScript, web export route check | Passed. |
+| Expo Doctor | 20/21 with the Nitro's existing installation; seven local Expo packages were behind the versions pinned in the lockfile, including Expo 57.0.25 versus 57.0.34. Recheck after reinstalling from the lockfile. |

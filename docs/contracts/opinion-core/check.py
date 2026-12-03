@@ -45,7 +45,7 @@ def validate(value, *, private_account=False):
 
 def main():
     files = {path.stem: json.loads(path.read_text()) for path in HERE.glob("*.json")}
-    assert len(files) == 12
+    assert len(files) == 13
     for name, data in files.items():
         validate(data, private_account=name == "me")
     page = files["opinion-page"]

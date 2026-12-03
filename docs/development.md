@@ -437,3 +437,24 @@ started from), on a machine with no prior Pulso state:
 9. every quality/test command in the table above passes, on both stacks;
 10. one real defect (the leaked `/index.test` route) was found and fixed
     as a direct result of following this guide, not assumed away.
+
+
+### Demo a discussion locally
+
+On a disposable development database, run `news_demo_articles --apply`,
+then run the normal Story reconciliation and refresh commands from the
+[backend runbook](../backend/README.md). Pick an active Story whose current
+members all come from the fictional sources:
+
+```sh
+python manage.py opinion_demo_discussion --story STORY_ID
+python manage.py opinion_demo_discussion --story STORY_ID --apply
+python manage.py opinion_integrity
+```
+
+The preview only reads. Apply creates one Opinion, a reply and a
+representation through the normal services. The fictional authors have
+unusable passwords; create separate temporary operator-controlled local
+test accounts for device acceptance. Do not use production credentials or
+record tokens and passwords in acceptance notes. Repeating the seed does
+not alter existing content.

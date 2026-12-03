@@ -1,0 +1,114 @@
+{
+  "outdated": {
+    "id": "29",
+    "story_id": "45",
+    "state": "PUBLISHED",
+    "author": {
+      "display_name": "Fictional Lantern"
+    },
+    "position": "PARTIAL",
+    "body": "Strengthen the shelter after a public review.",
+    "created_at": "2026-09-25T12:30:00Z",
+    "edited_at": "2026-09-25T12:30:00Z",
+    "revision": 2,
+    "reply_count": 1,
+    "represents_count": 1,
+    "viewer": {
+      "is_author": false,
+      "represents_me": true,
+      "represents_me_outdated": true,
+      "reported": false
+    }
+  },
+  "removed": {
+    "id": "29",
+    "story_id": "45",
+    "state": "REMOVED",
+    "author": null,
+    "position": null,
+    "body": null,
+    "created_at": "2026-09-25T12:30:00Z",
+    "edited_at": "2026-09-25T12:30:00Z",
+    "revision": null,
+    "reply_count": 1,
+    "represents_count": null,
+    "viewer": {
+      "is_author": false,
+      "represents_me": false,
+      "represents_me_outdated": false,
+      "reported": false
+    }
+  },
+  "owner_removed": {
+    "story_id": "45",
+    "story_available": true,
+    "can_publish": false,
+    "blocked_reason": "opinion_removed",
+    "position": "PARTIAL",
+    "opinion": {
+      "id": "29",
+      "story_id": "45",
+      "state": "REMOVED",
+      "author": null,
+      "position": null,
+      "body": "Strengthen the shelter after a public review.",
+      "created_at": "2026-09-25T12:30:00Z",
+      "edited_at": "2026-09-25T12:30:00Z",
+      "revision": null,
+      "reply_count": 1,
+      "represents_count": null,
+      "viewer": {
+        "is_author": false,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      },
+      "moderation": {
+        "reason": "OTHER",
+        "removed_at": "2026-09-25T12:30:00Z"
+      }
+    }
+  },
+  "deleted": {
+    "id": "29",
+    "story_id": "45",
+    "state": "DELETED",
+    "author": null,
+    "position": null,
+    "body": null,
+    "created_at": "2026-09-25T12:30:00Z",
+    "edited_at": "2026-09-25T12:30:00Z",
+    "revision": null,
+    "reply_count": 1,
+    "represents_count": null,
+    "viewer": {
+      "is_author": false,
+      "represents_me": false,
+      "represents_me_outdated": false,
+      "reported": false
+    }
+  },
+  "replies": {
+    "results": [
+      {
+        "id": "37",
+        "opinion_id": "29",
+        "state": "PUBLISHED",
+        "author": {
+          "display_name": "Fictional Kestrel"
+        },
+        "body": "Start with the eastern pier.",
+        "created_at": "2026-09-25T12:30:00Z",
+        "edited_at": null,
+        "revision": 1,
+        "viewer": {
+          "is_author": true,
+          "reported": false,
+          "client_request_id": "22222222-2222-4222-8222-222222222222"
+        }
+      }
+    ],
+    "next_cursor": null,
+    "ordering": "reply_created_asc_v1"
+  }
+}

@@ -551,15 +551,14 @@ Publish
 
 ## Project status
 
-> **Current stage: Mobile Feed implemented; Opinion Core next.**
+> **Current stage: Opinion Core implemented; Opinion Engine next.**
 
 The Foundation, News Core, Story Engine and Mobile Feed are implemented and
 tested. Story grouping quality is measured on a repository-owned synthetic
 corpus, not on production data. Mobile Feed was accepted on a physical Android
 device; iOS was not validated and is recorded as a platform exception in the
 [Phase 3 acceptance record](docs/acceptance/phase-3-mobile-feed.md), together
-with its known limitations. Opinion Core is the next milestone; product and UX
-work continues to evolve.
+with its known limitations. See the [Phase 4 acceptance record](docs/acceptance/phase-4-opinion-core.md) for Opinion Core verification and open device checks.
 
 The wireframes represent the current product hypothesis and are not final visual design.
 
@@ -613,7 +612,7 @@ and the [acceptance record](docs/acceptance/phase-3-mobile-feed.md).
 
 ### Phase 4 — Opinion Core
 
-Planned; see the [Opinion Core contract](docs/architecture/opinion-core.md).
+Implemented: [Opinion Core contract](docs/architecture/opinion-core.md) · [Phase 4 acceptance](docs/acceptance/phase-4-opinion-core.md).
 
 - positions;
 - Opinions;
