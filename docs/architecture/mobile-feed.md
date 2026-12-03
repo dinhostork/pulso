@@ -249,6 +249,10 @@ with enforced fixed budgets of 12/8.
 
 ## Bookmarks
 
+Bookmark PUT and DELETE use the same strict positive decimal Story ID rule as
+Story reads: no sign or leading zeros, and the value must fit in a bigint.
+Invalid IDs return JSON 400 `validation_error` with `fields.story_id`.
+
 Bookmark is a private, durable reference to one Story. PUT is an idempotent set
 operation and preserves the original `saved_at`; DELETE is idempotent. New
 saves accept ACTIVE nonempty Stories (including preparing/updating), reject an
