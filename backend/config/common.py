@@ -49,7 +49,11 @@ REST_FRAMEWORK = {
     # Scoped rates only; no global throttle class is enabled. The counters live
     # in Django's default per-process cache, so they are an advisory operational
     # bound, not a distributed fraud or DoS guarantee (#43).
-    "DEFAULT_THROTTLE_RATES": {"feed_impressions": "60/min", "profile_writes": "10/hour"},
+    "DEFAULT_THROTTLE_RATES": {
+        "feed_impressions": "60/min",
+        "profile_writes": "10/hour",
+        "opinion_writes": "30/hour",
+    },
 }
 # See ADR-0009 for the lifetime/rotation rationale, including the documented
 # residual-validity window: logout blacklists the refresh token immediately,

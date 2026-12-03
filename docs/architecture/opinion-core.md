@@ -184,6 +184,28 @@ from the latest removal. A byte cap of 16 KiB applies to JSON writes before
 decoding; profile writes are limited to 10/hour, reports to 30/hour and
 representation writes to 300/hour per account.
 
+### Participation endpoints (#58 implemented)
+
+The publish, edit, delete, single-Opinion read and private participation
+routes listed above use PostgreSQL transactions. A first publish creates
+one active Position and one `DECLARED` event. Repeating its request ID reads
+the current Opinion without a new event; competing edits serialize on the
+Position and reject stale revisions. An owner can still delete an Opinion
+when its Story is archived. Deletion purges its content, removes its marks
+and resolves open reports for the Opinion without touching replies.
+
+The public single-Opinion projection only returns a tombstone when published
+replies need it. The author's participation read is the only response that
+includes the stored removed text and its latest moderation reason. The shared
+projection always returns a display name rather than a login or account ID.
+
+The authenticated single-Opinion GET measures five SQL statements and the
+author's active-participation GET measures six in the integration test
+(including the account lookup and savepoint statements). Counts and viewer
+flags use subqueries, so the number of replies or marks does not grow the
+number of SQL statements. Opinion writes use one advisory per-process rate
+scope at 30/hour; reads do not consume that budget.
+
 ## Reporting, moderation and erasure
 
 An authenticated viewer may report a published Opinion or Reply, except their

@@ -1918,3 +1918,29 @@ they never include credentials, publisher URLs or reading history.
 | Exposure events missing | Queued events are in memory only: process death, force quit or sign-out drops them; 3 failed retries drop a batch | Expected v0.4 behavior; no server-side trace exists |
 | FeedImpression table grows | Retention is operator-run | [Retention runbook](#retention-runbook) |
 
+
+
+## Opinion Core participation
+
+An authenticated reader with a public display name can publish one Opinion
+and declare one current Position per Story. Editing can change that position;
+deleting clears it. The API uses private, no-store responses. Discussion lists,
+replies, moderation tooling and aggregation are separate issues.
+
+```sh
+# Use a fresh UUID for a new Opinion, and reuse it only to retry the same write.
+curl -s -X POST "$API/api/stories/$STORY/opinions" \
+  -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' \
+  --data '{"client_request_id":"0f803e4e-06a7-45c0-8ca2-551dfccba2fd","position":"PARTIAL","body":"I agree with the goal, but would change the rollout."}'
+curl -s "$API/api/stories/$STORY/participation" -H "Authorization: Bearer $ACCESS"
+curl -s "$API/api/opinions/$OPINION" -H "Authorization: Bearer $ACCESS"
+curl -s -X PATCH "$API/api/opinions/$OPINION" \
+  -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' \
+  --data '{"position":"SUPPORT","body":"The revised rollout addresses my concern.","expected_revision":1}'
+curl -s -X DELETE "$API/api/opinions/$OPINION" -H "Authorization: Bearer $ACCESS"
+```
+
+Run `python manage.py opinion_integrity` against the intended environment to
+audit Opinion/Position invariants without writing to the database. The command
+returns a non-zero exit code for inconsistent active, published or suspended
+state. Archived Stories with participation are counted for information only.
