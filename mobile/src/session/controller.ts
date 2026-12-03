@@ -6,7 +6,13 @@ import { clearAccountServerState } from "@/server-state/query";
 import { SessionApi } from "./auth-api";
 import { validatedPendingReturnRoute } from "./routes";
 import { SerializedRefreshTokenStore, type RefreshTokenStore } from "./storage";
-import type { LogoutResult, SessionChange, SessionErrorCode, SessionState } from "./types";
+import type {
+  SessionAccount,
+  LogoutResult,
+  SessionChange,
+  SessionErrorCode,
+  SessionState,
+} from "./types";
 
 type StateListener = (state: SessionState) => void;
 type SessionChangeListener = (change: SessionChange) => void;
@@ -125,7 +131,7 @@ export class SessionController {
     return this.epoch === epoch;
   }
 
-  private authenticate(epoch: number, account: { id: string; username: string }): void {
+  private authenticate(epoch: number, account: SessionAccount): void {
     if (!this.current(epoch)) return;
     this.accountId = account.id;
     this.publish({ status: "authenticated", account });

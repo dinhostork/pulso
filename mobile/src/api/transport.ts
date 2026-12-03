@@ -22,7 +22,7 @@ export interface CredentialHooks {
 export interface TransportRequest<T> {
   operation: string;
   path: string;
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
   timeoutMs?: number;

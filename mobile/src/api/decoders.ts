@@ -1,8 +1,19 @@
+import type { SessionAccount } from "@/session/types";
+
 import { DecodeError } from "./errors";
+import { isProductId } from "./ids";
 import { isSafePublisherUrl } from "./urlSafety";
 import type {
   BookmarkResult,
-  ContentState,
+  Opinion,
+  OpinionPage,
+  OpinionViewer,
+  Participation,
+  Reply,
+  ReplyPage,
+  ReportResult,
+  RepresentsMeResult,
+  StoryContentState,
   Entity,
   FeedImpressionResponse,
   FeedPage,
@@ -18,8 +29,7 @@ import type {
 type JsonObject = Record<string, unknown>;
 type Decoder<T> = (value: unknown, path: string) => T;
 
-const DECIMAL_ID = /^[1-9]\d*$/;
-const CONTENT_STATES = new Set<ContentState>(["CURRENT", "UPDATING", "PREPARING"]);
+const CONTENT_STATES = new Set<StoryContentState>(["CURRENT", "UPDATING", "PREPARING"]);
 const ELEMENT_KINDS = new Set(["TITLE", "SUMMARY", "CONTEXT"] as const);
 const ENTITY_KINDS = new Set(["PERSON", "ORGANIZATION", "PLACE", "OTHER"] as const);
 
@@ -43,7 +53,7 @@ function nonemptyString(value: unknown, path: string): string {
 
 function id(value: unknown, path: string): string {
   const decoded = string(value, path);
-  if (!DECIMAL_ID.test(decoded)) throw new DecodeError(path, "expected a decimal-string ID");
+  if (!isProductId(decoded)) throw new DecodeError(path, "expected a decimal-string ID");
   return decoded;
 }
 
@@ -212,7 +222,7 @@ export function decodeStoryDetail(value: unknown, path = "story"): StoryDetail {
   const citations = object(row.citations, `${path}.citations`);
   const decodedCitations: Record<string, SourceArticle> = {};
   for (const [articleId, citation] of Object.entries(citations)) {
-    if (!DECIMAL_ID.test(articleId)) throw new DecodeError(`${path}.citations`, "has a non-ID key");
+    if (!isProductId(articleId)) throw new DecodeError(`${path}.citations`, "has a non-ID key");
     const decoded = decodeSourceArticle(citation, `${path}.citations.${articleId}`);
     if (decoded.id !== articleId)
       throw new DecodeError(`${path}.citations.${articleId}.id`, "does not match its key");
@@ -312,5 +322,197 @@ export function decodeFeedImpressionResponse(
       },
       20,
     ),
+  };
+}
+
+const DISCUSSION_STATES = new Set(["PUBLISHED", "REMOVED", "DELETED"] as const);
+const POSITIONS = new Set(["SUPPORT", "OPPOSE", "PARTIAL", "UNDECIDED"] as const);
+const BLOCKED_REASONS = new Set([
+  "story_unavailable",
+  "display_name_required",
+  "opinion_exists",
+  "opinion_removed",
+] as const);
+
+function revision(value: unknown, path: string): number {
+  const n = integer(value, path);
+  if (n < 1) throw new DecodeError(path, "expected a positive revision");
+  return n;
+}
+
+function mustBeNull(value: unknown, path: string): null {
+  if (value !== null) throw new DecodeError(path, "expected null");
+  return null;
+}
+
+function discussionAuthor(value: unknown, path: string) {
+  const author = object(value, path);
+  return { display_name: nullable(author.display_name, `${path}.display_name`, nonemptyString) };
+}
+
+function opinionViewer(value: unknown, path: string): OpinionViewer {
+  const viewer = object(value, path);
+  return {
+    is_author: boolean(viewer.is_author, `${path}.is_author`),
+    represents_me: boolean(viewer.represents_me, `${path}.represents_me`),
+    represents_me_outdated: boolean(
+      viewer.represents_me_outdated,
+      `${path}.represents_me_outdated`,
+    ),
+    reported: boolean(viewer.reported, `${path}.reported`),
+  };
+}
+
+export function decodeOpinion(value: unknown, path = "opinion"): Opinion {
+  const row = object(value, path);
+  const state = enumValue(row.state, `${path}.state`, DISCUSSION_STATES);
+  const base = {
+    id: id(row.id, `${path}.id`),
+    story_id: id(row.story_id, `${path}.story_id`),
+    created_at: timestamp(row.created_at, `${path}.created_at`),
+    edited_at: nullable(row.edited_at, `${path}.edited_at`, timestamp),
+    reply_count: integer(row.reply_count, `${path}.reply_count`),
+    viewer: opinionViewer(row.viewer, `${path}.viewer`),
+  };
+  if (state === "PUBLISHED") {
+    return {
+      ...base,
+      state,
+      author: discussionAuthor(row.author, `${path}.author`),
+      position: enumValue(row.position, `${path}.position`, POSITIONS),
+      body: nonemptyString(row.body, `${path}.body`),
+      revision: revision(row.revision, `${path}.revision`),
+      represents_count: integer(row.represents_count, `${path}.represents_count`),
+    };
+  }
+  return {
+    ...base,
+    state,
+    author: mustBeNull(row.author, `${path}.author`),
+    position: mustBeNull(row.position, `${path}.position`),
+    body: mustBeNull(row.body, `${path}.body`),
+    revision: mustBeNull(row.revision, `${path}.revision`),
+    represents_count: mustBeNull(row.represents_count, `${path}.represents_count`),
+  };
+}
+
+export function decodeReply(value: unknown, path = "reply"): Reply {
+  const row = object(value, path);
+  const viewer = object(row.viewer, `${path}.viewer`);
+  const state = enumValue(row.state, `${path}.state`, DISCUSSION_STATES);
+  const body = string(row.body, `${path}.body`);
+  if ((state === "DELETED") !== (body === "")) {
+    throw new DecodeError(`${path}.body`, "does not match the reply state");
+  }
+  return {
+    id: id(row.id, `${path}.id`),
+    opinion_id: id(row.opinion_id, `${path}.opinion_id`),
+    state,
+    author: discussionAuthor(row.author, `${path}.author`),
+    body,
+    created_at: timestamp(row.created_at, `${path}.created_at`),
+    edited_at: nullable(row.edited_at, `${path}.edited_at`, timestamp),
+    revision: revision(row.revision, `${path}.revision`),
+    viewer: {
+      is_author: boolean(viewer.is_author, `${path}.viewer.is_author`),
+      reported: boolean(viewer.reported, `${path}.viewer.reported`),
+    },
+  };
+}
+
+export function decodeOpinionPage(value: unknown, path = "opinions"): OpinionPage {
+  const row = object(value, path);
+  return {
+    ...page(value, path, decodeOpinion),
+    ordering: enumValue(row.ordering, `${path}.ordering`, new Set(["opinion_created_desc_v1"])),
+  };
+}
+
+export function decodeReplyPage(value: unknown, path = "replies"): ReplyPage {
+  const row = object(value, path);
+  return {
+    ...page(value, path, (item, itemPath) => {
+      const decoded = decodeReply(item, itemPath);
+      if (decoded.state !== "PUBLISHED")
+        throw new DecodeError(`${itemPath}.state`, "only published replies are visible");
+      return decoded;
+    }),
+    ordering: enumValue(row.ordering, `${path}.ordering`, new Set(["reply_created_asc_v1"])),
+  };
+}
+
+function participationOpinion(value: unknown, path: string): NonNullable<Participation["opinion"]> {
+  const row = object(value, path);
+  if (row.state === "REMOVED") {
+    const body = nonemptyString(row.body, `${path}.body`);
+    const moderation = object(row.moderation, `${path}.moderation`);
+    const tombstone = decodeOpinion({ ...row, body: null }, path);
+    if (tombstone.state !== "REMOVED") throw new DecodeError(`${path}.state`, "expected removed");
+    return {
+      ...tombstone,
+      state: "REMOVED",
+      body,
+      moderation: {
+        reason: nullable(moderation.reason, `${path}.moderation.reason`, string),
+        removed_at: timestamp(moderation.removed_at, `${path}.moderation.removed_at`),
+      },
+    };
+  }
+  return decodeOpinion(value, path);
+}
+
+export function decodeParticipation(value: unknown, path = "participation"): Participation {
+  const row = object(value, path);
+  return {
+    story_id: id(row.story_id, `${path}.story_id`),
+    story_available: boolean(row.story_available, `${path}.story_available`),
+    can_publish: boolean(row.can_publish, `${path}.can_publish`),
+    blocked_reason: nullable(row.blocked_reason, `${path}.blocked_reason`, (reason, field) =>
+      enumValue(reason, field, BLOCKED_REASONS),
+    ),
+    position: nullable(row.position, `${path}.position`, (pos, field) =>
+      enumValue(pos, field, POSITIONS),
+    ),
+    opinion: nullable(row.opinion, `${path}.opinion`, participationOpinion),
+  };
+}
+
+export function decodeRepresentsMeResult(
+  value: unknown,
+  path = "representation",
+): RepresentsMeResult {
+  const row = object(value, path);
+  return {
+    opinion_id: id(row.opinion_id, `${path}.opinion_id`),
+    represents_me: boolean(row.represents_me, `${path}.represents_me`),
+    represents_count: integer(row.represents_count, `${path}.represents_count`),
+  };
+}
+
+export function decodeReportResult(value: unknown, path = "report"): ReportResult {
+  const row = object(value, path);
+  const target = object(row.target, `${path}.target`);
+  if (row.reported !== true) throw new DecodeError(`${path}.reported`, "expected true");
+  return {
+    target: {
+      kind: enumValue(target.kind, `${path}.target.kind`, new Set(["opinion", "reply"])),
+      id: id(target.id, `${path}.target.id`),
+    },
+    reported: true,
+  };
+}
+
+export function decodeSessionAccount(value: unknown, path = "me"): SessionAccount {
+  const row = object(value, path);
+  // The existing /me endpoint also returns a safe numeric ID on older backends.
+  const rawId =
+    typeof row.id === "number" && Number.isSafeInteger(row.id) ? String(row.id) : row.id;
+  return {
+    id: id(rawId, `${path}.id`),
+    username: nonemptyString(row.username, `${path}.username`),
+    display_name:
+      row.display_name === undefined
+        ? null
+        : nullable(row.display_name, `${path}.display_name`, nonemptyString),
   };
 }

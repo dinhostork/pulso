@@ -1,19 +1,20 @@
 import { QueryClient, type DefaultError, type InfiniteData } from "@tanstack/react-query";
 
 import { ApiError } from "@/api/errors";
-import type { Page } from "@/api/types";
+import { isProductId } from "@/api/ids";
+import { POSITION_VALUES, type Page, type PositionValue } from "@/api/types";
 
 export const MAX_FEED_PAGES = 10;
 
 function accountScope(accountId: string): string {
-  if (!/^[1-9]\d*$/.test(accountId)) {
+  if (!isProductId(accountId)) {
     throw new TypeError("accountId must be a decimal-string ID");
   }
   return accountId;
 }
 
 function productId(value: string, name: string): string {
-  if (!/^[1-9]\d*$/.test(value)) throw new TypeError(`${name} must be a decimal-string ID`);
+  if (!isProductId(value)) throw new TypeError(`${name} must be a decimal-string ID`);
   return value;
 }
 
@@ -30,6 +31,42 @@ export const queryKeys = {
       "sources",
       synthesisId === null ? null : productId(synthesisId, "synthesisId"),
     ] as const,
+  opinions: (accountId: string, storyId: string, position: PositionValue | null) => {
+    if (position !== null && !POSITION_VALUES.includes(position))
+      throw new TypeError("invalid position filter");
+    return [
+      ...queryKeys.account(accountId),
+      "opinions",
+      productId(storyId, "storyId"),
+      position,
+    ] as const;
+  },
+  participation: (accountId: string, storyId: string) =>
+    [...queryKeys.account(accountId), "participation", productId(storyId, "storyId")] as const,
+  opinion: (accountId: string, opinionId: string) =>
+    [...queryKeys.account(accountId), "opinion", productId(opinionId, "opinionId")] as const,
+  replies: (accountId: string, opinionId: string) =>
+    [...queryKeys.account(accountId), "replies", productId(opinionId, "opinionId")] as const,
+  opinionWrite: (accountId: string, storyId: string) =>
+    [...queryKeys.account(accountId), "opinion-write", productId(storyId, "storyId")] as const,
+  replyWrite: (accountId: string, opinionId: string) =>
+    [...queryKeys.account(accountId), "reply-write", productId(opinionId, "opinionId")] as const,
+  representsMeWrite: (accountId: string, opinionId: string) =>
+    [
+      ...queryKeys.account(accountId),
+      "represents-me-write",
+      productId(opinionId, "opinionId"),
+    ] as const,
+  reportWrite: (accountId: string, kind: "opinion" | "reply", id: string) => {
+    if (kind !== "opinion" && kind !== "reply") throw new TypeError("invalid report target");
+    return [
+      ...queryKeys.account(accountId),
+      "report-write",
+      kind,
+      productId(id, "targetId"),
+    ] as const;
+  },
+  profileWrite: (accountId: string) => [...queryKeys.account(accountId), "profile-write"] as const,
   bookmarks: (accountId: string) => [...queryKeys.account(accountId), "bookmarks"] as const,
   /** Bookmark states this device's writes confirmed, for ordering them against older reads. */
   bookmarkConfirmations: (accountId: string) =>
@@ -38,6 +75,21 @@ export const queryKeys = {
   bookmarkWrite: (accountId: string, storyId: string) =>
     [...queryKeys.account(accountId), "bookmark-write", productId(storyId, "storyId")] as const,
 };
+
+type OpinionMutationKey = ReturnType<
+  (typeof queryKeys)[
+    "opinionWrite" | "replyWrite" | "representsMeWrite" | "reportWrite" | "profileWrite"]
+>;
+
+/** The same resource/account writes run serially; failed writes never queue for later replay. */
+export function opinionWriteOptions(mutationKey: OpinionMutationKey) {
+  return {
+    mutationKey,
+    scope: { id: mutationKey.join(":") },
+    retry: false,
+    networkMode: "always",
+  } as const;
+}
 
 export function readRetry(failureCount: number, error: DefaultError): boolean {
   if (failureCount >= 2 || !(error instanceof ApiError)) return false;

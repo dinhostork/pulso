@@ -99,7 +99,7 @@ export function testSession(
       const username = String(body.refresh).replace("refresh-", "");
       return TEST_USERS[username] ? json({ access: `access-${username}` }) : json({}, 401);
     }
-    if (path === "/api/auth/me") {
+    if (path === "/api/auth/me" && (init?.method ?? "GET") === "GET") {
       const username = auth.replace("Bearer access-", "");
       return json({ id: TEST_USERS[username].id, username });
     }

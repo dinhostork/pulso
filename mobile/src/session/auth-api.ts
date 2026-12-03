@@ -1,3 +1,4 @@
+import { decodeSessionAccount } from "@/api/decoders";
 import type { Transport } from "@/api/transport";
 
 import type { SessionAccount } from "./types";
@@ -26,20 +27,6 @@ function decodeTokenPair(value: unknown): TokenPair {
 
 function decodeAccess(value: unknown): string {
   return credential(object(value).access);
-}
-
-function decodeAccount(value: unknown): SessionAccount {
-  const row = object(value);
-  const id =
-    typeof row.id === "number" && Number.isSafeInteger(row.id) && row.id > 0
-      ? String(row.id)
-      : typeof row.id === "string" && /^[1-9]\d*$/.test(row.id)
-        ? row.id
-        : null;
-  if (id === null || typeof row.username !== "string" || row.username.length === 0) {
-    throw new TypeError("expected an account");
-  }
-  return { id, username: row.username };
 }
 
 export class SessionApi {
@@ -73,7 +60,7 @@ export class SessionApi {
       operation: "session.me",
       path: "/api/auth/me",
       signal,
-      decode: decodeAccount,
+      decode: decodeSessionAccount,
     });
   }
 

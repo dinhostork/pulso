@@ -1,4 +1,4 @@
-export type ContentState = "CURRENT" | "UPDATING" | "PREPARING";
+export type StoryContentState = "CURRENT" | "UPDATING" | "PREPARING";
 export type ElementKind = "TITLE" | "SUMMARY" | "CONTEXT";
 
 export interface ViewerMetadata {
@@ -48,7 +48,7 @@ export interface StoryCard {
   created_at: string;
   first_published_at: string | null;
   last_published_at: string | null;
-  content_state: ContentState;
+  content_state: StoryContentState;
   synthesis_id: string | null;
   synthesized_at: string | null;
   title: string;
@@ -115,4 +115,93 @@ export interface FeedImpressionOutcome {
 
 export interface FeedImpressionResponse {
   results: FeedImpressionOutcome[];
+}
+
+export const POSITION_VALUES = ["SUPPORT", "OPPOSE", "PARTIAL", "UNDECIDED"] as const;
+export type PositionValue = (typeof POSITION_VALUES)[number];
+export type ContentState = "PUBLISHED" | "REMOVED" | "DELETED";
+export type ReportReason =
+  "SPAM" | "HARASSMENT" | "HATE" | "VIOLENCE" | "SEXUAL_CONTENT" | "PRIVATE_INFORMATION" | "OTHER";
+
+export interface OpinionViewer {
+  is_author: boolean;
+  represents_me: boolean;
+  represents_me_outdated: boolean;
+  reported: boolean;
+}
+
+interface OpinionBase {
+  id: string;
+  story_id: string;
+  created_at: string;
+  edited_at: string | null;
+  reply_count: number;
+  viewer: OpinionViewer;
+}
+
+export interface PublishedOpinion extends OpinionBase {
+  state: "PUBLISHED";
+  author: { display_name: string | null };
+  position: PositionValue;
+  body: string;
+  revision: number;
+  represents_count: number;
+}
+
+export interface OpinionTombstone extends OpinionBase {
+  state: "REMOVED" | "DELETED";
+  author: null;
+  position: null;
+  body: null;
+  revision: null;
+  represents_count: null;
+}
+
+export type Opinion = PublishedOpinion | OpinionTombstone;
+
+export interface PrivateRemovedOpinion extends Omit<OpinionTombstone, "state" | "body"> {
+  state: "REMOVED";
+  body: string;
+  moderation: { reason: string | null; removed_at: string };
+}
+
+export interface Reply {
+  id: string;
+  opinion_id: string;
+  state: ContentState;
+  author: { display_name: string | null };
+  body: string;
+  created_at: string;
+  edited_at: string | null;
+  revision: number;
+  viewer: Pick<OpinionViewer, "is_author" | "reported">;
+}
+
+export interface Participation {
+  story_id: string;
+  story_available: boolean;
+  can_publish: boolean;
+  blocked_reason:
+    null | "story_unavailable" | "display_name_required" | "opinion_exists" | "opinion_removed";
+  position: PositionValue | null;
+  opinion: Opinion | PrivateRemovedOpinion | null;
+}
+
+export interface OpinionPage extends Page<Opinion> {
+  ordering: "opinion_created_desc_v1";
+}
+
+export interface ReplyPage extends Page<Reply> {
+  ordering: "reply_created_asc_v1";
+}
+
+export interface RepresentsMeResult {
+  opinion_id: string;
+  represents_me: boolean;
+  represents_count: number;
+}
+
+export interface ReportResult {
+  target: { kind: "opinion" | "reply"; id: string };
+  reported: true;
 }
