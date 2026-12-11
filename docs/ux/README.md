@@ -821,3 +821,57 @@ previous version and can be removed and added again for the new version.
 | Earlier revision | “Edited after you marked it.” Offer “Keep” and “Mark again”. |
 | Report confirmed | “Thanks. Pulso's team will review it.” |
 | Existing private report | “You reported this.” Offer “Change report reason”. |
+
+
+## Phase 5 interaction boundary
+
+Phase 5 adds the Pulse, Perspectives and counterpoints. Wire contracts are in
+[`docs/contracts/opinion-engine`](../contracts/opinion-engine/README.md); the
+rules are in the [Opinion Engine design](../architecture/opinion-engine.md).
+
+### Phase 5 route map
+
+- `/stories/{storyId}`: facts and sources first. Its single Discussion
+  entrance now opens the Pulse.
+- `/stories/{storyId}/pulse` shows:
+  - the disclosure;
+  - the distribution and participant count;
+  - Perspectives grouped by position;
+  - "N Opinions not in a Perspective" with a link to the Phase 4 list filtered
+    by that position;
+  - the composer action.
+- `/perspectives/{perspectiveId}` shows:
+  - the system label;
+  - "Grouped by Pulso from N Opinions";
+  - up to 3 representative Opinions;
+  - all member Opinions;
+  - the counterpoint and "Counterpoint of" links.
+- The Phase 4 routes are unchanged. Cold deep links to the Pulse or a
+  Perspective open with Feed beneath them.
+
+### Phase 5 copy
+
+| State | Shown to the reader |
+| --- | --- |
+| Pulse disclosure | "Opinions from Pulso users. These figures do not constitute a public opinion poll." |
+| Fewer than 10 participants | Counts only, plus "Percentages appear once 10 people take part." |
+| No Perspectives yet | "No Perspectives yet. They appear when at least 3 Opinions make a similar point." |
+| Refreshing | "Updating Perspectives…" while the previous Perspectives stay visible |
+| System label | "System label · not written by a person" beside the key terms |
+| Counterpoint card | "A view on the same point from people who {oppose / support / partly agree}" |
+| Perspective changed | "This Perspective changed as new Opinions arrived." with "Back to the Pulse" |
+| Own membership | "Your Opinion is in this Perspective." |
+| Composer helper | "Your argument may be grouped with similar opinions to help represent the main Perspectives in the community." |
+
+The Phase 4 restriction on "grouped with similar opinions" is lifted: grouping
+now exists. Perspective size is shown as "N Opinions", never as a share of the
+Pulse. Perspectives are ordered by size. Counterpoint copy names the other
+position only; it never says that a view refutes another or is correct.
+
+Still outside this phase:
+- Represents me on Perspectives;
+- recurring arguments inside a Perspective;
+- generated Perspective titles;
+- Pulse evolution and position history;
+- "most relevant" sorting;
+- sharing, contributing factors and public profiles.

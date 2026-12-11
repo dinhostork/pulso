@@ -1,0 +1,161 @@
+{
+  "story_id": "45",
+  "participant_count": 23,
+  "percentages_shown": true,
+  "distribution": [
+    {
+      "position": "SUPPORT",
+      "count": 10,
+      "percent": 44
+    },
+    {
+      "position": "OPPOSE",
+      "count": 7,
+      "percent": 30
+    },
+    {
+      "position": "PARTIAL",
+      "count": 4,
+      "percent": 17
+    },
+    {
+      "position": "UNDECIDED",
+      "count": 2,
+      "percent": 9
+    }
+  ],
+  "perspectives": {
+    "state": "CURRENT",
+    "generated_at": "2026-12-12T10:05:00Z",
+    "by_position": [
+      {
+        "position": "SUPPORT",
+        "items": [
+          {
+            "id": "301",
+            "position": "SUPPORT",
+            "label_terms": [
+              "access",
+              "rural clinics",
+              "waiting times"
+            ],
+            "label_kind": "SYSTEM_KEY_TERMS",
+            "member_count": 4,
+            "representative": {
+              "id": "31",
+              "story_id": "45",
+              "state": "PUBLISHED",
+              "author": {
+                "display_name": "Ana Luz"
+              },
+              "position": "SUPPORT",
+              "body": "Rural clinics finally get shorter waiting times, which is the point.",
+              "created_at": "2026-12-12T09:31:00Z",
+              "edited_at": null,
+              "revision": 1,
+              "reply_count": 2,
+              "represents_count": 0,
+              "viewer": {
+                "is_author": false,
+                "represents_me": false,
+                "represents_me_outdated": false,
+                "reported": false
+              }
+            },
+            "has_counterpoint": true
+          },
+          {
+            "id": "302",
+            "position": "SUPPORT",
+            "label_terms": [
+              "jobs",
+              "local economy"
+            ],
+            "label_kind": "SYSTEM_KEY_TERMS",
+            "member_count": 3,
+            "representative": {
+              "id": "35",
+              "story_id": "45",
+              "state": "PUBLISHED",
+              "author": {
+                "display_name": "Dora"
+              },
+              "position": "SUPPORT",
+              "body": "Building clinics creates local jobs and helps the local economy.",
+              "created_at": "2026-12-12T09:35:00Z",
+              "edited_at": null,
+              "revision": 1,
+              "reply_count": 0,
+              "represents_count": 0,
+              "viewer": {
+                "is_author": false,
+                "represents_me": false,
+                "represents_me_outdated": false,
+                "reported": false
+              }
+            },
+            "has_counterpoint": false
+          }
+        ],
+        "more_count": 0,
+        "unassigned_count": 3
+      },
+      {
+        "position": "OPPOSE",
+        "items": [
+          {
+            "id": "303",
+            "position": "OPPOSE",
+            "label_terms": [
+              "cost",
+              "public budget",
+              "taxes"
+            ],
+            "label_kind": "SYSTEM_KEY_TERMS",
+            "member_count": 4,
+            "representative": {
+              "id": "40",
+              "story_id": "45",
+              "state": "PUBLISHED",
+              "author": {
+                "display_name": "Gil"
+              },
+              "position": "OPPOSE",
+              "body": "The cost to the public budget is too high for what it delivers.",
+              "created_at": "2026-12-12T09:40:00Z",
+              "edited_at": null,
+              "revision": 1,
+              "reply_count": 1,
+              "represents_count": 0,
+              "viewer": {
+                "is_author": false,
+                "represents_me": false,
+                "represents_me_outdated": false,
+                "reported": false
+              }
+            },
+            "has_counterpoint": true
+          }
+        ],
+        "more_count": 0,
+        "unassigned_count": 3
+      },
+      {
+        "position": "PARTIAL",
+        "items": [],
+        "more_count": 0,
+        "unassigned_count": 4
+      },
+      {
+        "position": "UNDECIDED",
+        "items": [],
+        "more_count": 0,
+        "unassigned_count": 2
+      }
+    ]
+  },
+  "viewer": {
+    "position": null,
+    "perspective_id": null
+  }
+}

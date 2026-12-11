@@ -468,6 +468,9 @@ Major architectural and domain decisions are documented as ADRs.
 | [ADR-0013](docs/adr/0013-opinion-core-participation.md) | Opinion Core Participation |
 | [ADR-0014](docs/adr/0014-opinion-core-authorship-moderation.md) | Authorship and Moderation |
 | [ADR-0015](docs/adr/0015-opinion-representation-state.md) | Revision-scoped Representation |
+| [ADR-0016](docs/adr/0016-perspectives-are-rebuildable-generations.md) | Perspectives Are Rebuildable, Story-scoped Generations |
+| [ADR-0017](docs/adr/0017-pulse-is-a-live-count.md) | The Pulse Is a Live Count of Active Positions |
+| [ADR-0018](docs/adr/0018-counterpoint-is-a-derived-relation.md) | Counterpoint Is a Derived Cross-position Relation |
 
 ADRs describe **why** these decisions were made, which alternatives were considered and the conditions under which they may be revisited.
 
@@ -551,7 +554,7 @@ Publish
 
 ## Project status
 
-> **Current stage: Opinion Core implemented; Opinion Engine next.**
+> **Current stage: Opinion Core implemented; Opinion Engine in progress ([design](docs/architecture/opinion-engine.md)).**
 
 The Foundation, News Core, Story Engine and Mobile Feed are implemented and
 tested. Story grouping quality is measured on a repository-owned synthetic
@@ -624,9 +627,12 @@ Implemented: [Opinion Core contract](docs/architecture/opinion-core.md) · [Phas
 
 - Opinion embeddings;
 - semantic Perspective grouping;
-- recurring arguments;
 - counterpoints;
 - Pulse aggregation.
+
+Recurring arguments inside a Perspective were moved out of Phase 5
+([ADR-0016](docs/adr/0016-perspectives-are-rebuildable-generations.md)) and
+will be scheduled in a later phase.
 
 ### Phase 6 — Recommendation
 

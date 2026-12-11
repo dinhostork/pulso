@@ -1661,3 +1661,6 @@ The Pulse is a community participation signal, not a measure of content volume a
 The participation lifecycle and separate Position persistence are refined by
 [ADR 0013](0013-opinion-core-participation.md). Phase 4 does not publish Pulse
 counts.
+Phase 5 replaces the asynchronous recalculation sketched above with a live
+count of active Positions and a 10-participant percentage rule; see
+[ADR 0017](0017-pulse-is-a-live-count.md).

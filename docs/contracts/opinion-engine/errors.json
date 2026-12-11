@@ -1,0 +1,14 @@
+[
+  {
+    "code": "perspective_not_found",
+    "detail": "This Perspective does not exist."
+  },
+  {
+    "code": "perspective_changed",
+    "detail": "This Perspective changed as new Opinions arrived."
+  },
+  {
+    "code": "generation_changed",
+    "detail": "The Perspectives were updated. Reload the list."
+  }
+]

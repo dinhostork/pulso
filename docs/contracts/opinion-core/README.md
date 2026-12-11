@@ -26,6 +26,8 @@ Verification:
 python3 docs/contracts/opinion-core/check.py
 ```
 
+The backend suite also runs this check (`backend/tests/test_contract_examples.py`).
+
 
 Reply responses use the same DTO as `reply-page.json`. For the authenticated
 Reply author only, `viewer.client_request_id` contains their original request
