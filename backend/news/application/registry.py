@@ -1,19 +1,24 @@
-"""Explicit News adapter and embedding-provider selection by configured name."""
+"""Explicit News adapter and embedding-provider selection by configured name.
 
-from news.adapters.deterministic_embeddings import DeterministicEmbeddingProvider
+Embedding providers are selected by `semantic.providers`, shared with the
+Opinion Engine; the names are re-exported here for News callers.
+"""
+
 from news.adapters.jsonfeed import JsonFeedAdapter
-from news.adapters.local_embeddings import LocalEmbeddingProvider
 from news.adapters.rss import RssAdapter
 from news.application.ports import SourceAdapter
-from news.application.story_ports import EmbeddingProvider
+from semantic.providers import UnknownEmbeddingProvider, embedding_provider_for
+
+__all__ = [
+    "UnknownAdapterKind",
+    "UnknownEmbeddingProvider",
+    "adapter_for",
+    "embedding_provider_for",
+]
 
 
 class UnknownAdapterKind(ValueError):
     """No source adapter handles the requested kind."""
-
-
-class UnknownEmbeddingProvider(ValueError):
-    """No embedding provider has the configured name."""
 
 
 def adapter_for(kind: str) -> SourceAdapter:
@@ -24,13 +29,3 @@ def adapter_for(kind: str) -> SourceAdapter:
     if kind == "JSON_FEED":
         return JsonFeedAdapter()
     raise UnknownAdapterKind(f"Unknown source adapter kind: {kind}")
-
-
-def embedding_provider_for(name: str) -> EmbeddingProvider:
-    """Return a fresh provider; the local model is loaded lazily on first use."""
-
-    if name == "deterministic":
-        return DeterministicEmbeddingProvider()
-    if name == "local":
-        return LocalEmbeddingProvider()
-    raise UnknownEmbeddingProvider(f"Unknown embedding provider: {name}")

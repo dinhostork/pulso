@@ -6,9 +6,9 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 
-from news.adapters.deterministic_embeddings import DeterministicEmbeddingProvider
 from news.application import embeddings as embeddings_module
 from news.models import Article, RawArticle, Source, SourceEndpoint, Story, StoryArticle
+from semantic.deterministic_embeddings import DeterministicEmbeddingProvider
 
 
 def run(*args) -> str:

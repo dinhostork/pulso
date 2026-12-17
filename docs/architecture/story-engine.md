@@ -94,8 +94,8 @@ Similarity is one signal toward event identity, not event identity. Derived inte
 | `news.application.story_enrichment` | Compute and persist Topics/Entities. |
 | `news.application.story_synthesis` | Compute, validate and persist synthesis generations. |
 | `news.application.story_inspection` | Read models for operator commands (`recent_stories`, `story_detail`, `explain_article`). |
-| `news.adapters.local_embeddings` | `LocalEmbeddingProvider` (fastembed, optional dependency group). |
-| `news.adapters.deterministic_embeddings` | `DeterministicEmbeddingProvider` test double. |
+| `semantic.local_embeddings` | `LocalEmbeddingProvider` (fastembed, optional dependency group); shared infrastructure since #86. |
+| `semantic.deterministic_embeddings` | `DeterministicEmbeddingProvider` test double; shared infrastructure since #86. |
 | `news.adapters.rule_based_enrichment` | `RuleBasedEnrichmentExtractor`, the default extractor. |
 | `news.adapters.extractive_synthesis` | `ExtractiveSynthesizer`, the default synthesizer. |
 | `news.tasks` | `embed_article_story`, `match_article_story`, `reconcile_article_stories`, `refresh_story_task`. |
@@ -201,17 +201,19 @@ The implementation enforces the forbidden list structurally: `ArticleMatchSnapsh
 
 ## Embedding boundary
 
-The application sees only `EmbeddingProvider` (`news/application/story_ports.py`): an `identity` of type `EmbeddingModel(provider, model, revision, dimension)` and `embed(texts)`. `EmbeddingModel.model_key` is `provider:model@revision`; every stored vector records its `model_key` and `dimension`, and vectors are compared only within one `model_key`. A vector is a semantic representation used as one matching signal, not an event classification.
+The application sees only `EmbeddingProvider` (`semantic/ports.py`): an `identity` of type `EmbeddingModel(provider, model, revision, dimension)` and `embed(texts)`. `EmbeddingModel.model_key` is `provider:model@revision`; every stored vector records its `model_key` and `dimension`, and vectors are compared only within one `model_key`. A vector is a semantic representation used as one matching signal, not an event classification.
 
 | Provider | `model_key` | Dimension | Use |
 | --- | --- | --- | --- |
 | `local` (`LocalEmbeddingProvider`) | `fastembed:BAAI/bge-small-en-v1.5@52398278842e` | 384 | Configured default (`NEWS_EMBEDDING_PROVIDER = "local"`). CPU, ONNX Runtime, pinned Hugging Face revision; loads only files already on disk. |
 | `deterministic` (`DeterministicEmbeddingProvider`) | `deterministic:sha256-token-hash@1` | 64 | Test settings default; SHA-256 word hashing, no model file. |
-| `RecordedEmbeddingProvider` (tests only) | same as `local` | 384 | Replays the local model's recorded corpus vectors offline for matching and quality gates. |
+| `RecordedEmbeddingProvider` (tests only) | same as `local` | 384 | Replays the local model's recorded corpus vectors offline for matching and quality gates. The replay format and base class are in `tests/semantic/recorded.py`, reusable by other corpora. |
 
-`fastembed` lives in the optional `embeddings` dependency group, which `uv sync --locked`, CI and the Docker image do not install. Without it, or without downloaded weights, the local provider fails with a permanent `PROVIDER_FAILED`; it never downloads during embedding. The explicit one-off download is `python -m news.adapters.local_embeddings`.
+`fastembed` lives in the optional `embeddings` dependency group, which `uv sync --locked`, CI and the Docker image do not install. Without it, or without downloaded weights, the local provider fails with a permanent `PROVIDER_FAILED`; it never downloads during embedding. The explicit one-off download is `python -m semantic.local_embeddings`; the old `python -m news.adapters.local_embeddings` path is a deprecated alias kept for v0.6.0 and removed in v0.7.0.
 
 **Article input** (`article_embedding_input`): title, description and body text, each whitespace-collapsed, blank parts omitted, joined by a blank line, cut to `NEWS_EMBEDDING_MAX_INPUT_CHARS = 2000` code points. Provider calls receive at most `NEWS_EMBEDDING_MAX_BATCH = 32` texts. Every returned vector is checked for count, length and finiteness, and against dimensions already stored for its `model_key`; nothing is truncated or padded.
+
+**Location (#86).** The port, `EmbeddingModel`, `Vector`, the errors, the two adapters, the provider factory (`semantic.providers.embedding_provider_for`) and the provider-agnostic checks (`semantic.vectors.checked_vector`, `embed_texts`) live in the `semantic` infrastructure package, shared with the Opinion Engine. `semantic` imports no Django, no settings and no product module, and does not log. News keeps what is News-specific: `article_embedding_input`, `story_vector`, the `NEWS_EMBEDDING_*` settings (passed as explicit bounds), the stored-dimension check against `ArticleEmbedding`/`StoryEmbedding`, and `pulso.news.stories` logging. `news.application.registry` re-exports `embedding_provider_for` and `UnknownEmbeddingProvider`. Every `model_key` is unchanged, so stored rows stay valid. `tests/test_import_boundaries.py` enforces the direction.
 
 **Story vector** (`story_vector`): the unit-length element-wise mean of member vectors, computed with `math.fsum` so member order does not matter. At Story creation it is the first member's vector. At refresh, `compute_story_embedding` re-embeds every member from the snapshot's captured text, so a stale `ArticleEmbedding` cannot hide a newer revision; `member_count` records how many members it covers. When a member is removed (#38), `withdraw_member_vector` rebuilds it at once from the remaining members' stored `ArticleEmbedding` vectors, unstamped (`member_signature` NULL), until the queued refresh replaces it; see [Reprocessing](#reprocessing).
 
@@ -607,7 +609,7 @@ Boundaries enforced in v0.3:
 | Stored error text | `error_message` and `refresh_error` 512 characters; kinds and exception classes, never inputs or provider output. |
 | Structured logs | `SAFE_FIELDS` allowlist; no title, description, body, payload or synthesis text. |
 
-Outbound transmission: the default path sends no source content anywhere. The local embedding model runs in-process on the CPU and only loads files on disk; weights are fetched from Hugging Face only by the explicit, one-off `python -m news.adapters.local_embeddings` step. The rule-based extractor and extractive synthesizer run in-process. There is no hosted AI or model API, and no provider takes credentials. Any future external synthesizer must make sending source text an explicit opt-in.
+Outbound transmission: the default path sends no source content anywhere. The local embedding model runs in-process on the CPU and only loads files on disk; weights are fetched from Hugging Face only by the explicit, one-off `python -m semantic.local_embeddings` step. The rule-based extractor and extractive synthesizer run in-process. There is no hosted AI or model API, and no provider takes credentials. Any future external synthesizer must make sending source text an explicit opt-in.
 
 Limits. v0.3 does **not** certify source factual accuracy, perform fact checking, score source credibility, certify the truth of derived synthesis, or provide a production threat model or production deployment security. Extractive synthesis repeats what member Articles stated; contested-figure omission covers digits only. Operator commands print titles and canonical URLs to the operator's terminal. Hostile but well-formed source text can still influence vectors, anchors, Topics and Entities within all bounds.
 

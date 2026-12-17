@@ -500,10 +500,16 @@ To opt in, from `backend/`:
 uv sync --locked --group embeddings
 # One-off download into the Hugging Face cache (HF_HOME, default ~/.cache/huggingface),
 # then an offline check that prints the model_key and dimension:
-uv run --locked --group embeddings python -m news.adapters.local_embeddings
+uv run --locked --group embeddings python -m semantic.local_embeddings
 # The opt-in test runs with the public-DNS guard active, proving offline use:
 uv run --locked --group embeddings pytest -m local_embedding
 ```
+
+The adapters live in the shared `semantic` package (#86). The old command,
+`python -m news.adapters.local_embeddings`, still works as a deprecated alias in
+v0.6.0 and is removed in v0.7.0. No `SEMANTIC_*` setting exists: `semantic`
+reads no settings, so the provider name stays `NEWS_EMBEDDING_PROVIDER` and the
+bounds stay `NEWS_EMBEDDING_MAX_*`, passed in by News.
 
 The `local_embedding` test is excluded from the default `pytest` run, just as
 `celery_smoke` is. A later plain `uv sync --locked` removes the group again.

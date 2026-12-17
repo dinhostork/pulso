@@ -12,7 +12,7 @@ import math
 import re
 from collections.abc import Sequence
 
-from news.application.story_ports import EmbeddingModel, Vector
+from semantic.ports import EmbeddingModel, Vector
 
 DIMENSION = 64
 _WORD = re.compile(r"\w+")

@@ -57,10 +57,10 @@ from django.utils import timezone
 from news.application.embeddings import configured_provider, embed_article
 from news.application.story_candidates import MissingArticleEmbedding
 from news.application.story_matching import MATCHER_KEY, StoryNoLongerActive, match_article
-from news.application.story_ports import EmbeddingError, EmbeddingErrorKind
 from news.application.story_refresh import mark_story_stale, withdraw_member_vector
 from news.logging import ContextLoggerAdapter, log_step, story_logger
 from news.models import Article, ArticleEmbedding, ArticleStoryProcessing, StoryArticle
+from semantic.ports import EmbeddingError, EmbeddingErrorKind
 
 State = ArticleStoryProcessing.State
 ERROR_MESSAGE_MAX_CHARS = 512

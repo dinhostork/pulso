@@ -8,12 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from news.adapters.deterministic_embeddings import (
+from news.domain.embeddings import article_embedding_input, story_vector
+from semantic.deterministic_embeddings import (
     DIMENSION,
     DeterministicEmbeddingProvider,
     deterministic_vector,
 )
-from news.application.story_ports import (
+from semantic.ports import (
     MAX_EMBEDDING_DIMENSION,
     EmbeddingDimensionError,
     EmbeddingError,
@@ -21,7 +22,6 @@ from news.application.story_ports import (
     EmbeddingModel,
     EmbeddingProvider,
 )
-from news.domain.embeddings import article_embedding_input, story_vector
 
 
 def test_input_is_title_then_description_then_body_with_blank_parts_omitted():
@@ -133,7 +133,7 @@ def test_deterministic_vectors_are_stable_across_processes():
     here = _digest(deterministic_vector(_PINNED))
     script = (
         "import hashlib;"
-        "from news.adapters.deterministic_embeddings import deterministic_vector as v;"
+        "from semantic.deterministic_embeddings import deterministic_vector as v;"
         f"print(hashlib.sha256(repr(v({_PINNED!r})).encode()).hexdigest())"
     )
     for seed in ("0", "12345"):

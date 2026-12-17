@@ -14,10 +14,8 @@ from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
-from news.adapters.deterministic_embeddings import DeterministicEmbeddingProvider
 from news.adapters.extractive_synthesis import ExtractiveSynthesizer
 from news.adapters.http import Fetcher
-from news.adapters.local_embeddings import LocalEmbeddingProvider
 from news.adapters.rule_based_enrichment import RuleBasedEnrichmentExtractor
 from news.application.story_read import (
     EntityDTO,
@@ -35,6 +33,8 @@ from news.serializers import source_article
 from reading.application.feed import ViewerFeedPage
 from reading.models import Bookmark, FeedImpression
 from reading.serializers import serialize_feed_page, serialize_story_detail
+from semantic.deterministic_embeddings import DeterministicEmbeddingProvider
+from semantic.local_embeddings import LocalEmbeddingProvider
 from tests.news.story_read_builders import make_article, make_published_story
 
 CONTRACTS = Path(__file__).resolve().parents[3] / "docs" / "contracts" / "mobile-feed"

@@ -14,6 +14,7 @@ independent deployable services. This maps
 | `backend/health/` | Unauthenticated liveness/readiness endpoints and bounded dependency probes (issue #5); not part of the product API |
 | `backend/accounts/` | Account identity, Django model integration, initial migration and JWT login/logout/refresh/current-user endpoints (issue #6, ADR-0009) |
 | `backend/database/` | Shared PostgreSQL extension migration; no product models |
+| `backend/semantic/` | Shared semantic infrastructure (#86): embedding model identity, provider port and errors, the local (fastembed) and deterministic adapters, the provider factory and vector validation. No models, no migrations, no domain rules, no settings and no logging; it imports neither Django nor any product module, and News and Opinions depend on it. `tests/test_import_boundaries.py` enforces this and that Opinions never imports `news.application`/`news.adapters` beyond the declared read interfaces. |
 | `backend/diagnostics/` | Temporary Celery/Redis infrastructure diagnostic (issue #4); no product models or domain rules |
 | `backend/news/` | News-owned publication persistence (Source, SourceEndpoint, IngestionRun, RawArticle, Article) and the Story Engine (Story, StoryArticle, ArticleEmbedding, StoryEmbedding, ArticleStoryProcessing, Topic, Entity, StoryTopic, StoryEntity and the StorySynthesis tables); `adapters/` fetch and parse feeds and implement the embedding, extraction and synthesis ports, `application/` runs ingestion, processing, Story matching, refresh and operations, `domain/` holds pure rules, `tasks.py` orchestrates Celery work, `logging.py` supplies context, and management commands provide the operator surface. See the [News Core architecture](news-core.md) and the [Story Engine architecture](story-engine.md). |
 
@@ -45,14 +46,14 @@ The rules those services coordinate stay in `domain/` as pure functions —
 import no Django, no models and no settings. `tasks.py` implements Celery
 orchestration, `management/commands/` provides operator commands, and
 `logging.py` supplies structured context. The Story Engine follows the same
-layering: `story_ports.py` defines the embedding, extractor and synthesizer
-protocols; `embeddings.py`, `story_candidates.py`, `story_verification.py`,
+layering: `story_ports.py` defines the extractor and synthesizer protocols
+(the embedding port is in `semantic`); `embeddings.py`, `story_candidates.py`, `story_verification.py`,
 `story_matching.py`, `story_processing.py`, `story_refresh.py`,
 `story_enrichment.py`, `story_synthesis.py` and `story_inspection.py` coordinate
 the use cases; `domain/stories.py`, `story_matching.py`, `event_anchors.py`,
 `embeddings.py` and `enrichment.py` hold its pure rules; `adapters/` supplies
-the local and deterministic embedding providers, the rule-based extractor and
-the extractive synthesizer. See the [Story Engine architecture](story-engine.md).
+the rule-based extractor and the extractive synthesizer, while the embedding
+providers come from `semantic`. See the [Story Engine architecture](story-engine.md).
 The route registry is the integration point for HTTP adapters; it must not
 accumulate domain rules. Phase 3 (#41) added user-independent product read
 DTOs and selectors in `news.application.story_read`, plus signed keyset cursor

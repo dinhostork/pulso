@@ -13,7 +13,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from news.adapters.deterministic_embeddings import DeterministicEmbeddingProvider
 from news.application import story_matching as matching_module
 from news.application.embeddings import embed_article
 from news.application.story_candidates import MissingArticleEmbedding, find_candidates
@@ -37,6 +36,7 @@ from news.models import (
     StoryArticle,
     StoryEmbedding,
 )
+from semantic.deterministic_embeddings import DeterministicEmbeddingProvider
 
 KEY = "manual:matching-check@1"
 NOW = datetime(2026, 3, 2, 12, 0, tzinfo=UTC)
