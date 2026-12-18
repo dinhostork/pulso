@@ -1,0 +1,108 @@
+{
+  "id": "301",
+  "story_id": "45",
+  "position": "SUPPORT",
+  "label_terms": [
+    "access",
+    "rural clinics",
+    "waiting times"
+  ],
+  "label_kind": "SYSTEM_KEY_TERMS",
+  "member_count": 4,
+  "representatives": [
+    {
+      "id": "31",
+      "story_id": "45",
+      "state": "PUBLISHED",
+      "author": {
+        "display_name": "Ana Luz"
+      },
+      "position": "SUPPORT",
+      "body": "Rural clinics finally get shorter waiting times, which is the point.",
+      "created_at": "2026-12-12T09:31:00Z",
+      "edited_at": null,
+      "revision": 1,
+      "reply_count": 2,
+      "represents_count": 0,
+      "viewer": {
+        "is_author": true,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      }
+    },
+    {
+      "id": "32",
+      "story_id": "45",
+      "state": "PUBLISHED",
+      "author": {
+        "display_name": "Rui M."
+      },
+      "position": "SUPPORT",
+      "body": "Waiting times at rural clinics are the real problem and this fixes access.",
+      "created_at": "2026-12-12T09:32:00Z",
+      "edited_at": null,
+      "revision": 1,
+      "reply_count": 0,
+      "represents_count": 1,
+      "viewer": {
+        "is_author": false,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      }
+    },
+    {
+      "id": "33",
+      "story_id": "45",
+      "state": "PUBLISHED",
+      "author": {
+        "display_name": "Bea"
+      },
+      "position": "SUPPORT",
+      "body": "Better access for people far from hospitals; rural clinics need this.",
+      "created_at": "2026-12-12T09:33:00Z",
+      "edited_at": null,
+      "revision": 1,
+      "reply_count": 0,
+      "represents_count": 0,
+      "viewer": {
+        "is_author": false,
+        "represents_me": false,
+        "represents_me_outdated": false,
+        "reported": false
+      }
+    }
+  ],
+  "counterpoint": {
+    "id": "303",
+    "position": "OPPOSE",
+    "label_terms": [
+      "cost",
+      "public budget",
+      "taxes"
+    ],
+    "label_kind": "SYSTEM_KEY_TERMS",
+    "member_count": 4,
+    "has_counterpoint": true
+  },
+  "counterpoint_of": [
+    {
+      "id": "303",
+      "position": "OPPOSE",
+      "label_terms": [
+        "cost",
+        "public budget",
+        "taxes"
+      ],
+      "label_kind": "SYSTEM_KEY_TERMS",
+      "member_count": 4,
+      "has_counterpoint": true
+    }
+  ],
+  "state": "CURRENT",
+  "generated_at": "2026-12-12T10:05:00Z",
+  "viewer": {
+    "is_member": true
+  }
+}

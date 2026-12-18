@@ -1,0 +1,61 @@
+{
+  "story_id": "45",
+  "participant_count": 0,
+  "percentages_shown": false,
+  "distribution": [
+    {
+      "position": "SUPPORT",
+      "count": 0,
+      "percent": null
+    },
+    {
+      "position": "OPPOSE",
+      "count": 0,
+      "percent": null
+    },
+    {
+      "position": "PARTIAL",
+      "count": 0,
+      "percent": null
+    },
+    {
+      "position": "UNDECIDED",
+      "count": 0,
+      "percent": null
+    }
+  ],
+  "perspectives": {
+    "state": "CURRENT",
+    "generated_at": null,
+    "by_position": [
+      {
+        "position": "SUPPORT",
+        "items": [],
+        "more_count": 0,
+        "unassigned_count": 0
+      },
+      {
+        "position": "OPPOSE",
+        "items": [],
+        "more_count": 0,
+        "unassigned_count": 0
+      },
+      {
+        "position": "PARTIAL",
+        "items": [],
+        "more_count": 0,
+        "unassigned_count": 0
+      },
+      {
+        "position": "UNDECIDED",
+        "items": [],
+        "more_count": 0,
+        "unassigned_count": 0
+      }
+    ]
+  },
+  "viewer": {
+    "position": null,
+    "perspective_id": null
+  }
+}

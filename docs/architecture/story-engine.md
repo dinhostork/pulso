@@ -648,4 +648,4 @@ v0.3 adds no ADR.
 
 **Recommendation Engine** may rank which Stories a user discovers, but must not change what a Story says ([ADR-0008](../adr/0008-recommend-stories-not-truth.md)). Story synthesis is already impersonal by construction.
 
-The Opinion and Recommendation modules are not implemented; Mobile Feed is (Phase 3).
+Mobile Feed (Phase 3) and Opinion Core (Phase 4) are implemented; the Opinion Engine is in progress (see the [Opinion Engine design](opinion-engine.md)); the Recommendation module is not implemented.

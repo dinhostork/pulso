@@ -1340,3 +1340,6 @@ Keeping these concepts separate allows Pulso to structure public discussion with
 Public authorship and content lifecycle are refined by
 [ADR 0014](0014-opinion-core-authorship-moderation.md); representation storage
 is refined by [ADR 0015](0015-opinion-representation-state.md).
+Grouping, identity, labels and erasure of derived Perspective state are
+decided in [ADR 0016](0016-perspectives-are-rebuildable-generations.md); the
+conceptual `embedding` field lives in a separate table, never on the Opinion.
