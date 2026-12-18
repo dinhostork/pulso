@@ -99,6 +99,10 @@ class Position(models.Model):
             _choice("value", PositionValue, "position_value_valid"),
             _choice("state", PositionState, "position_state_valid"),
         ]
+        # The live Pulse groups a Story's ACTIVE Positions by value (#87).
+        indexes = [
+            models.Index(fields=["story", "state", "value"], name="opinions_position_pulse_idx")
+        ]
 
 
 class PositionEvent(models.Model):

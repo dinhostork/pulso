@@ -1984,6 +1984,21 @@ curl -s -X PATCH "$API/api/replies/$REPLY" \
 curl -s -X DELETE "$API/api/replies/$REPLY" -H "Authorization: Bearer $ACCESS"
 ```
 
+### Pulse (#87)
+
+The Pulse is a live count of the Story's `ACTIVE` Positions; nothing is cached
+or stored. `percent` is `null` until `OPINIONS_PULSE_MIN_PARTICIPANTS` (10)
+people take part; from then on the four values sum to 100. `viewer.position`
+is only your own Position. An archived Story answers 410 `story_unavailable`.
+Perspectives join this response in #98.
+
+```sh
+curl -s "$API/api/stories/$STORY/pulse" -H "Authorization: Bearer $ACCESS"
+# {"story_id":"45","participant_count":23,"percentages_shown":true,
+#  "distribution":[{"position":"SUPPORT","count":10,"percent":44}, ...],
+#  "viewer":{"position":"SUPPORT"}}
+```
+
 
 ## Moderation runbook
 
