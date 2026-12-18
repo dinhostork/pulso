@@ -55,10 +55,15 @@ def test_initial_migration_round_trip_preserves_existing_domains(make_story):
 
     before = existing_rows()
     opinion_tables = {model._meta.db_table for model in new_models}
-    for target in (None, "0001_initial", None, "0001_initial"):
-        MigrationExecutor(connection).migrate([("opinions", target)])
-        tables = set(connection.introspection.table_names())
-        assert tables & opinion_tables == (opinion_tables if target else set())
-        assert existing_rows() == before
-        if target:
-            assert not any(model.objects.exists() for model in new_models)
+    leaf = MigrationExecutor(connection).loader.graph.leaf_nodes("opinions")[0]
+    try:
+        for target in (None, "0001_initial", None, "0001_initial"):
+            MigrationExecutor(connection).migrate([("opinions", target)])
+            tables = set(connection.introspection.table_names())
+            assert tables & opinion_tables == (opinion_tables if target else set())
+            assert existing_rows() == before
+            if target:
+                assert not any(model.objects.exists() for model in new_models)
+    finally:
+        # Later tests expect the full schema, including migrations after 0001.
+        MigrationExecutor(connection).migrate([leaf])

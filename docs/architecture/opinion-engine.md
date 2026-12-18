@@ -57,9 +57,17 @@ Opinion Engine tables.
 
 ## Pulse (#87)
 
+Status: **implemented** (#87): `GET /api/stories/{story_id}/pulse`,
+`opinions/application/pulse.py`, rounding in `opinions/domain/pulse.py`.
+Until #98 the response has no `perspectives` member and no
+`viewer.perspective_id`, so mobile does not consume it yet.
+
 The Pulse is a **live count**. Each request counts the Story's `ACTIVE`
 Positions grouped by value, inside a short `REPEATABLE READ, READ ONLY`
-transaction, using the index `(story, state, value)` on `opinions_position`.
+transaction, using the index `(story, state, value)` on `opinions_position`
+(`opinions_position_pulse_idx`, migration `0003_position_pulse_index`). The
+count is `COUNT(*)`, so it reads nothing outside the index and runs as an
+index-only scan.
 There is no aggregate table, counter, cache or snapshot; `PulseSnapshot`
 belongs to Phase 7. `SUSPENDED` (moderation) and `WITHDRAWN` Positions do not
 count. Replies, marks and memberships never change it.
@@ -254,8 +262,9 @@ people who hold another position", never that it refutes or is correct
 
 ## Database (#88)
 
-Migration `opinions/0002_opinion_engine` is reversible, additive and has no
-backfill. The Pulse index ships separately with #87.
+Status: **implemented** (#88). Migration `opinions/0002_opinion_engine` is
+reversible, additive and has no backfill; it uses no raw SQL. The Pulse index
+ships separately with #87.
 
 | Table | Integrity enforced in PostgreSQL |
 | --- | --- |
@@ -275,7 +284,32 @@ The services enforce the rules PostgreSQL cannot express across rows:
 `Perspective.member_count` records the size at build time for operator
 explanation; it is never served.
 
+Constraint names (all prefixed `opinions_`, each proven by a violating insert
+in `tests/opinions/test_engine_schema.py`):
+
+| Table | Constraints and indexes |
+| --- | --- |
+| `opinionembedding` | `embedding_revision_positive`, `embedding_model_key_nonempty`, `embedding_dimension_range`, `embedding_vector_matches_dimension`, `embedding_opinion_model_uniq` |
+| `discussionstate` | `discussion_refresh_state_valid`, `discussion_signature_format`, `discussion_error_length`, `discussion_attempts_nonnegative` |
+| `discussiongeneration` | `generation_signature_format`, `generation_model_key_nonempty`, `generation_clustering_key_nonempty`, `generation_labeler_key_nonempty`, `generation_one_current` |
+| `perspectivelineage` | `lineage_position_valid` |
+| `perspective` | `perspective_position_valid`, `perspective_label_terms_shape` (a `CASE` so `jsonb_array_length` never sees a non-array), `perspective_member_count_min`, `perspective_generation_lineage_uniq` |
+| `opinionperspective` | `membership_revision_positive`, `membership_similarity_range`, `membership_rank_range`, `membership_generation_opinion_uniq`, `membership_perspective_rank_uniq`; indexes `opinions_member_opinion_idx`, `opinions_member_rank_idx` |
+| `perspectiverelation` | `relation_kind_valid`, `relation_similarity_range`, `relation_distinct_ends`, `relation_source_kind_uniq`; index `opinions_relation_target_idx` |
+
+Foreign keys have no index of their own. Each one either leads a listed
+constraint or index, or is never searched. The exception is
+`perspectiverelation.generation`: deleting a generation finds its relations
+without an index. #94, which prunes generations, measures that cascade before
+any index is added.
+
+The three cross-row rules above are model guards (`clean()`, called from
+`save()`) on `Perspective` and `OpinionPerspective`. Bulk writes bypass them,
+so the services that write these rows (#92, #94) must keep them.
+
 ## Settings (#88)
+
+Status: **implemented** (#88), as constants in `config/common.py`.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -286,7 +320,7 @@ explanation; it is never served.
 | `OPINIONS_GENERATIONS_RETAINED` | 2 | Superseded generations kept per Story |
 | `OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS` | 20 | Coalescing countdown for refresh dispatch |
 | `OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION` | 5 | Perspectives listed per position in the Pulse |
-| `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | calibrated in #96 | Minimum centroid similarity for a counterpoint |
+| `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | `None` until #96 calibrates it | Minimum centroid similarity for a counterpoint; no counterpoint is linked while it is `None` |
 
 Changing a grouping or labelling parameter changes `clustering_key` or
 `labeler_key`. The signature then differs, and every discussion rebuilds
@@ -375,7 +409,11 @@ The Pulse read is a constant number of statements, independent of
 participants, Perspectives and members. The Perspective read is constant for
 1 vs 5 related Perspectives, and member pages are constant for 1 vs 50
 members. The measured counts and their ceilings (measured + 2) are recorded
-here when the issues land. Counts come from indexed joins; nothing is cached.
+here when the issues land.
+
+| Read | Measured | Ceiling | Statements |
+| --- | --- | --- | --- |
+| Pulse (#87), 1 or 1,000 participants | 7 | 9 | authentication, `BEGIN`, `SET TRANSACTION`, Story availability, grouped count, viewer Position, `COMMIT` | Counts come from indexed joins; nothing is cached.
 A counter table needs a measured budget breach and a new ADR, as in Phase 4.
 
 ## Logging and privacy
@@ -384,6 +422,10 @@ Logger `pulso.opinions.engine`. Allowed fields: `operation`, `outcome`,
 `duration_ms`, bounded counts, `model_key`, `clustering_key`, `attempt`,
 `trigger`. Forbidden: user, Story, Opinion, Perspective or lineage IDs,
 bodies, label terms, display names.
+
+The Pulse read logs one record per request: `operation=pulse_read`,
+`outcome` (`ok`, `story_not_found`, `story_unavailable`, or another error
+code such as `not_authenticated`) and `duration_ms`.
 
 Further guarantees:
 - **Labels never single out one person:** a label term must appear in at
