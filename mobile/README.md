@@ -845,6 +845,38 @@ Decoders and the test-only fake server use the Opinion Core fixtures. Report
 contracts are available to callers before the server-side moderation routes
 land in #63. This boundary does not enable new screens or offline data.
 
+## Opinion Engine API boundary
+
+`pulse(storyId)`, `perspective(perspectiveId)` and
+`perspectiveMembers(perspectiveId, { cursor, limit })` read the Phase 5
+routes (#89). Their decoders are strict:
+
+- unknown enum values, missing members, numeric or zero-padded IDs and
+  malformed timestamps are rejected;
+- the four Pulse positions must come in fixed order, with counts adding up to
+  `participant_count`;
+- percentages must be all `null` or sum to 100, as `percentages_shown` says;
+- representatives and member pages may only hold published Opinions, which
+  are decoded with the Phase 4 Opinion decoder.
+
+The decoders follow the full contract, `perspectives` included, so they accept
+the server's Pulse once #98 adds that member.
+
+`classifyEngineReadFailure` (in `src/features/perspectives/engineCache.ts`)
+maps read errors to typed results: `perspective_not_found`,
+`perspective_changed`, `generation_changed`, `story_unavailable`,
+`story_not_found`, `invalid_cursor`, `session_changed`, or `unavailable` for
+anything else. Reads use the Phase 4 retry policy; there is no polling.
+
+Query keys `pulse`, `perspective` and `perspectiveMembers` are
+account-prefixed, so a sign-out or account switch clears them with the rest of
+the account. Own publish, edit and delete invalidate the Story's Pulse
+(`invalidateStoryPulse`). On 409 `generation_changed`,
+`resetMembersOnGenerationChange` drops every retained member page, so the list
+restarts from the first page. The tests import the wire examples straight from
+`docs/contracts/opinion-engine/`, as the Opinion Core ones do, so no copy can
+drift from the docs.
+
 ## Discussion
 
 From the factual Story, **Opinions from Pulso users** opens

@@ -5,6 +5,7 @@ import type { MobileApi } from "@/api/client";
 import { useMobileApi } from "@/api/MobileApiProvider";
 import type { Opinion, Participation, PositionValue } from "@/api/types";
 import { opinionWriteOptions, queryKeys } from "@/server-state/query";
+import { invalidateStoryPulse } from "@/features/perspectives/engineCache";
 import { useSession } from "@/session/SessionProvider";
 
 import { classifyOpinionWriteFailure, type OpinionWriteFailure } from "./errors";
@@ -112,6 +113,7 @@ export function useOpinionWrite(accountId: string, storyId: string) {
       client.setQueryData(participationKey, value);
       if (changed) {
         void client.invalidateQueries({ queryKey: queryKeys.opinionsForStory(accountId, storyId) });
+        void invalidateStoryPulse(client, accountId, storyId);
         const opinionId = intent.kind === "publish" ? value.opinion?.id : intent.opinionId;
         if (opinionId) {
           void client.invalidateQueries({
@@ -197,6 +199,7 @@ export function useOpinionWrite(accountId: string, storyId: string) {
             void client.invalidateQueries({
               queryKey: queryKeys.opinionsForStory(accountId, storyId),
             });
+            void invalidateStoryPulse(client, accountId, storyId);
           }
           if (confirmed) return { kind: "failed", reason: "conflict:opinion_not_open" };
         }

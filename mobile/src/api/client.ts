@@ -3,6 +3,9 @@ import {
   decodeOpinion,
   decodeOpinionPage,
   decodeParticipation,
+  decodePerspective,
+  decodePerspectiveMemberPage,
+  decodePulse,
   decodeReply,
   decodeReplyPage,
   decodeReportResult,
@@ -64,6 +67,7 @@ type ReplyEdit = { body: string; expected_revision: number };
 const storyPath = (id: string) => `/api/stories/${positiveId(id, "storyId")}`;
 const opinionPath = (id: string) => `/api/opinions/${positiveId(id, "opinionId")}`;
 const replyPath = (id: string) => `/api/replies/${positiveId(id, "replyId")}`;
+const perspectivePath = (id: string) => `/api/perspectives/${positiveId(id, "perspectiveId")}`;
 
 export function createMobileApi(transport: Transport) {
   return {
@@ -262,6 +266,30 @@ export function createMobileApi(transport: Transport) {
         body: { reason },
         signal,
         decode: decodeReportResult,
+      });
+    },
+    pulse(storyId: string, signal?: AbortSignal) {
+      return transport.request({
+        operation: "pulse.read",
+        path: `${storyPath(storyId)}/pulse`,
+        signal,
+        decode: decodePulse,
+      });
+    },
+    perspective(perspectiveId: string, signal?: AbortSignal) {
+      return transport.request({
+        operation: "perspective.read",
+        path: perspectivePath(perspectiveId),
+        signal,
+        decode: decodePerspective,
+      });
+    },
+    perspectiveMembers(perspectiveId: string, input: PageInput = {}) {
+      return transport.request({
+        operation: "perspective.members.read",
+        path: pagePath(`${perspectivePath(perspectiveId)}/opinions`, input),
+        signal: input.signal,
+        decode: decodePerspectiveMemberPage,
       });
     },
     updateDisplayName(displayName: string, signal?: AbortSignal) {
