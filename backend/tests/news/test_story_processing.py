@@ -19,7 +19,6 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from news import tasks
-from news.adapters.deterministic_embeddings import DeterministicEmbeddingProvider
 from news.application import story_matching as matching_module
 from news.application import story_processing as processing_module
 from news.application.ingest import ingest_endpoint
@@ -27,7 +26,6 @@ from news.application.ports import FetchedItem, FetchResult
 from news.application.process import process_raw_article
 from news.application.story_candidates import find_candidates
 from news.application.story_matching import MATCHER_KEY
-from news.application.story_ports import EmbeddingError, EmbeddingErrorKind, EmbeddingModel
 from news.application.story_processing import (
     PipelineKeys,
     claim_for_reconciliation,
@@ -51,6 +49,8 @@ from news.models import (
     StoryArticle,
     StoryEmbedding,
 )
+from semantic.deterministic_embeddings import DeterministicEmbeddingProvider
+from semantic.ports import EmbeddingError, EmbeddingErrorKind, EmbeddingModel
 
 State = ArticleStoryProcessing.State
 SECRET = "DO_NOT_LEAK_THIS_ARTICLE_TEXT"

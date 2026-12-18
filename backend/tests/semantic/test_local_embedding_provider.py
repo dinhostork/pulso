@@ -18,8 +18,11 @@ def _cosine(a, b):
 
 def test_local_model_embeds_offline_with_its_declared_identity():
     pytest.importorskip("fastembed")
-    from news.adapters.local_embeddings import LocalEmbeddingProvider
-    from news.application.embeddings import embed_texts
+    from semantic.local_embeddings import LocalEmbeddingProvider
+    from semantic.vectors import embed_texts as embed_bounded
+
+    def embed_texts(provider, texts):
+        return embed_bounded(provider, texts, max_chars=2000, max_batch=32)
 
     provider = LocalEmbeddingProvider()
     same_event, reworded, unrelated = embed_texts(
@@ -37,3 +40,17 @@ def test_local_model_embeds_offline_with_its_declared_identity():
     assert embed_texts(provider, ["Storm damage forces the northern harbor to close for repairs."])[
         0
     ] == pytest.approx(same_event, abs=1e-5)
+
+
+def test_missing_weights_fail_permanently_without_downloading(tmp_path):
+    pytest.importorskip("fastembed")
+    from semantic.local_embeddings import LocalEmbeddingProvider
+    from semantic.ports import EmbeddingError, EmbeddingErrorKind
+
+    with pytest.raises(EmbeddingError) as raised:
+        LocalEmbeddingProvider(cache_dir=str(tmp_path)).embed(["text"])
+
+    assert raised.value.kind == EmbeddingErrorKind.PROVIDER_FAILED
+    assert raised.value.retryable is False
+    assert "not downloaded" in raised.value.message
+    assert list(tmp_path.iterdir()) == []

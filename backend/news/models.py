@@ -13,8 +13,8 @@ from pgvector.django import VectorField
 
 from news.adapters.targets import assert_allowed_target
 from news.application.ports import FetchError
-from news.application.story_ports import MAX_EMBEDDING_DIMENSION, MAX_MODEL_KEY_LENGTH
 from news.domain.story_matching import MAX_MATCHER_KEY_LENGTH
+from semantic.ports import MAX_EMBEDDING_DIMENSION, MAX_MODEL_KEY_LENGTH
 
 
 class Source(models.Model):

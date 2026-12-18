@@ -10,11 +10,6 @@ from django.test import override_settings
 from django.utils import timezone
 from pgvector.django import CosineDistance, L2Distance
 
-from news.adapters.deterministic_embeddings import (
-    DeterministicEmbeddingProvider,
-    deterministic_vector,
-)
-from news.adapters.local_embeddings import LocalEmbeddingProvider
 from news.application.embeddings import (
     configured_provider,
     embed_article,
@@ -23,12 +18,6 @@ from news.application.embeddings import (
     embed_texts,
 )
 from news.application.registry import UnknownEmbeddingProvider, embedding_provider_for
-from news.application.story_ports import (
-    EmbeddingDimensionError,
-    EmbeddingError,
-    EmbeddingErrorKind,
-    EmbeddingModel,
-)
 from news.domain.embeddings import article_embedding_input, story_vector
 from news.models import (
     Article,
@@ -39,6 +28,17 @@ from news.models import (
     Story,
     StoryArticle,
     StoryEmbedding,
+)
+from semantic.deterministic_embeddings import (
+    DeterministicEmbeddingProvider,
+    deterministic_vector,
+)
+from semantic.local_embeddings import LocalEmbeddingProvider
+from semantic.ports import (
+    EmbeddingDimensionError,
+    EmbeddingError,
+    EmbeddingErrorKind,
+    EmbeddingModel,
 )
 
 SECRET_TEXT = "DO_NOT_LEAK_THIS_ARTICLE_TEXT"

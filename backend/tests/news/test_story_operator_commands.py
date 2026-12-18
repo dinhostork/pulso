@@ -17,12 +17,7 @@ from django.core.management.base import CommandError
 
 from news.application import embeddings as embeddings_module
 from news.application import story_processing as processing_module
-from news.application.story_ports import (
-    EmbeddingError,
-    EmbeddingErrorKind,
-    SynthesisError,
-    SynthesisErrorKind,
-)
+from news.application.story_ports import SynthesisError, SynthesisErrorKind
 from news.application.story_processing import (
     claim_for_reconciliation,
     embed_step,
@@ -44,6 +39,7 @@ from news.models import (
     StorySynthesis,
     StorySynthesisElementSource,
 )
+from semantic.ports import EmbeddingError, EmbeddingErrorKind
 from tests.news.recorded_embeddings import RecordedEmbeddingProvider
 from tests.news.story_corpus import load_corpus
 

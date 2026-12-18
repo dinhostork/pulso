@@ -14,7 +14,6 @@ from django.utils import timezone
 from news.application import story_refresh
 from news.application.embeddings import configured_provider, embed_article
 from news.application.story_candidates import find_candidates
-from news.application.story_ports import EmbeddingError, EmbeddingErrorKind
 from news.application.story_processing import reprocess_article
 from news.application.story_refresh import (
     RefreshOutcome,
@@ -39,6 +38,7 @@ from news.models import (
     StoryTopic,
 )
 from news.tasks import refresh_story_task
+from semantic.ports import EmbeddingError, EmbeddingErrorKind
 
 
 @pytest.fixture(autouse=True)
