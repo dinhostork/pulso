@@ -254,8 +254,9 @@ people who hold another position", never that it refutes or is correct
 
 ## Database (#88)
 
-Migration `opinions/0002_opinion_engine` is reversible, additive and has no
-backfill. The Pulse index ships separately with #87.
+Status: **implemented** (#88). Migration `opinions/0002_opinion_engine` is
+reversible, additive and has no backfill; it uses no raw SQL. The Pulse index
+ships separately with #87.
 
 | Table | Integrity enforced in PostgreSQL |
 | --- | --- |
@@ -275,7 +276,32 @@ The services enforce the rules PostgreSQL cannot express across rows:
 `Perspective.member_count` records the size at build time for operator
 explanation; it is never served.
 
+Constraint names (all prefixed `opinions_`, each proven by a violating insert
+in `tests/opinions/test_engine_schema.py`):
+
+| Table | Constraints and indexes |
+| --- | --- |
+| `opinionembedding` | `embedding_revision_positive`, `embedding_model_key_nonempty`, `embedding_dimension_range`, `embedding_vector_matches_dimension`, `embedding_opinion_model_uniq` |
+| `discussionstate` | `discussion_refresh_state_valid`, `discussion_signature_format`, `discussion_error_length`, `discussion_attempts_nonnegative` |
+| `discussiongeneration` | `generation_signature_format`, `generation_model_key_nonempty`, `generation_clustering_key_nonempty`, `generation_labeler_key_nonempty`, `generation_one_current` |
+| `perspectivelineage` | `lineage_position_valid` |
+| `perspective` | `perspective_position_valid`, `perspective_label_terms_shape` (a `CASE` so `jsonb_array_length` never sees a non-array), `perspective_member_count_min`, `perspective_generation_lineage_uniq` |
+| `opinionperspective` | `membership_revision_positive`, `membership_similarity_range`, `membership_rank_range`, `membership_generation_opinion_uniq`, `membership_perspective_rank_uniq`; indexes `opinions_member_opinion_idx`, `opinions_member_rank_idx` |
+| `perspectiverelation` | `relation_kind_valid`, `relation_similarity_range`, `relation_distinct_ends`, `relation_source_kind_uniq`; index `opinions_relation_target_idx` |
+
+Foreign keys have no index of their own. Each one either leads a listed
+constraint or index, or is never searched. The exception is
+`perspectiverelation.generation`: deleting a generation finds its relations
+without an index. #94, which prunes generations, measures that cascade before
+any index is added.
+
+The three cross-row rules above are model guards (`clean()`, called from
+`save()`) on `Perspective` and `OpinionPerspective`. Bulk writes bypass them,
+so the services that write these rows (#92, #94) must keep them.
+
 ## Settings (#88)
+
+Status: **implemented** (#88), as constants in `config/common.py`.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -286,7 +312,7 @@ explanation; it is never served.
 | `OPINIONS_GENERATIONS_RETAINED` | 2 | Superseded generations kept per Story |
 | `OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS` | 20 | Coalescing countdown for refresh dispatch |
 | `OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION` | 5 | Perspectives listed per position in the Pulse |
-| `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | calibrated in #96 | Minimum centroid similarity for a counterpoint |
+| `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | `None` until #96 calibrates it | Minimum centroid similarity for a counterpoint; no counterpoint is linked while it is `None` |
 
 Changing a grouping or labelling parameter changes `clustering_key` or
 `labeler_key`. The signature then differs, and every discussion rebuilds

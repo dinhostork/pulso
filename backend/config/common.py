@@ -253,6 +253,21 @@ NEWS_RUN_RETENTION_DAYS = 30
 # applied only when an operator runs `reading_prune_impressions --apply`.
 READING_IMPRESSION_RETENTION_DAYS = 30
 
+# Opinion Engine (#88; docs/architecture/opinion-engine.md "Settings"). Fixed
+# application constants, not environment variables. Changing a grouping or
+# labelling bound changes `clustering_key`/`labeler_key`, so every discussion
+# rebuilds without a migration.
+OPINIONS_PULSE_MIN_PARTICIPANTS = 10
+OPINIONS_PERSPECTIVE_MIN_MEMBERS = 3
+OPINIONS_PERSPECTIVE_LINEAGE_MIN_JACCARD = 0.5
+OPINIONS_PARTITION_MAX_OPINIONS = 1000
+OPINIONS_GENERATIONS_RETAINED = 2
+OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS = 20
+OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION = 5
+# Minimum centroid similarity for a counterpoint. None until #96 calibrates it
+# on the evaluation corpus: no counterpoint is linked while it is None.
+OPINIONS_COUNTERPOINT_MIN_SIMILARITY = None
+
 # Structured operational logging (issue #20). Only the `pulso` tree is
 # configured: Django's and Celery's own loggers keep their default behavior,
 # including their tracebacks. Records are JSON lines carrying operational

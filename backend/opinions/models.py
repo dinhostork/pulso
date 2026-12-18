@@ -1,9 +1,15 @@
-"""Opinion Core persistence; cross-row transitions belong to application services."""
+"""Opinion Core and Opinion Engine persistence; cross-row transitions belong to services."""
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import F, Func
 from django.db.models.functions import Length
-from django.db.models.lookups import GreaterThanOrEqual, LessThanOrEqual
+from django.db.models.lookups import Exact, GreaterThanOrEqual, LessThanOrEqual
+from django.utils import timezone
+from pgvector.django import VectorField
+
+from semantic.ports import MAX_EMBEDDING_DIMENSION, MAX_MODEL_KEY_LENGTH
 
 from .domain.lifecycle import ContentState, PositionEventKind, PositionState, PositionValue
 from .domain.text import MAX_DISCUSSION_TEXT
@@ -280,3 +286,264 @@ class ModerationAction(models.Model):
                 models.Q(actor_label__regex=r"[^[:space:]]"), "moderation_actor_label_nonblank"
             ),
         ]
+
+
+# --- Opinion Engine (#88) ----------------------------------------------------
+# Derived, rebuildable rows (ADR-0016). Stories are archived, never deleted, so
+# every Story reference is protected. Foreign keys carry no index of their own:
+# each is the leading column of a listed unique constraint or index, or is
+# never searched by (docs/architecture/opinion-engine.md "Database").
+
+
+class RefreshState(models.TextChoices):
+    STALE = "STALE"
+    CURRENT = "CURRENT"
+    FAILED = "FAILED"
+
+
+class RelationKind(models.TextChoices):
+    COUNTERPOINT = "COUNTERPOINT"
+
+
+_SIGNATURE = r"^[0-9a-f]{64}$"
+MAX_REFRESH_ERROR_LENGTH = 512
+MAX_LABEL_TERMS = 4
+MAX_REPRESENTATIVES = 3
+
+
+def _nonempty(field, name):
+    return _checked(~models.Q(**{field: ""}), name)
+
+
+def _similarity(name):
+    # NaN compares greater than every number in PostgreSQL, so it fails too.
+    return _checked(models.Q(similarity__gte=-1.0, similarity__lte=1.0), name)
+
+
+def _story(**kwargs):
+    return models.ForeignKey("news.Story", on_delete=models.PROTECT, db_index=False, **kwargs)
+
+
+def _json_array_of_at_most(field, size):
+    # CASE keeps jsonb_array_length from ever seeing a non-array.
+    return models.Case(
+        models.When(
+            Exact(
+                Func(F(field), function="jsonb_typeof", output_field=models.TextField()), "array"
+            ),
+            then=LessThanOrEqual(
+                Func(F(field), function="jsonb_array_length", output_field=models.IntegerField()),
+                size,
+            ),
+        ),
+        default=models.Value(False),
+        output_field=models.BooleanField(),
+    )
+
+
+class OpinionEmbedding(models.Model):
+    """Derived vector of one Opinion revision under one embedding model."""
+
+    opinion = models.ForeignKey(Opinion, on_delete=models.CASCADE, db_index=False)
+    opinion_revision = models.IntegerField()
+    model_key = models.CharField(max_length=MAX_MODEL_KEY_LENGTH)
+    dimension = models.IntegerField()
+    vector = VectorField()
+    generated_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            _checked(models.Q(opinion_revision__gte=1), "embedding_revision_positive"),
+            _nonempty("model_key", "embedding_model_key_nonempty"),
+            _checked(
+                models.Q(dimension__gte=1, dimension__lte=MAX_EMBEDDING_DIMENSION),
+                "embedding_dimension_range",
+            ),
+            # The column is dimension-agnostic because models differ; this keeps
+            # each row's vector exactly as long as its recorded dimension.
+            _checked(
+                models.Q(
+                    dimension=Func(
+                        F("vector"), function="vector_dims", output_field=models.IntegerField()
+                    )
+                ),
+                "embedding_vector_matches_dimension",
+            ),
+            _unique(["opinion", "model_key"], "embedding_opinion_model_uniq"),
+        ]
+
+
+class DiscussionState(models.Model):
+    """Refresh state of one Story's discussion; the row is the derived-write mutex."""
+
+    story = models.OneToOneField(
+        "news.Story", on_delete=models.PROTECT, primary_key=True, related_name="+"
+    )
+    refresh_state = _enum_field(RefreshState)
+    input_signature = models.CharField(max_length=64, blank=True, default="")
+    refresh_error = models.TextField(blank=True, default="")
+    attempts = models.IntegerField(default=0)
+    refreshed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            _choice("refresh_state", RefreshState, "discussion_refresh_state_valid"),
+            _checked(
+                models.Q(input_signature="") | models.Q(input_signature__regex=_SIGNATURE),
+                "discussion_signature_format",
+            ),
+            _checked(
+                LessThanOrEqual(Length("refresh_error"), MAX_REFRESH_ERROR_LENGTH),
+                "discussion_error_length",
+            ),
+            _checked(models.Q(attempts__gte=0), "discussion_attempts_nonnegative"),
+        ]
+
+
+class DiscussionGeneration(models.Model):
+    """One rebuild of a Story's Perspectives; at most one is current per Story."""
+
+    story = _story(related_name="+")
+    input_signature = models.CharField(max_length=64)
+    model_key = models.CharField(max_length=MAX_MODEL_KEY_LENGTH)
+    clustering_key = models.CharField(max_length=255)
+    labeler_key = models.CharField(max_length=255)
+    is_current = models.BooleanField(default=False)
+    generated_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            _checked(models.Q(input_signature__regex=_SIGNATURE), "generation_signature_format"),
+            _nonempty("model_key", "generation_model_key_nonempty"),
+            _nonempty("clustering_key", "generation_clustering_key_nonempty"),
+            _nonempty("labeler_key", "generation_labeler_key_nonempty"),
+            _unique(["story"], "generation_one_current", condition=models.Q(is_current=True)),
+        ]
+
+
+class PerspectiveLineage(models.Model):
+    """The stable public identity of a Perspective across generations (D-5)."""
+
+    story = _story(related_name="+")
+    position = _enum_field(PositionValue)
+    created_at = models.DateTimeField(default=timezone.now)
+    retired_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [_choice("position", PositionValue, "lineage_position_valid")]
+
+
+class Perspective(models.Model):
+    """A group of at least three same-position Opinions in one generation."""
+
+    generation = models.ForeignKey(
+        DiscussionGeneration, on_delete=models.CASCADE, db_index=False, related_name="perspectives"
+    )
+    lineage = models.ForeignKey(
+        PerspectiveLineage, on_delete=models.PROTECT, db_index=False, related_name="perspectives"
+    )
+    position = _enum_field(PositionValue)
+    label_terms = models.JSONField(default=list, blank=True)
+    # The size at build time, for operator explanation only; never served.
+    member_count = models.IntegerField()
+
+    class Meta:
+        constraints = [
+            _choice("position", PositionValue, "perspective_position_valid"),
+            _checked(
+                _json_array_of_at_most("label_terms", MAX_LABEL_TERMS),
+                "perspective_label_terms_shape",
+            ),
+            _checked(models.Q(member_count__gte=3), "perspective_member_count_min"),
+            _unique(["generation", "lineage"], "perspective_generation_lineage_uniq"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.position != self.lineage.position:
+            raise ValidationError({"position": "A Perspective keeps its lineage's position."})
+        if self.lineage.story_id != self.generation.story_id:
+            raise ValidationError({"lineage": "The lineage belongs to another Story."})
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)
+
+
+class OpinionPerspective(models.Model):
+    """Primary membership of one Opinion revision in one Perspective."""
+
+    perspective = models.ForeignKey(
+        Perspective, on_delete=models.CASCADE, db_index=False, related_name="memberships"
+    )
+    # Denormalized from the Perspective so one Opinion has one membership per generation.
+    generation = models.ForeignKey(
+        DiscussionGeneration, on_delete=models.CASCADE, db_index=False, related_name="+"
+    )
+    opinion = models.ForeignKey(Opinion, on_delete=models.CASCADE, db_index=False)
+    opinion_revision = models.IntegerField()
+    similarity = models.FloatField()
+    representative_rank = models.SmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            _checked(models.Q(opinion_revision__gte=1), "membership_revision_positive"),
+            _similarity("membership_similarity_range"),
+            _checked(
+                models.Q(representative_rank__isnull=True)
+                | models.Q(
+                    representative_rank__gte=1, representative_rank__lte=MAX_REPRESENTATIVES
+                ),
+                "membership_rank_range",
+            ),
+            _unique(["generation", "opinion"], "membership_generation_opinion_uniq"),
+            _unique(
+                ["perspective", "representative_rank"],
+                "membership_perspective_rank_uniq",
+                condition=models.Q(representative_rank__isnull=False),
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["opinion"], name="opinions_member_opinion_idx"),
+            models.Index(
+                fields=["perspective", "-similarity", "opinion"],
+                name="opinions_member_rank_idx",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.generation_id != self.perspective.generation_id:
+            raise ValidationError(
+                {"generation": "A membership shares its Perspective's generation."}
+            )
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        return super().save(*args, **kwargs)
+
+
+class PerspectiveRelation(models.Model):
+    """A derived relation between two Perspectives of one generation (ADR-0018)."""
+
+    generation = models.ForeignKey(
+        DiscussionGeneration, on_delete=models.CASCADE, db_index=False, related_name="+"
+    )
+    source = models.ForeignKey(
+        Perspective, on_delete=models.CASCADE, db_index=False, related_name="relations"
+    )
+    target = models.ForeignKey(
+        Perspective, on_delete=models.CASCADE, db_index=False, related_name="relations_in"
+    )
+    kind = _enum_field(RelationKind)
+    similarity = models.FloatField()
+
+    class Meta:
+        constraints = [
+            _choice("kind", RelationKind, "relation_kind_valid"),
+            _similarity("relation_similarity_range"),
+            _checked(~models.Q(source=F("target")), "relation_distinct_ends"),
+            _unique(["source", "kind"], "relation_source_kind_uniq"),
+        ]
+        indexes = [models.Index(fields=["target"], name="opinions_relation_target_idx")]
