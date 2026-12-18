@@ -57,9 +57,17 @@ Opinion Engine tables.
 
 ## Pulse (#87)
 
+Status: **implemented** (#87): `GET /api/stories/{story_id}/pulse`,
+`opinions/application/pulse.py`, rounding in `opinions/domain/pulse.py`.
+Until #98 the response has no `perspectives` member and no
+`viewer.perspective_id`, so mobile does not consume it yet.
+
 The Pulse is a **live count**. Each request counts the Story's `ACTIVE`
 Positions grouped by value, inside a short `REPEATABLE READ, READ ONLY`
-transaction, using the index `(story, state, value)` on `opinions_position`.
+transaction, using the index `(story, state, value)` on `opinions_position`
+(`opinions_position_pulse_idx`, migration `0003_position_pulse_index`). The
+count is `COUNT(*)`, so it reads nothing outside the index and runs as an
+index-only scan.
 There is no aggregate table, counter, cache or snapshot; `PulseSnapshot`
 belongs to Phase 7. `SUSPENDED` (moderation) and `WITHDRAWN` Positions do not
 count. Replies, marks and memberships never change it.
@@ -401,7 +409,11 @@ The Pulse read is a constant number of statements, independent of
 participants, Perspectives and members. The Perspective read is constant for
 1 vs 5 related Perspectives, and member pages are constant for 1 vs 50
 members. The measured counts and their ceilings (measured + 2) are recorded
-here when the issues land. Counts come from indexed joins; nothing is cached.
+here when the issues land.
+
+| Read | Measured | Ceiling | Statements |
+| --- | --- | --- | --- |
+| Pulse (#87), 1 or 1,000 participants | 7 | 9 | authentication, `BEGIN`, `SET TRANSACTION`, Story availability, grouped count, viewer Position, `COMMIT` | Counts come from indexed joins; nothing is cached.
 A counter table needs a measured budget breach and a new ADR, as in Phase 4.
 
 ## Logging and privacy
@@ -410,6 +422,10 @@ Logger `pulso.opinions.engine`. Allowed fields: `operation`, `outcome`,
 `duration_ms`, bounded counts, `model_key`, `clustering_key`, `attempt`,
 `trigger`. Forbidden: user, Story, Opinion, Perspective or lineage IDs,
 bodies, label terms, display names.
+
+The Pulse read logs one record per request: `operation=pulse_read`,
+`outcome` (`ok`, `story_not_found`, `story_unavailable`, or another error
+code such as `not_authenticated`) and `duration_ms`.
 
 Further guarantees:
 - **Labels never single out one person:** a label term must appear in at
