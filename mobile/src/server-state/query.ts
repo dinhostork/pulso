@@ -41,6 +41,20 @@ export const queryKeys = {
   },
   participation: (accountId: string, storyId: string) =>
     [...queryKeys.account(accountId), "participation", productId(storyId, "storyId")] as const,
+  pulse: (accountId: string, storyId: string) =>
+    [...queryKeys.account(accountId), "pulse", productId(storyId, "storyId")] as const,
+  perspective: (accountId: string, perspectiveId: string) =>
+    [
+      ...queryKeys.account(accountId),
+      "perspective",
+      productId(perspectiveId, "perspectiveId"),
+    ] as const,
+  perspectiveMembers: (accountId: string, perspectiveId: string) =>
+    [
+      ...queryKeys.account(accountId),
+      "perspective-members",
+      productId(perspectiveId, "perspectiveId"),
+    ] as const,
   opinion: (accountId: string, opinionId: string) =>
     [...queryKeys.account(accountId), "opinion", productId(opinionId, "opinionId")] as const,
   replies: (accountId: string, opinionId: string) =>

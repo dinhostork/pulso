@@ -217,3 +217,70 @@ export interface ReportResult {
   reported: true;
   reason: ReportReason;
 }
+
+// --- Opinion Engine (#89; docs/contracts/opinion-engine) --------------------
+
+export type PerspectivesState = "CURRENT" | "UPDATING";
+export type PerspectiveLabelKind = "SYSTEM_KEY_TERMS";
+
+export interface PulseEntry {
+  position: PositionValue;
+  count: number;
+  /** Largest-remainder integer; null below the small-sample threshold. */
+  percent: number | null;
+}
+
+/** A Perspective reference: the counterpoint links of a Perspective detail. */
+export interface PerspectiveRef {
+  /** The stable lineage ID. */
+  id: string;
+  position: PositionValue;
+  label_terms: string[];
+  label_kind: PerspectiveLabelKind;
+  member_count: number;
+  has_counterpoint: boolean;
+}
+
+export interface PerspectiveSummary extends PerspectiveRef {
+  representative: PublishedOpinion | null;
+}
+
+export interface PulsePositionGroup {
+  position: PositionValue;
+  items: PerspectiveSummary[];
+  more_count: number;
+  unassigned_count: number;
+}
+
+export interface Pulse {
+  story_id: string;
+  participant_count: number;
+  percentages_shown: boolean;
+  /** Always four entries in SUPPORT, OPPOSE, PARTIAL, UNDECIDED order. */
+  distribution: PulseEntry[];
+  perspectives: {
+    state: PerspectivesState;
+    generated_at: string | null;
+    by_position: PulsePositionGroup[];
+  };
+  viewer: { position: PositionValue | null; perspective_id: string | null };
+}
+
+export interface PerspectiveDetail {
+  id: string;
+  story_id: string;
+  position: PositionValue;
+  label_terms: string[];
+  label_kind: PerspectiveLabelKind;
+  member_count: number;
+  representatives: PublishedOpinion[];
+  counterpoint: PerspectiveRef | null;
+  counterpoint_of: PerspectiveRef[];
+  state: PerspectivesState;
+  generated_at: string | null;
+  viewer: { is_member: boolean };
+}
+
+export interface PerspectiveMemberPage extends Page<PublishedOpinion> {
+  ordering: "perspective_similarity_desc_v1";
+}

@@ -10,6 +10,14 @@ import {
   type OpinionPage,
   type OpinionViewer,
   type Participation,
+  type PerspectiveDetail,
+  type PerspectiveMemberPage,
+  type PerspectiveRef,
+  type PerspectiveSummary,
+  type PublishedOpinion,
+  type Pulse,
+  type PulseEntry,
+  type PulsePositionGroup,
   type Reply,
   type ReplyPage,
   type ReportResult,
@@ -527,5 +535,174 @@ export function decodeSessionAccount(value: unknown, path = "me"): SessionAccoun
       row.display_name === undefined
         ? null
         : nullable(row.display_name, `${path}.display_name`, nonemptyString),
+  };
+}
+
+// --- Opinion Engine (#89) -----------------------------------------------------
+
+const PULSE_ORDER = ["SUPPORT", "OPPOSE", "PARTIAL", "UNDECIDED"] as const;
+const PERSPECTIVES_STATES = new Set(["CURRENT", "UPDATING"] as const);
+const LABEL_KINDS = new Set(["SYSTEM_KEY_TERMS"] as const);
+const MAX_LABEL_TERMS = 4;
+const MAX_REPRESENTATIVES = 3;
+
+function inFixedOrder<T extends { position: string }>(entries: T[], path: string): T[] {
+  if (
+    entries.length !== PULSE_ORDER.length ||
+    entries.some((entry, index) => entry.position !== PULSE_ORDER[index])
+  ) {
+    throw new DecodeError(path, "expected the four positions in fixed order");
+  }
+  return entries;
+}
+
+function publishedOpinion(value: unknown, path: string): PublishedOpinion {
+  const decoded = decodeOpinion(value, path);
+  if (decoded.state !== "PUBLISHED")
+    throw new DecodeError(`${path}.state`, "only eligible published Opinions are visible");
+  return decoded;
+}
+
+function perspectiveRefFields(row: JsonObject, path: string): PerspectiveRef {
+  return {
+    id: id(row.id, `${path}.id`),
+    position: enumValue(row.position, `${path}.position`, POSITIONS),
+    label_terms: array(row.label_terms, `${path}.label_terms`, nonemptyString, MAX_LABEL_TERMS),
+    label_kind: enumValue(row.label_kind, `${path}.label_kind`, LABEL_KINDS),
+    member_count: integer(row.member_count, `${path}.member_count`),
+    has_counterpoint: boolean(row.has_counterpoint, `${path}.has_counterpoint`),
+  };
+}
+
+function perspectiveRef(value: unknown, path: string): PerspectiveRef {
+  const row = object(value, path);
+  if ("representative" in row)
+    throw new DecodeError(`${path}.representative`, "is not part of a counterpoint reference");
+  return perspectiveRefFields(row, path);
+}
+
+function perspectiveSummary(value: unknown, path: string): PerspectiveSummary {
+  const row = object(value, path);
+  return {
+    ...perspectiveRefFields(row, path),
+    representative: nullable(row.representative, `${path}.representative`, publishedOpinion),
+  };
+}
+
+function pulseEntry(value: unknown, path: string): PulseEntry {
+  const row = object(value, path);
+  const percent = nullable(row.percent, `${path}.percent`, integer);
+  if (percent !== null && percent > 100) throw new DecodeError(`${path}.percent`, "exceeds 100");
+  return {
+    position: enumValue(row.position, `${path}.position`, POSITIONS),
+    count: integer(row.count, `${path}.count`),
+    percent,
+  };
+}
+
+function pulseGroup(value: unknown, path: string): PulsePositionGroup {
+  const row = object(value, path);
+  const position = enumValue(row.position, `${path}.position`, POSITIONS);
+  const items = array(row.items, `${path}.items`, perspectiveSummary);
+  items.forEach((item, index) => {
+    if (item.position !== position)
+      throw new DecodeError(`${path}.items[${index}].position`, "differs from its group");
+  });
+  return {
+    position,
+    items,
+    more_count: integer(row.more_count, `${path}.more_count`),
+    unassigned_count: integer(row.unassigned_count, `${path}.unassigned_count`),
+  };
+}
+
+export function decodePulse(value: unknown, path = "pulse"): Pulse {
+  const row = object(value, path);
+  const participantCount = integer(row.participant_count, `${path}.participant_count`);
+  const shown = boolean(row.percentages_shown, `${path}.percentages_shown`);
+  const distribution = inFixedOrder(
+    array(row.distribution, `${path}.distribution`, pulseEntry),
+    `${path}.distribution`,
+  );
+  if (distribution.reduce((sum, entry) => sum + entry.count, 0) !== participantCount)
+    throw new DecodeError(`${path}.distribution`, "counts do not add up to participant_count");
+  const percents = distribution.map((entry) => entry.percent);
+  const consistent = shown
+    ? participantCount > 0 &&
+      percents.every((percent) => percent !== null) &&
+      percents.reduce<number>((sum, percent) => sum + (percent ?? 0), 0) === 100
+    : percents.every((percent) => percent === null);
+  if (!consistent)
+    throw new DecodeError(`${path}.distribution`, "percentages contradict percentages_shown");
+  const perspectives = object(row.perspectives, `${path}.perspectives`);
+  const viewer = object(row.viewer, `${path}.viewer`);
+  return {
+    story_id: id(row.story_id, `${path}.story_id`),
+    participant_count: participantCount,
+    percentages_shown: shown,
+    distribution,
+    perspectives: {
+      state: enumValue(perspectives.state, `${path}.perspectives.state`, PERSPECTIVES_STATES),
+      generated_at: nullable(
+        perspectives.generated_at,
+        `${path}.perspectives.generated_at`,
+        timestamp,
+      ),
+      by_position: inFixedOrder(
+        array(perspectives.by_position, `${path}.perspectives.by_position`, pulseGroup),
+        `${path}.perspectives.by_position`,
+      ),
+    },
+    viewer: {
+      position: nullable(viewer.position, `${path}.viewer.position`, (pos, field) =>
+        enumValue(pos, field, POSITIONS),
+      ),
+      perspective_id: nullable(viewer.perspective_id, `${path}.viewer.perspective_id`, id),
+    },
+  };
+}
+
+export function decodePerspective(value: unknown, path = "perspective"): PerspectiveDetail {
+  const row = object(value, path);
+  const viewer = object(row.viewer, `${path}.viewer`);
+  const fields = perspectiveRefFields({ ...row, has_counterpoint: false }, path);
+  return {
+    id: fields.id,
+    story_id: id(row.story_id, `${path}.story_id`),
+    position: fields.position,
+    label_terms: fields.label_terms,
+    label_kind: fields.label_kind,
+    member_count: fields.member_count,
+    representatives: array(
+      row.representatives,
+      `${path}.representatives`,
+      publishedOpinion,
+      MAX_REPRESENTATIVES,
+    ),
+    counterpoint: nullable(row.counterpoint, `${path}.counterpoint`, perspectiveRef),
+    counterpoint_of: array(
+      row.counterpoint_of,
+      `${path}.counterpoint_of`,
+      perspectiveRef,
+      MAX_REPRESENTATIVES,
+    ),
+    state: enumValue(row.state, `${path}.state`, PERSPECTIVES_STATES),
+    generated_at: nullable(row.generated_at, `${path}.generated_at`, timestamp),
+    viewer: { is_member: boolean(viewer.is_member, `${path}.viewer.is_member`) },
+  };
+}
+
+export function decodePerspectiveMemberPage(
+  value: unknown,
+  path = "perspective_members",
+): PerspectiveMemberPage {
+  const row = object(value, path);
+  return {
+    ...page(value, path, publishedOpinion),
+    ordering: enumValue(
+      row.ordering,
+      `${path}.ordering`,
+      new Set(["perspective_similarity_desc_v1"] as const),
+    ),
   };
 }
