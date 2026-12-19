@@ -9,7 +9,12 @@ import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StatusState";
 import { InvalidStoryLink, StoryLoadError } from "@/features/stories/StoryScreens";
-import { opinionHref, parseStoryId, storyOpinionComposeHref } from "@/navigation/routes";
+import {
+  opinionHref,
+  parsePositionFilter,
+  parseStoryId,
+  storyOpinionComposeHref,
+} from "@/navigation/routes";
 import { useAccountId } from "@/session/SessionProvider";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
@@ -217,9 +222,17 @@ function DiscussionPanel({
   );
 }
 
-function Discussion({ accountId, storyId }: { accountId: string; storyId: string }) {
+function Discussion({
+  accountId,
+  storyId,
+  initialPosition,
+}: {
+  accountId: string;
+  storyId: string;
+  initialPosition: PositionValue | null;
+}) {
   const router = useRouter();
-  const [position, setPosition] = useState<PositionValue | null>(null);
+  const [position, setPosition] = useState<PositionValue | null>(initialPosition);
   const participation = useStoryParticipation(accountId, storyId);
   const header = (
     <View style={styles.header}>
@@ -246,12 +259,26 @@ function Discussion({ accountId, storyId }: { accountId: string; storyId: string
   );
 }
 
-export function StoryOpinionsScreen({ storyIdParam }: { storyIdParam: unknown }) {
+export function StoryOpinionsScreen({
+  storyIdParam,
+  positionParam,
+}: {
+  storyIdParam: unknown;
+  /** Opens the list on one position filter, e.g. from the Pulse; anything else means All. */
+  positionParam?: unknown;
+}) {
   const accountId = useAccountId();
   const storyId = parseStoryId(storyIdParam);
   if (storyId === null) return <InvalidStoryLink />;
   if (accountId === null) return null;
-  return <Discussion key={`${accountId}:${storyId}`} accountId={accountId} storyId={storyId} />;
+  return (
+    <Discussion
+      key={`${accountId}:${storyId}`}
+      accountId={accountId}
+      storyId={storyId}
+      initialPosition={parsePositionFilter(positionParam)}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

@@ -54,6 +54,15 @@ it("publishes a normalized argument with one position and returns to the list", 
   });
 });
 
+it("says the argument may be grouped into a Perspective", async () => {
+  await visitComposer();
+  expect(
+    await screen.findByText(
+      "Your argument may be grouped with similar opinions to help represent the main Perspectives in the community.",
+    ),
+  ).toBeTruthy();
+});
+
 it("announces counter thresholds and prevents an argument over the server limit", async () => {
   const announce = jest
     .spyOn(AccessibilityInfo, "announceForAccessibility")

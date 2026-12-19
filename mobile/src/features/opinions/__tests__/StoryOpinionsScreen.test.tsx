@@ -34,18 +34,44 @@ async function visit(handler?: Handler, initialUrl = THREAD) {
   return { runtime, app };
 }
 
-it("opens discussion after factual sources without prefetching it; back returns to Story", async () => {
+it("keeps discussion off the Story: its entrance opens the Pulse, which leads to the list", async () => {
   const { runtime, app } = await visit(undefined, "/");
   await screen.findByRole("header", { name: "Feed" });
   await act(() => router.push(storyHref("45")));
   const sources = await screen.findByRole("button", { name: "View current sources" });
   expect(sources).toBeTruthy();
-  expect(runtime.productCalls.some((r) => /\/opinions$|\/participation$/.test(r.path))).toBe(false);
+  expect(
+    runtime.productCalls.some((r) => /\/opinions$|\/participation$|\/pulse$/.test(r.path)),
+  ).toBe(false);
   await fireEvent.press(await screen.findByRole("button", { name: "Opinions from Pulso users" }));
+  await waitFor(() => expect(app.pathname()).toBe("/stories/45/pulse"));
+  await act(() => router.push(storyOpinionsHref("45")));
   expect(await screen.findByText(sample.body)).toBeTruthy();
   expect(app.pathname()).toBe(THREAD);
   await act(() => router.back());
+  await waitFor(() => expect(app.pathname()).toBe("/stories/45/pulse"));
+  await act(() => router.back());
   await waitFor(() => expect(app.pathname()).toBe("/stories/45"));
+});
+
+it("opens on the position filter that the route names", async () => {
+  const { runtime } = await visit(undefined, `${THREAD}?position=PARTIAL`);
+  expect(await screen.findByRole("tab", { name: "Partly" })).toBeSelected();
+  await waitFor(() =>
+    expect(
+      runtime.productCalls.some(
+        (r) => r.path === API_THREAD && r.query.get("position") === "PARTIAL",
+      ),
+    ).toBe(true),
+  );
+  expect(runtime.productCalls.some((r) => r.path === API_THREAD && !r.query.has("position"))).toBe(
+    false,
+  );
+});
+
+it("ignores an unknown position filter in the route", async () => {
+  await visit(undefined, `${THREAD}?position=MAYBE`);
+  expect(await screen.findByRole("tab", { name: "All" })).toBeSelected();
 });
 
 it("opens the cold deep link with Feed underneath and does not add a tab", async () => {

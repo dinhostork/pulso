@@ -1,6 +1,7 @@
 import type { Href } from "expo-router";
 
 import { isProductId } from "@/api/ids";
+import { POSITION_VALUES, type PositionValue } from "@/api/types";
 
 export const FEED_HREF = "/" as Href;
 export const DISPLAY_NAME_HREF = "/account/display-name" as Href;
@@ -20,9 +21,24 @@ export function storySourcesHref(storyId: string): Href {
   return `/stories/${storyId}/sources` as Href;
 }
 
-export function storyOpinionsHref(storyId: string): Href {
+/** The Phase 4 Opinion list, optionally opened on one position filter. */
+export function storyOpinionsHref(storyId: string, position?: PositionValue): Href {
   if (!isProductId(storyId)) throw new TypeError("invalid Story ID");
-  return `/stories/${storyId}/opinions` as Href;
+  if (position !== undefined && !POSITION_VALUES.includes(position))
+    throw new TypeError("invalid position filter");
+  return `/stories/${storyId}/opinions${position ? `?position=${position}` : ""}` as Href;
+}
+
+/** A route's position filter: one known value, else no filter. */
+export function parsePositionFilter(value: unknown): PositionValue | null {
+  return typeof value === "string" && (POSITION_VALUES as readonly string[]).includes(value)
+    ? (value as PositionValue)
+    : null;
+}
+
+export function storyPulseHref(storyId: string): Href {
+  if (!isProductId(storyId)) throw new TypeError("invalid Story ID");
+  return `/stories/${storyId}/pulse` as Href;
 }
 
 export function storyOpinionComposeHref(storyId: string, action?: "delete"): Href {

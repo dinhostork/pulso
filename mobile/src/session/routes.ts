@@ -1,6 +1,6 @@
 import { isProductId } from "@/api/ids";
 
-const PROTECTED_RETURN_ROUTE = /^\/stories\/([^/]+)(?:\/(?:sources|opinions))?(?![\s\S])/;
+const PROTECTED_RETURN_ROUTE = /^\/stories\/([^/]+)(?:\/(?:sources|opinions|pulse))?(?![\s\S])/;
 
 const OPINION_THREAD = /^\/opinions\/([^/]+)(?![\s\S])/;
 

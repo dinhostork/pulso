@@ -785,10 +785,12 @@ count is informational; it is not a vote or an order for the list.
 Phase 4 supports opening a Story's discussion, filtering by position,
 publishing one position and argument, editing/withdrawing it, flat replies,
 “Represents me” on Opinions, and private reporting. Show empty, unavailable,
-moderated and deleted states without leaking hidden content. Do not use
-“grouped with similar opinions”: grouping is not available. Pulse
-percentages, counts by position, “most relevant”, sharing, contributing
-factors, position-change reasons and public profiles are outside this phase.
+moderated and deleted states without leaking hidden content. In Phase 4
+itself grouping did not exist, so “grouped with similar opinions” was not
+used; Phase 5 lifts that restriction and the composer now carries the
+grouping helper (#93). Pulse percentages, counts by position, “most
+relevant”, sharing, contributing factors, position-change reasons and public
+profiles are outside Phase 4.
 
 
 ### Represents me copy
@@ -832,15 +834,15 @@ rules are in the [Opinion Engine design](../architecture/opinion-engine.md).
 ### Phase 5 route map
 
 - `/stories/{storyId}`: facts and sources first. Its single Discussion
-  entrance now opens the Pulse.
-- `/stories/{storyId}/pulse` shows:
+  entrance now opens the Pulse (implemented, #93).
+- `/stories/{storyId}/pulse` (implemented, #93) shows:
   - the disclosure;
   - the distribution and participant count;
   - Perspectives grouped by position;
   - "N Opinions not in a Perspective" with a link to the Phase 4 list filtered
-    by that position;
+    by that position (`/stories/{storyId}/opinions?position={POSITION}`);
   - the composer action.
-- `/perspectives/{perspectiveId}` shows:
+- `/perspectives/{perspectiveId}` (planned, #99) shows:
   - the system label;
   - "Grouped by Pulso from N Opinions";
   - up to 3 representative Opinions;
@@ -862,6 +864,11 @@ rules are in the [Opinion Engine design](../architecture/opinion-engine.md).
 | Perspective changed | "This Perspective changed as new Opinions arrived." with "Back to the Pulse" |
 | Own membership | "Your Opinion is in this Perspective." |
 | Composer helper | "Your argument may be grouped with similar opinions to help represent the main Perspectives in the community." |
+
+The Pulse, the composer helper and the copy rows above that the Pulse uses
+(disclosure, fewer than 10 participants, no Perspectives yet, refreshing,
+system label, own membership) are implemented in #93. The Perspective
+detail rows (counterpoint card, Perspective changed) come with #99.
 
 The Phase 4 restriction on "grouped with similar opinions" is lifted: grouping
 now exists. Perspective size is shown as "N Opinions", never as a share of the
