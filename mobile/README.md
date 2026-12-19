@@ -138,6 +138,7 @@ src/
       stories/[storyId]/
         index.tsx     Story details (#49)
         sources.tsx   Story sources (#49)
+        pulse.tsx     the Story's Pulse (#93)
   components/         shared reading primitives: text, button, status states, source row, screen
   config/
     env.ts            public, build-time-inlined configuration (API base URL)
@@ -146,6 +147,8 @@ src/
     stories/          Story detail and source screens, their queries and labels (#49)
     bookmarks/        shared bookmark mutation, Saved list query and screen (#50)
     impressions/      FeedImpression policy, qualifier, session adapter and queue (#51)
+    opinions/         Opinion list, composer, threads, marks and reports (Phase 4)
+    perspectives/     the Pulse screen and query, Opinion Engine cache helpers (#89, #93)
   navigation/         tab bar, stack, route parsing/hrefs and the external publisher seam
   server-state/       TanStack Query client, account-scoped keys and retry policy
   session/            credential storage, session controller, provider and session UI
@@ -174,7 +177,8 @@ Opinion, profile, explore, search, audio or sharing affordances.
 
 - **Protection.** All reading routes live in `(app)/`, whose layout renders
   them only for an authenticated session (#45). A signed-out deep link is
-  remembered only if it matches `/stories/{id}` or `/stories/{id}/sources`;
+  remembered only if it matches `/stories/{id}`, `/stories/{id}/sources`,
+  `/stories/{id}/opinions`, `/stories/{id}/pulse` or `/opinions/{id}`;
   external, encoded or malformed targets are dropped and sign-in lands on Feed.
 - **Cold back.** `(app)/_layout.tsx` sets `initialRouteName: "(tabs)"` and
   sign-in resumes with `withAnchor`, so a Story opened from a cold deep link or
@@ -877,10 +881,37 @@ restarts from the first page. The tests import the wire examples straight from
 `docs/contracts/opinion-engine/`, as the Opinion Core ones do, so no copy can
 drift from the docs.
 
+## Pulse
+
+From the factual Story, **Opinions from Pulso users** opens the Pulse at
+`/stories/{id}/pulse` (#93); the Story itself does not fetch discussion data.
+Back returns to the Story, and a cold deep link has Feed beneath it. The
+screen renders from one Pulse query (no per-Perspective requests) and reads
+the private participation only for the composer label.
+
+| State                             | What the reader sees                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Always                            | The disclosure, the participant count and the four position counts, announced as one summary.                      |
+| 10 or more participants           | Percentages beside the counts, from the server; never computed on the device.                                      |
+| Fewer than 10 participants        | Counts only and “Percentages appear once 10 people take part.”                                                     |
+| Perspectives                      | Key terms with “System label · not written by a person”, “N Opinions”, one representative quote, any counterpoint. |
+| Opinions outside a Perspective    | “N Opinions not in a Perspective” and a link to the Phase 4 list on that position (`?position=`).                  |
+| `UPDATING`                        | “Updating Perspectives…” above the previous Perspectives.                                                          |
+| No Perspectives / no participants | “No Perspectives yet. They appear when at least 3 Opinions make a similar point.” and “0 participants”.            |
+| Viewer                            | “Your Opinion is in this Perspective.” on the server-named Perspective; “Give my Opinion” or “Edit my Opinion”.    |
+| Failure, 404/410, invalid link    | Retry; the Story not found/unavailable screen; “This Story link is not valid.”                                     |
+
+The representative quote is the Opinion row in its `quote` variant: author,
+position and argument only, without time, represents-me counts, replies,
+marks or report controls. The Pulse refetches on refocus and on
+pull-to-refresh, and an own publish, edit or delete invalidates it; it never
+polls, also while `UPDATING`. A failed refresh keeps the earlier figures.
+
 ## Discussion
 
-From the factual Story, **Opinions from Pulso users** opens
-`/stories/{id}/opinions`. The Story itself does not fetch discussion data.
+The Pulse links to `/stories/{id}/opinions`, optionally with
+`?position=SUPPORT|OPPOSE|PARTIAL|UNDECIDED` to open on that filter (anything
+else opens on All).
 Each position filter keeps an independent account-scoped chain, in server
 order. The active chain holds at most ten pages and is not implicitly
 refetched. A failed refresh preserves the loaded pages.
