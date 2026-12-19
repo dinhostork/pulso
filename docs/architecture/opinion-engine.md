@@ -451,8 +451,19 @@ A repository-owned synthetic English corpus covers:
 - off-topic Opinions;
 - labelled counterpoint pairs.
 
+The corpus lives in
+[`backend/tests/opinions/corpus/`](../../backend/tests/opinions/corpus/README.md):
+4 fictional Stories and 180 Opinions in 38 labelled argument groups, 30
+singletons and 7 counterpoint groups. `load_corpus` builds it through the
+Phase 4 `publish_opinion` service, so every Opinion is `PUBLISHED` with an
+`ACTIVE` Position. `tests/opinions/opinion_metrics.py` defines pairwise
+precision and recall within partitions, singleton retention, small-group
+recovery, minority retention (groups of 3–4) and counterpoint precision, with
+unit tests on hand-built partitions. Figures are synthetic.
+
 Recorded vectors of the pinned model are replayed offline, as for the Story
-corpus. CI gates cover:
+corpus (`python -m tests.opinions.recorded_embeddings` regenerates them;
+`--check` verifies them bit-for-bit against local weights). CI gates cover:
 - pairwise precision and recall;
 - singleton retention;
 - small-group recovery;

@@ -1,0 +1,1534 @@
+{
+ "schema_version": 1,
+ "language": "en",
+ "stories": [
+  {
+   "id": "harrow-free-fares",
+   "title": "Harrowgate council votes on making all city buses free",
+   "summary": "Harrowgate's council will vote next month on scrapping bus fares across the city network, funded from the general budget.",
+   "opinions": [
+    {
+     "id": "fares-01",
+     "position": "SUPPORT",
+     "group": "fares-sup-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [],
+     "body": "Free buses will pull cars off the road and ease the morning traffic jams."
+    },
+    {
+     "id": "fares-02",
+     "position": "SUPPORT",
+     "group": "fares-sup-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [],
+     "body": "If the bus costs nothing, plenty of drivers will leave the car at home and traffic gets lighter."
+    },
+    {
+     "id": "fares-03",
+     "position": "SUPPORT",
+     "group": "fares-sup-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [],
+     "body": "Fewer people driving into the centre means less congestion. Free fares are a good way to get there."
+    },
+    {
+     "id": "fares-04",
+     "position": "SUPPORT",
+     "group": "fares-sup-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [
+      "near_duplicate"
+     ],
+     "body": "Making buses free should cut the number of cars clogging the streets at rush hour."
+    },
+    {
+     "id": "fares-05",
+     "position": "SUPPORT",
+     "group": "fares-sup-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [
+      "near_duplicate"
+     ],
+     "body": "Making the buses free should cut the number of cars clogging our streets at rush hour."
+    },
+    {
+     "id": "fares-06",
+     "position": "SUPPORT",
+     "group": "fares-sup-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [
+      "multi_argument"
+     ],
+     "body": "Free fares will take cars off the road, which is the main win, and it is also kinder to families who struggle with ticket prices."
+    },
+    {
+     "id": "fares-07",
+     "position": "SUPPORT",
+     "group": "fares-sup-afford",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Bus tickets eat a big part of a low wage. Free fares put that money back in people's pockets."
+    },
+    {
+     "id": "fares-08",
+     "position": "SUPPORT",
+     "group": "fares-sup-afford",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "For families on tight budgets the fare is a real burden, so scrapping it helps them most."
+    },
+    {
+     "id": "fares-09",
+     "position": "SUPPORT",
+     "group": "fares-sup-afford",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "People earning the least spend the biggest share of their income on bus fares; free buses fix that."
+    },
+    {
+     "id": "fares-10",
+     "position": "SUPPORT",
+     "group": "fares-sup-afford",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Free travel means a cleaner or a care worker keeps the money they spend on tickets every week."
+    },
+    {
+     "id": "fares-11",
+     "position": "SUPPORT",
+     "group": "fares-sup-afford",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Removing fares is direct help for anyone who can barely afford the daily commute."
+    },
+    {
+     "id": "fares-12",
+     "position": "SUPPORT",
+     "group": "fares-sup-air",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "The air near the ring road is filthy. Anything that cuts exhaust fumes gets my vote."
+    },
+    {
+     "id": "fares-13",
+     "position": "SUPPORT",
+     "group": "fares-sup-air",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Cleaner air is reason enough; children breathe these fumes on the way to school."
+    },
+    {
+     "id": "fares-14",
+     "position": "SUPPORT",
+     "group": "fares-sup-air",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Less pollution and fewer asthma attacks would be worth every cent."
+    },
+    {
+     "id": "fares-15",
+     "position": "SUPPORT",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Visitors would find the city easier to explore if they could hop on any bus without a ticket."
+    },
+    {
+     "id": "fares-16",
+     "position": "SUPPORT",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [
+      "off_topic"
+     ],
+     "body": "The new library opening hours are much better than last year."
+    },
+    {
+     "id": "fares-17",
+     "position": "OPPOSE",
+     "group": "fares-opp-budget",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "The city budget cannot carry the cost of free buses without raising taxes."
+    },
+    {
+     "id": "fares-18",
+     "position": "OPPOSE",
+     "group": "fares-opp-budget",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Someone has to pay for the buses. Losing all fare income will blow a hole in the council budget."
+    },
+    {
+     "id": "fares-19",
+     "position": "OPPOSE",
+     "group": "fares-opp-budget",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Free fares cost too much; the money will be taken from roads and parks."
+    },
+    {
+     "id": "fares-20",
+     "position": "OPPOSE",
+     "group": "fares-opp-budget",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [
+      "hard_negative"
+     ],
+     "body": "The cost to the council is too high. Fare revenue pays for a large share of the service."
+    },
+    {
+     "id": "fares-21",
+     "position": "OPPOSE",
+     "group": "fares-opp-budget",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Without ticket income the transport budget will run dry within a couple of years."
+    },
+    {
+     "id": "fares-22",
+     "position": "OPPOSE",
+     "group": "fares-opp-reliability",
+     "counterpoint_group": null,
+     "cases": [
+      "hard_negative"
+     ],
+     "body": "The cost of a ticket is not what keeps people off the bus; it is buses that never arrive on time."
+    },
+    {
+     "id": "fares-23",
+     "position": "OPPOSE",
+     "group": "fares-opp-reliability",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Fares are fine. What riders need is a bus that actually turns up when the timetable says."
+    },
+    {
+     "id": "fares-24",
+     "position": "OPPOSE",
+     "group": "fares-opp-reliability",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Spend the money on more frequent and reliable buses, not on making unreliable ones free."
+    },
+    {
+     "id": "fares-25",
+     "position": "OPPOSE",
+     "group": "fares-opp-reliability",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Nobody minds paying for a ticket. Waiting forty minutes in the rain is the real problem."
+    },
+    {
+     "id": "fares-26",
+     "position": "OPPOSE",
+     "group": "fares-opp-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [],
+     "body": "Drivers will not give up their cars just because the bus is free, so traffic will stay the same."
+    },
+    {
+     "id": "fares-27",
+     "position": "OPPOSE",
+     "group": "fares-opp-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [],
+     "body": "Free fares will not empty the roads; people drive for comfort and convenience, not to save on a ticket."
+    },
+    {
+     "id": "fares-28",
+     "position": "OPPOSE",
+     "group": "fares-opp-traffic",
+     "counterpoint_group": "fares-cp-traffic",
+     "cases": [],
+     "body": "Cities that tried free buses mostly gained riders who used to walk or cycle, not former drivers."
+    },
+    {
+     "id": "fares-29",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Buses will become overcrowded and less pleasant for regular commuters."
+    },
+    {
+     "id": "fares-30",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Villages outside the city get nothing from this, yet their taxes would help fund it."
+    },
+    {
+     "id": "fares-31",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [
+      "off_topic"
+     ],
+     "body": "I wish the council would fix the broken streetlights on my road."
+    },
+    {
+     "id": "fares-32",
+     "position": "PARTIAL",
+     "group": "fares-par-targeted",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Make buses free for students, pensioners and people on benefits, but keep fares for everyone else."
+    },
+    {
+     "id": "fares-33",
+     "position": "PARTIAL",
+     "group": "fares-par-targeted",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Free fares should be targeted at those who need them, like students and the unemployed."
+    },
+    {
+     "id": "fares-34",
+     "position": "PARTIAL",
+     "group": "fares-par-targeted",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "A free pass for low-income residents makes sense; free travel for all does not."
+    },
+    {
+     "id": "fares-35",
+     "position": "PARTIAL",
+     "group": "fares-par-targeted",
+     "counterpoint_group": "fares-cp-money",
+     "cases": [],
+     "body": "Keep the fare, but give free passes to children, older people and job seekers."
+    },
+    {
+     "id": "fares-36",
+     "position": "PARTIAL",
+     "group": "fares-par-pilot",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Try free fares for one year and only keep them if ridership really grows."
+    },
+    {
+     "id": "fares-37",
+     "position": "PARTIAL",
+     "group": "fares-par-pilot",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Run a pilot on a few routes first and see whether it works before going citywide."
+    },
+    {
+     "id": "fares-38",
+     "position": "PARTIAL",
+     "group": "fares-par-pilot",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Start with a trial period and measure the results before committing to free buses forever."
+    },
+    {
+     "id": "fares-39",
+     "position": "PARTIAL",
+     "group": "fares-par-offpeak",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Free fares only at off-peak times would spread riders out without overloading rush hour."
+    },
+    {
+     "id": "fares-40",
+     "position": "PARTIAL",
+     "group": "fares-par-offpeak",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Make buses free outside rush hour; peak buses are already full."
+    },
+    {
+     "id": "fares-41",
+     "position": "PARTIAL",
+     "group": "fares-par-offpeak",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Off-peak free travel is a sensible middle ground that does not cram the morning buses."
+    },
+    {
+     "id": "fares-42",
+     "position": "PARTIAL",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "I like the idea, but the council should first publish how it will be paid for."
+    },
+    {
+     "id": "fares-43",
+     "position": "UNDECIDED",
+     "group": "fares-und-figures",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "I need to see the full cost figures before I can decide."
+    },
+    {
+     "id": "fares-44",
+     "position": "UNDECIDED",
+     "group": "fares-und-figures",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "I can't decide until I see the full cost figures."
+    },
+    {
+     "id": "fares-45",
+     "position": "UNDECIDED",
+     "group": "fares-und-figures",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "Before deciding I would need to see the full figures on cost."
+    },
+    {
+     "id": "fares-46",
+     "position": "UNDECIDED",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Not sure yet. I rarely take the bus, so I do not know how it would affect me."
+    }
+   ]
+  },
+  {
+   "id": "kelden-four-day-week",
+   "title": "Kelden school district proposes a four-day school week",
+   "summary": "The Kelden school district has proposed moving all schools to a four-day week with longer days, starting next autumn.",
+   "opinions": [
+    {
+     "id": "school-01",
+     "position": "SUPPORT",
+     "group": "school-sup-teachers",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "A four-day week would help the district keep teachers who are burning out."
+    },
+    {
+     "id": "school-02",
+     "position": "SUPPORT",
+     "group": "school-sup-teachers",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Teachers are leaving in droves. An extra day off is a cheap way to make them stay."
+    },
+    {
+     "id": "school-03",
+     "position": "SUPPORT",
+     "group": "school-sup-teachers",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Recruiting teachers is hard here, and a four-day schedule is a real perk that attracts them."
+    },
+    {
+     "id": "school-04",
+     "position": "SUPPORT",
+     "group": "school-sup-teachers",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Staff retention is the big win; exhausted teachers need that fifth day to recover."
+    },
+    {
+     "id": "school-05",
+     "position": "SUPPORT",
+     "group": "school-sup-teachers",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Burned-out teachers would get time to rest and plan, so fewer of them would quit."
+    },
+    {
+     "id": "school-06",
+     "position": "SUPPORT",
+     "group": "school-sup-savings",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Closing schools one day a week saves money on buses, heating and cleaning."
+    },
+    {
+     "id": "school-07",
+     "position": "SUPPORT",
+     "group": "school-sup-savings",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "The district would cut transport and energy bills by running one fewer school day."
+    },
+    {
+     "id": "school-08",
+     "position": "SUPPORT",
+     "group": "school-sup-savings",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "One fewer day means lower bus and utility costs, money that could go back into classrooms."
+    },
+    {
+     "id": "school-09",
+     "position": "SUPPORT",
+     "group": "school-sup-savings",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Running buildings and buses four days instead of five saves a meaningful amount every year."
+    },
+    {
+     "id": "school-10",
+     "position": "SUPPORT",
+     "group": "school-sup-family",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Kids would have a day for appointments, sports and family time without missing class."
+    },
+    {
+     "id": "school-11",
+     "position": "SUPPORT",
+     "group": "school-sup-family",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Doctor and dentist visits could move to the free day, so children miss fewer lessons."
+    },
+    {
+     "id": "school-12",
+     "position": "SUPPORT",
+     "group": "school-sup-family",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "A weekly day for clubs and family activities sounds healthy for children."
+    },
+    {
+     "id": "school-13",
+     "position": "SUPPORT",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Older students could use the extra day for part-time jobs or internships."
+    },
+    {
+     "id": "school-14",
+     "position": "SUPPORT",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [
+      "off_topic"
+     ],
+     "body": "The cafeteria food in this district has improved a lot this year."
+    },
+    {
+     "id": "school-15",
+     "position": "OPPOSE",
+     "group": "school-opp-childcare",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Working parents will have to pay for childcare on the fifth day."
+    },
+    {
+     "id": "school-16",
+     "position": "OPPOSE",
+     "group": "school-opp-childcare",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Who looks after the kids on the day off? Most families cannot afford extra childcare."
+    },
+    {
+     "id": "school-17",
+     "position": "OPPOSE",
+     "group": "school-opp-childcare",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "A day without school means a day of paid babysitting for every working family."
+    },
+    {
+     "id": "school-18",
+     "position": "OPPOSE",
+     "group": "school-opp-childcare",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Parents with jobs will be stuck finding and paying for care every single week."
+    },
+    {
+     "id": "school-19",
+     "position": "OPPOSE",
+     "group": "school-opp-childcare",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Childcare on the extra day will cost families far more than the district saves."
+    },
+    {
+     "id": "school-20",
+     "position": "OPPOSE",
+     "group": "school-opp-childcare",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [
+      "multi_argument"
+     ],
+     "body": "Families would need childcare for the missing day, and on top of that the longer days will wear out young children."
+    },
+    {
+     "id": "school-21",
+     "position": "OPPOSE",
+     "group": "school-opp-learning",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Less time in class will hurt learning, especially for students who are already behind."
+    },
+    {
+     "id": "school-22",
+     "position": "OPPOSE",
+     "group": "school-opp-learning",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Students lose instruction time, and test scores will drop."
+    },
+    {
+     "id": "school-23",
+     "position": "OPPOSE",
+     "group": "school-opp-learning",
+     "counterpoint_group": null,
+     "cases": [
+      "near_duplicate"
+     ],
+     "body": "Cutting a school day means less teaching, and struggling pupils will fall further behind."
+    },
+    {
+     "id": "school-24",
+     "position": "OPPOSE",
+     "group": "school-opp-learning",
+     "counterpoint_group": null,
+     "cases": [
+      "near_duplicate"
+     ],
+     "body": "Cutting a school day means less teaching, so struggling pupils fall further behind."
+    },
+    {
+     "id": "school-25",
+     "position": "OPPOSE",
+     "group": "school-opp-learning",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Kids learn less when they spend fewer days in a classroom."
+    },
+    {
+     "id": "school-26",
+     "position": "OPPOSE",
+     "group": "school-opp-meals",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Many children rely on school lunches, and they would go hungry on the fifth day."
+    },
+    {
+     "id": "school-27",
+     "position": "OPPOSE",
+     "group": "school-opp-meals",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "For poorer kids the school meal is the main meal of the day; losing a day of it is wrong."
+    },
+    {
+     "id": "school-28",
+     "position": "OPPOSE",
+     "group": "school-opp-meals",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Free school breakfast and lunch would disappear one day a week for children who need them."
+    },
+    {
+     "id": "school-29",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Teachers say they want it, but the longer hours on the other days will exhaust them too."
+    },
+    {
+     "id": "school-30",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "The plan was rushed through without asking parents properly."
+    },
+    {
+     "id": "school-31",
+     "position": "PARTIAL",
+     "group": "school-par-trial",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Try it for a single school year and compare results before deciding."
+    },
+    {
+     "id": "school-32",
+     "position": "PARTIAL",
+     "group": "school-par-trial",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "A one-year pilot in a couple of schools would show whether it works."
+    },
+    {
+     "id": "school-33",
+     "position": "PARTIAL",
+     "group": "school-par-trial",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Test the four-day week in a few schools first, then decide district-wide."
+    },
+    {
+     "id": "school-34",
+     "position": "PARTIAL",
+     "group": "school-par-trial",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Run a trial year and keep it only if attendance and grades hold up."
+    },
+    {
+     "id": "school-35",
+     "position": "PARTIAL",
+     "group": "school-par-care",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "It could work if the district offers free supervised activities on the fifth day."
+    },
+    {
+     "id": "school-36",
+     "position": "PARTIAL",
+     "group": "school-par-care",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Only do it if schools stay open on the day off for children whose parents work."
+    },
+    {
+     "id": "school-37",
+     "position": "PARTIAL",
+     "group": "school-par-care",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "Pair the four-day week with free day care at school for families who need it."
+    },
+    {
+     "id": "school-38",
+     "position": "PARTIAL",
+     "group": "school-par-care",
+     "counterpoint_group": "school-cp-cost",
+     "cases": [],
+     "body": "I would back it if there is a free childcare option on the extra day."
+    },
+    {
+     "id": "school-39",
+     "position": "PARTIAL",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Fine for high schools, but young children need five days of routine."
+    },
+    {
+     "id": "school-40",
+     "position": "PARTIAL",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Good idea, but the bus schedule needs to be fixed at the same time."
+    },
+    {
+     "id": "school-41",
+     "position": "UNDECIDED",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "I see points on both sides and have not decided."
+    },
+    {
+     "id": "school-42",
+     "position": "UNDECIDED",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "My kids have mixed feelings, so I am still making up my mind."
+    },
+    {
+     "id": "school-43",
+     "position": "UNDECIDED",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Hard to say without data from districts that already tried it."
+    },
+    {
+     "id": "school-44",
+     "position": "UNDECIDED",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "I want to hear what the teachers' union says before taking a side."
+    },
+    {
+     "id": "school-45",
+     "position": "UNDECIDED",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Undecided. It depends on how long the remaining days become."
+    }
+   ]
+  },
+  {
+   "id": "marrow-bay-wind-farm",
+   "title": "Marrow Bay council approves an offshore wind farm",
+   "summary": "Marrow Bay's council has approved plans for forty offshore turbines in the bay, subject to a final environmental review.",
+   "opinions": [
+    {
+     "id": "wind-01",
+     "position": "SUPPORT",
+     "group": "wind-sup-climate",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "We need clean power to fight climate change, and this wind farm delivers it."
+    },
+    {
+     "id": "wind-02",
+     "position": "SUPPORT",
+     "group": "wind-sup-climate",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Offshore wind cuts carbon emissions; that matters more than anything else here."
+    },
+    {
+     "id": "wind-03",
+     "position": "SUPPORT",
+     "group": "wind-sup-climate",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Every turbine means less coal and gas burned. It is a real step on climate."
+    },
+    {
+     "id": "wind-04",
+     "position": "SUPPORT",
+     "group": "wind-sup-climate",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Climate change is the bigger threat, so building clean energy is the right call."
+    },
+    {
+     "id": "wind-05",
+     "position": "SUPPORT",
+     "group": "wind-sup-climate",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [
+      "near_duplicate"
+     ],
+     "body": "The wind farm will replace fossil fuel power and lower our emissions."
+    },
+    {
+     "id": "wind-06",
+     "position": "SUPPORT",
+     "group": "wind-sup-climate",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [
+      "near_duplicate"
+     ],
+     "body": "This wind farm will replace fossil fuel power and lower our emissions a lot."
+    },
+    {
+     "id": "wind-07",
+     "position": "SUPPORT",
+     "group": "wind-sup-climate",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [
+      "multi_argument"
+     ],
+     "body": "Clean energy is what counts most, though the new jobs are a nice bonus too."
+    },
+    {
+     "id": "wind-08",
+     "position": "SUPPORT",
+     "group": "wind-sup-jobs",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "The project brings hundreds of jobs to a town that badly needs them."
+    },
+    {
+     "id": "wind-09",
+     "position": "SUPPORT",
+     "group": "wind-sup-jobs",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Construction and maintenance work will keep young people from moving away."
+    },
+    {
+     "id": "wind-10",
+     "position": "SUPPORT",
+     "group": "wind-sup-jobs",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Good jobs at the port for years to come; that is a lifeline for Marrow Bay."
+    },
+    {
+     "id": "wind-11",
+     "position": "SUPPORT",
+     "group": "wind-sup-jobs",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Local workers will get skilled work building and servicing the turbines."
+    },
+    {
+     "id": "wind-12",
+     "position": "SUPPORT",
+     "group": "wind-sup-bills",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Cheaper local electricity should bring our power bills down."
+    },
+    {
+     "id": "wind-13",
+     "position": "SUPPORT",
+     "group": "wind-sup-bills",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Wind power is cheap once built, so households should pay less for energy."
+    },
+    {
+     "id": "wind-14",
+     "position": "SUPPORT",
+     "group": "wind-sup-bills",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Lower energy bills for residents would be worth it."
+    },
+    {
+     "id": "wind-15",
+     "position": "SUPPORT",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "It makes the region less dependent on imported fuel."
+    },
+    {
+     "id": "wind-16",
+     "position": "OPPOSE",
+     "group": "wind-opp-wildlife",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "The turbines will kill seabirds and disturb the seals that breed in the bay."
+    },
+    {
+     "id": "wind-17",
+     "position": "OPPOSE",
+     "group": "wind-opp-wildlife",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Building in the bay will harm marine life, from fish to the seal colony."
+    },
+    {
+     "id": "wind-18",
+     "position": "OPPOSE",
+     "group": "wind-opp-wildlife",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Seabirds fly straight into turbine blades. The bird colony on the cliffs is at risk."
+    },
+    {
+     "id": "wind-19",
+     "position": "OPPOSE",
+     "group": "wind-opp-wildlife",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Construction noise under water will drive away dolphins and fish."
+    },
+    {
+     "id": "wind-20",
+     "position": "OPPOSE",
+     "group": "wind-opp-wildlife",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "This is a protected habitat and the wildlife will suffer."
+    },
+    {
+     "id": "wind-21",
+     "position": "OPPOSE",
+     "group": "wind-opp-view",
+     "counterpoint_group": null,
+     "cases": [
+      "hard_negative"
+     ],
+     "body": "The turbines will ruin the view of the bay that makes this town special."
+    },
+    {
+     "id": "wind-22",
+     "position": "OPPOSE",
+     "group": "wind-opp-view",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Nobody wants to look at a wall of turbines on the horizon."
+    },
+    {
+     "id": "wind-23",
+     "position": "OPPOSE",
+     "group": "wind-opp-view",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "The sea view is the heart of the town and it will be spoiled for good."
+    },
+    {
+     "id": "wind-24",
+     "position": "OPPOSE",
+     "group": "wind-opp-view",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Our coastline is beautiful; filling it with giant towers destroys that."
+    },
+    {
+     "id": "wind-25",
+     "position": "OPPOSE",
+     "group": "wind-opp-tourism",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [
+      "hard_negative"
+     ],
+     "body": "Tourists come for the view of the bay; spoil it and the hotels and cafes lose business."
+    },
+    {
+     "id": "wind-26",
+     "position": "OPPOSE",
+     "group": "wind-opp-tourism",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Tourism pays the bills here, and visitors will stop coming if the coast turns industrial."
+    },
+    {
+     "id": "wind-27",
+     "position": "OPPOSE",
+     "group": "wind-opp-tourism",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Holiday rentals and shops depend on summer visitors who will go elsewhere."
+    },
+    {
+     "id": "wind-28",
+     "position": "OPPOSE",
+     "group": "wind-opp-fishing",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Fishing boats will lose the grounds where the turbines go."
+    },
+    {
+     "id": "wind-29",
+     "position": "OPPOSE",
+     "group": "wind-opp-fishing",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Local fishermen will be banned from part of the bay they have worked for generations."
+    },
+    {
+     "id": "wind-30",
+     "position": "OPPOSE",
+     "group": "wind-opp-fishing",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "The exclusion zone around the turbines will cost the fishing fleet its catch."
+    },
+    {
+     "id": "wind-31",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "The developer is based abroad and the profits will leave the area."
+    },
+    {
+     "id": "wind-32",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [
+      "off_topic"
+     ],
+     "body": "The ferry timetable changes this winter are confusing."
+    },
+    {
+     "id": "wind-33",
+     "position": "PARTIAL",
+     "group": "wind-par-location",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Build it, but further out to sea where it cannot be seen and the birds are safer."
+    },
+    {
+     "id": "wind-34",
+     "position": "PARTIAL",
+     "group": "wind-par-location",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Move the turbines beyond the horizon and I would support it."
+    },
+    {
+     "id": "wind-35",
+     "position": "PARTIAL",
+     "group": "wind-par-location",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Fine in principle, just not right in the bay; put it farther offshore."
+    },
+    {
+     "id": "wind-36",
+     "position": "PARTIAL",
+     "group": "wind-par-location",
+     "counterpoint_group": "wind-cp-environment",
+     "cases": [],
+     "body": "Shift the site further out and away from the seal colony."
+    },
+    {
+     "id": "wind-37",
+     "position": "PARTIAL",
+     "group": "wind-par-benefit",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Only if residents get a share of the profits or cheaper power."
+    },
+    {
+     "id": "wind-38",
+     "position": "PARTIAL",
+     "group": "wind-par-benefit",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "The town should get a community fund from the developer before this goes ahead."
+    },
+    {
+     "id": "wind-39",
+     "position": "PARTIAL",
+     "group": "wind-par-benefit",
+     "counterpoint_group": "wind-cp-economy",
+     "cases": [],
+     "body": "Support it if local people see a direct financial benefit, not just the company."
+    },
+    {
+     "id": "wind-40",
+     "position": "PARTIAL",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Fewer turbines would be a reasonable compromise."
+    },
+    {
+     "id": "wind-41",
+     "position": "PARTIAL",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Okay with it if an independent wildlife survey is done first."
+    },
+    {
+     "id": "wind-42",
+     "position": "PARTIAL",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "I support wind power, but the public consultation was far too short."
+    },
+    {
+     "id": "wind-43",
+     "position": "UNDECIDED",
+     "group": "wind-und-report",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "I would like to read the environmental report before I make up my mind."
+    },
+    {
+     "id": "wind-44",
+     "position": "UNDECIDED",
+     "group": "wind-und-report",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "I want to read the environmental report before making up my mind."
+    },
+    {
+     "id": "wind-45",
+     "position": "UNDECIDED",
+     "group": "wind-und-report",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "Before I make up my mind I would like to read the environmental report."
+    },
+    {
+     "id": "wind-46",
+     "position": "UNDECIDED",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Undecided. I do not live near the coast, so it barely affects me."
+    }
+   ]
+  },
+  {
+   "id": "tessaly-car-free-old-town",
+   "title": "Tessaly plans to close its old town to private cars",
+   "summary": "Tessaly's mayor has announced a plan to close the walled old town to private cars from next spring, with exceptions still under discussion.",
+   "opinions": [
+    {
+     "id": "oldtown-01",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-walk",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Streets without cars are safer for children and older people on foot."
+    },
+    {
+     "id": "oldtown-02",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-walk",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Walking around the old town would finally be safe and pleasant."
+    },
+    {
+     "id": "oldtown-03",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-walk",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Pedestrians would not have to squeeze past parked cars on the narrow lanes."
+    },
+    {
+     "id": "oldtown-04",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-walk",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "No more dodging cars on the cobbled streets; it is far safer to walk."
+    },
+    {
+     "id": "oldtown-05",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-walk",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "A car-free centre makes it safe for families to stroll without watching for traffic."
+    },
+    {
+     "id": "oldtown-06",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Shops and cafes do better when people walk past instead of driving through."
+    },
+    {
+     "id": "oldtown-07",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Car-free streets bring more foot traffic, and local businesses benefit."
+    },
+    {
+     "id": "oldtown-08",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Other towns found that pedestrian zones increased spending in small shops."
+    },
+    {
+     "id": "oldtown-09",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "More people strolling means more customers for the cafes and boutiques."
+    },
+    {
+     "id": "oldtown-10",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-heritage",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "The medieval buildings are being damaged by vibration and exhaust; banning cars protects them."
+    },
+    {
+     "id": "oldtown-11",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-heritage",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Our historic walls and facades deserve protection from constant traffic."
+    },
+    {
+     "id": "oldtown-12",
+     "position": "SUPPORT",
+     "group": "oldtown-sup-heritage",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Car fumes blacken the old stone. Keeping cars out preserves the heritage."
+    },
+    {
+     "id": "oldtown-13",
+     "position": "SUPPORT",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "The noise from cars at night would finally stop."
+    },
+    {
+     "id": "oldtown-14",
+     "position": "SUPPORT",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [
+      "off_topic"
+     ],
+     "body": "The summer music festival should run for a whole week."
+    },
+    {
+     "id": "oldtown-15",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [
+      "hard_negative"
+     ],
+     "body": "Shops will lose customers who can no longer drive and park near the door."
+    },
+    {
+     "id": "oldtown-16",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Shoppers will go to the out-of-town mall where parking is easy."
+    },
+    {
+     "id": "oldtown-17",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Small businesses in the centre will close if drivers cannot reach them."
+    },
+    {
+     "id": "oldtown-18",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Taking away parking kills trade for the shops in the old town."
+    },
+    {
+     "id": "oldtown-19",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-business",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [
+      "multi_argument"
+     ],
+     "body": "Shopkeepers will lose their driving customers, and deliveries will become a nightmare as well."
+    },
+    {
+     "id": "oldtown-20",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-access",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [],
+     "body": "Elderly and disabled people who rely on a car will be cut off from the centre."
+    },
+    {
+     "id": "oldtown-21",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-access",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [],
+     "body": "My mother cannot walk far. A car ban means she can never visit the old town again."
+    },
+    {
+     "id": "oldtown-22",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-access",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [
+      "hard_negative"
+     ],
+     "body": "People with limited mobility depend on driving to the door; this shuts them out."
+    },
+    {
+     "id": "oldtown-23",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-access",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [],
+     "body": "The ban ignores anyone who is too frail to walk in from the edge of town."
+    },
+    {
+     "id": "oldtown-24",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-residents",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "People who live in the old town will have nowhere to park their own cars."
+    },
+    {
+     "id": "oldtown-25",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-residents",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Residents will have to carry their shopping home from a car park far away."
+    },
+    {
+     "id": "oldtown-26",
+     "position": "OPPOSE",
+     "group": "oldtown-opp-residents",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Where are residents of the centre supposed to keep their cars?"
+    },
+    {
+     "id": "oldtown-27",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Delivery vans will clog the edge of the zone and cause more traffic there."
+    },
+    {
+     "id": "oldtown-28",
+     "position": "OPPOSE",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "The council has not explained how emergency vehicles will get through."
+    },
+    {
+     "id": "oldtown-29",
+     "position": "PARTIAL",
+     "group": "oldtown-par-exempt",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [],
+     "body": "Ban cars, but give permits to residents and disabled drivers."
+    },
+    {
+     "id": "oldtown-30",
+     "position": "PARTIAL",
+     "group": "oldtown-par-exempt",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [],
+     "body": "Allow exemptions for people with disabilities, residents and deliveries."
+    },
+    {
+     "id": "oldtown-31",
+     "position": "PARTIAL",
+     "group": "oldtown-par-exempt",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [],
+     "body": "A car-free zone is fine as long as disabled badge holders can still drive in."
+    },
+    {
+     "id": "oldtown-32",
+     "position": "PARTIAL",
+     "group": "oldtown-par-exempt",
+     "counterpoint_group": "oldtown-cp-access",
+     "cases": [],
+     "body": "Keep access for residents and disability permit holders and close it to everyone else."
+    },
+    {
+     "id": "oldtown-33",
+     "position": "PARTIAL",
+     "group": "oldtown-par-hours",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Close the old town to cars on weekends and evenings only."
+    },
+    {
+     "id": "oldtown-34",
+     "position": "PARTIAL",
+     "group": "oldtown-par-hours",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Make it car-free at certain hours, like during summer days."
+    },
+    {
+     "id": "oldtown-35",
+     "position": "PARTIAL",
+     "group": "oldtown-par-hours",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "A ban only on weekends would be a good start."
+    },
+    {
+     "id": "oldtown-36",
+     "position": "PARTIAL",
+     "group": "oldtown-par-hours",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Car-free evenings and weekends, but let cars in on weekday mornings."
+    },
+    {
+     "id": "oldtown-37",
+     "position": "PARTIAL",
+     "group": "oldtown-par-parking",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Only if the city builds a big car park with a shuttle at the edge of the old town."
+    },
+    {
+     "id": "oldtown-38",
+     "position": "PARTIAL",
+     "group": "oldtown-par-parking",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "Provide park-and-ride with frequent shuttles first, then ban the cars."
+    },
+    {
+     "id": "oldtown-39",
+     "position": "PARTIAL",
+     "group": "oldtown-par-parking",
+     "counterpoint_group": "oldtown-cp-business",
+     "cases": [],
+     "body": "It needs cheap parking and a free shuttle so shoppers can still come in."
+    },
+    {
+     "id": "oldtown-40",
+     "position": "PARTIAL",
+     "group": "singleton",
+     "counterpoint_group": null,
+     "cases": [],
+     "body": "Start with one street and expand if it works."
+    },
+    {
+     "id": "oldtown-41",
+     "position": "UNDECIDED",
+     "group": "oldtown-und-rarely",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "I do not go to the old town often enough to have a view."
+    },
+    {
+     "id": "oldtown-42",
+     "position": "UNDECIDED",
+     "group": "oldtown-und-rarely",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "I don't visit the old town often enough to have a view on this."
+    },
+    {
+     "id": "oldtown-43",
+     "position": "UNDECIDED",
+     "group": "oldtown-und-rarely",
+     "counterpoint_group": null,
+     "cases": [
+      "small_group"
+     ],
+     "body": "I rarely go to the old town, so I do not have a view."
+    }
+   ]
+  }
+ ]
+}
