@@ -36,6 +36,10 @@ export function ReadingStack() {
         options={{ headerShown: true, title: "Pulse" }}
       />
       <Stack.Screen
+        name="perspectives/[perspectiveId]"
+        options={{ headerShown: true, title: "Perspective" }}
+      />
+      <Stack.Screen
         name="stories/[storyId]/opinions/index"
         options={{ headerShown: true, title: "Opinions" }}
       />
