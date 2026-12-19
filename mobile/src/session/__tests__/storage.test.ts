@@ -92,9 +92,12 @@ describe("refresh-token storage", () => {
 });
 
 describe("pending return routes", () => {
-  it.each(["/stories/42", "/stories/42/sources"])("accepts in-app route %s", (route) => {
-    expect(validatedPendingReturnRoute(route)).toBe(route);
-  });
+  it.each(["/stories/42", "/stories/42/sources", "/stories/42/opinions", "/stories/42/pulse"])(
+    "accepts in-app route %s",
+    (route) => {
+      expect(validatedPendingReturnRoute(route)).toBe(route);
+    },
+  );
 
   it.each([
     "https://evil.example/stories/1",
@@ -103,6 +106,8 @@ describe("pending return routes", () => {
     "/stories/../settings",
     "/stories/1%2F..",
     "/stories/0",
+    "/stories/0/pulse",
+    "/stories/1/pulse/x",
     "/stories/1?next=https://evil.example",
     "/sign-in",
     "/",
