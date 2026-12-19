@@ -1,6 +1,15 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 
-import type { Opinion, OpinionPage, Participation, Reply, ReplyPage } from "@/api/types";
+import type {
+  Opinion,
+  OpinionPage,
+  Participation,
+  PerspectiveDetail,
+  PerspectiveMemberPage,
+  PublishedOpinion,
+  Reply,
+  ReplyPage,
+} from "@/api/types";
 import { queryKeys } from "@/server-state/query";
 
 type OpinionPatch = {
@@ -37,7 +46,7 @@ function record(
   client.setQueryData<Confirmations>(key(accountId), (current) => ({ ...current, ...update }));
 }
 
-function patchOpinion(opinion: Opinion, patch: OpinionPatch): Opinion {
+function patchOpinion<T extends Opinion>(opinion: T, patch: OpinionPatch): T {
   if (opinion.state !== "PUBLISHED") return opinion;
   const mark = patch.represents;
   return {
@@ -52,12 +61,12 @@ function patchOpinion(opinion: Opinion, patch: OpinionPatch): Opinion {
   };
 }
 
-export function withConfirmedOpinion(
+export function withConfirmedOpinion<T extends Opinion>(
   client: QueryClient,
   accountId: string,
   mark: number,
-  opinion: Opinion,
-): Opinion {
+  opinion: T,
+): T {
   const data = client.getQueryData<Confirmations>(key(accountId));
   const report = data?.[`opinion:${opinion.id}:report`];
   const represents = data?.[`opinion:${opinion.id}:represent`];
@@ -87,8 +96,9 @@ export function applyConfirmedOpinion(
   patch: OpinionPatch,
 ) {
   record(client, accountId, "opinion", target.id, patch);
-  const patchMatching = (opinion: Opinion) =>
+  const patchMatching = <T extends Opinion>(opinion: T): T =>
     opinion.id === target.id ? patchOpinion(opinion, patch) : opinion;
+  const holds = (rows: readonly Opinion[]) => rows.some((row) => row.id === target.id);
   client.setQueryData<Opinion>(
     queryKeys.opinion(accountId, target.id),
     (opinion) => opinion && patchMatching(opinion),
@@ -102,6 +112,27 @@ export function applyConfirmedOpinion(
             pages: data.pages.map((page) => ({
               ...page,
               results: page.results.map(patchMatching),
+            })),
+          }
+        : data,
+  );
+  // Perspective representatives and member pages embed the same Opinion DTO (#99).
+  client.setQueriesData<PerspectiveDetail>(
+    { queryKey: queryKeys.perspectives(accountId) },
+    (data) =>
+      data && data.story_id === target.story_id && holds(data.representatives)
+        ? { ...data, representatives: data.representatives.map(patchMatching<PublishedOpinion>) }
+        : data,
+  );
+  client.setQueriesData<InfiniteData<PerspectiveMemberPage>>(
+    { queryKey: queryKeys.perspectiveMemberLists(accountId) },
+    (data) =>
+      data && data.pages.some((page) => holds(page.results))
+        ? {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              results: page.results.map(patchMatching<PublishedOpinion>),
             })),
           }
         : data,
