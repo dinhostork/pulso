@@ -43,16 +43,16 @@ export const queryKeys = {
     [...queryKeys.account(accountId), "participation", productId(storyId, "storyId")] as const,
   pulse: (accountId: string, storyId: string) =>
     [...queryKeys.account(accountId), "pulse", productId(storyId, "storyId")] as const,
+  /** Prefix of every cached Perspective detail of the account. */
+  perspectives: (accountId: string) => [...queryKeys.account(accountId), "perspective"] as const,
   perspective: (accountId: string, perspectiveId: string) =>
-    [
-      ...queryKeys.account(accountId),
-      "perspective",
-      productId(perspectiveId, "perspectiveId"),
-    ] as const,
+    [...queryKeys.perspectives(accountId), productId(perspectiveId, "perspectiveId")] as const,
+  /** Prefix of every cached Perspective member list of the account. */
+  perspectiveMemberLists: (accountId: string) =>
+    [...queryKeys.account(accountId), "perspective-members"] as const,
   perspectiveMembers: (accountId: string, perspectiveId: string) =>
     [
-      ...queryKeys.account(accountId),
-      "perspective-members",
+      ...queryKeys.perspectiveMemberLists(accountId),
       productId(perspectiveId, "perspectiveId"),
     ] as const,
   opinion: (accountId: string, opinionId: string) =>

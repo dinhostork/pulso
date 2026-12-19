@@ -46,6 +46,17 @@ export function storyOpinionComposeHref(storyId: string, action?: "delete"): Hre
   return `/stories/${storyId}/opinions/compose${action === "delete" ? "?action=delete" : ""}` as Href;
 }
 
+/** Route params arrive as strings; a Perspective link carries only its lineage ID. */
+export function parsePerspectiveId(value: unknown): string | null {
+  return isProductId(value) ? value : null;
+}
+
+/** A Perspective's details (#99): the lineage ID only, never the Story or a generation. */
+export function perspectiveHref(perspectiveId: string): Href {
+  if (!isProductId(perspectiveId)) throw new TypeError("invalid Perspective ID");
+  return `/perspectives/${perspectiveId}` as Href;
+}
+
 export function opinionHref(opinionId: string): Href {
   if (!isProductId(opinionId)) throw new TypeError("invalid Opinion ID");
   return `/opinions/${opinionId}` as Href;

@@ -17,7 +17,12 @@ import { ErrorState, LoadingState } from "@/components/StatusState";
 import { OpinionCard } from "@/features/opinions/OpinionCard";
 import { useStoryParticipation } from "@/features/opinions/useStoryOpinions";
 import { InvalidStoryLink, StoryLoadError } from "@/features/stories/StoryScreens";
-import { parseStoryId, storyOpinionComposeHref, storyOpinionsHref } from "@/navigation/routes";
+import {
+  parseStoryId,
+  perspectiveHref,
+  storyOpinionComposeHref,
+  storyOpinionsHref,
+} from "@/navigation/routes";
 import { useAccountId } from "@/session/SessionProvider";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
@@ -123,6 +128,14 @@ function PerspectiveRow({ item, mine }: { item: PerspectiveSummary; mine: boolea
       {item.representative ? <OpinionCard opinion={item.representative} variant="quote" /> : null}
       {item.has_counterpoint ? <AppText tone="muted">Has a counterpoint</AppText> : null}
       {mine ? <AppText variant="label">{OWN_MEMBERSHIP}</AppText> : null}
+      <Link
+        href={perspectiveHref(item.id)}
+        accessibilityRole="link"
+        accessibilityLabel={`Open Perspective: ${terms}`}
+        style={[styles.link, { color: colors.accent }]}
+      >
+        Open Perspective
+      </Link>
     </View>
   );
 }

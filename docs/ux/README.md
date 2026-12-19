@@ -355,6 +355,16 @@ It must never appear as if a specific user wrote the generated summary.
 
 Individual Opinions remain accessible so users can inspect the contributions behind the Perspective.
 
+### Phase 5 status
+
+Implemented in #99 at `/perspectives/{perspectiveId}`: the system key terms
+with "System label · not written by a person" (no generated title or
+explanation, D-2 = A), the position, "Grouped by Pulso from N Opinions", up to
+3 representative Opinions with the Phase 4 Represents me, report and reply
+controls, and every member Opinion. Recurring arguments and Represents me on
+the Perspective itself stay outside Phase 5. See the
+[Phase 5 interaction boundary](#phase-5-interaction-boundary).
+
 ### Related decisions
 
 - [ADR-0004 — AI Is Not a Source of Truth](../adr/0004-ai-is-not-a-source.md)
@@ -393,6 +403,15 @@ flowchart LR
 The goal is not to artificially force balance between every possible view.
 
 The goal is to prevent relevant disagreement from becoming structurally invisible.
+
+### Phase 5 status
+
+Implemented in #99. A Perspective's outgoing counterpoint is a card, "A view
+on the same point from people who {oppose / support / partly agree}", with the
+other Perspective's key terms and size; incoming relations appear under
+"Counterpoint of". Both open the other Perspective, and back returns to the
+first one where the reader left it. A Perspective without a counterpoint shows
+no card and no placeholder ([ADR-0018](../adr/0018-counterpoint-is-a-derived-relation.md)).
 
 ### Related decisions
 
@@ -842,7 +861,7 @@ rules are in the [Opinion Engine design](../architecture/opinion-engine.md).
   - "N Opinions not in a Perspective" with a link to the Phase 4 list filtered
     by that position (`/stories/{storyId}/opinions?position={POSITION}`);
   - the composer action.
-- `/perspectives/{perspectiveId}` (planned, #99) shows:
+- `/perspectives/{perspectiveId}` (implemented, #99) shows:
   - the system label;
   - "Grouped by Pulso from N Opinions";
   - up to 3 representative Opinions;
@@ -868,7 +887,7 @@ rules are in the [Opinion Engine design](../architecture/opinion-engine.md).
 The Pulse, the composer helper and the copy rows above that the Pulse uses
 (disclosure, fewer than 10 participants, no Perspectives yet, refreshing,
 system label, own membership) are implemented in #93. The Perspective
-detail rows (counterpoint card, Perspective changed) come with #99.
+detail rows (counterpoint card, Perspective changed) are implemented in #99.
 
 The Phase 4 restriction on "grouped with similar opinions" is lifted: grouping
 now exists. Perspective size is shown as "N Opinions", never as a share of the
