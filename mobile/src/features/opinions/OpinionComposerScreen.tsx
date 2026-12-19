@@ -335,6 +335,10 @@ function Composer({
             You have one Opinion per Story. Your position counts once, however much you write.
           </AppText>
           <AppText>Comment on the event, not on other people.</AppText>
+          <AppText tone="muted">
+            Your argument may be grouped with similar opinions to help represent the main
+            Perspectives in the community.
+          </AppText>
           <View
             accessibilityRole="radiogroup"
             testID="opinion-position-group"
