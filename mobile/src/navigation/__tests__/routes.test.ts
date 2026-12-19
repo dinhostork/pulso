@@ -1,6 +1,13 @@
 import { openPublisherUrl } from "@/navigation/external";
 import { tabBarHeight } from "@/navigation/ReadingTabs";
-import { parseStoryId, storyHref, storySourcesHref } from "@/navigation/routes";
+import {
+  parsePositionFilter,
+  parseStoryId,
+  storyHref,
+  storyOpinionsHref,
+  storyPulseHref,
+  storySourcesHref,
+} from "@/navigation/routes";
 
 jest.mock("expo-linking", () => ({ openURL: jest.fn(async () => true) }));
 
@@ -29,6 +36,23 @@ describe("parseStoryId", () => {
   it("builds relative in-app hrefs that carry only the Story ID", () => {
     expect(storyHref("7")).toBe("/stories/7");
     expect(storySourcesHref("7")).toBe("/stories/7/sources");
+    expect(storyPulseHref("7")).toBe("/stories/7/pulse");
+    expect(storyOpinionsHref("7")).toBe("/stories/7/opinions");
+    expect(storyOpinionsHref("7", "OPPOSE")).toBe("/stories/7/opinions?position=OPPOSE");
+  });
+
+  it("refuses a position filter outside the four positions", () => {
+    expect(() => storyOpinionsHref("7", "MAYBE" as never)).toThrow(TypeError);
+  });
+});
+
+describe("parsePositionFilter", () => {
+  it.each(["SUPPORT", "OPPOSE", "PARTIAL", "UNDECIDED"])("accepts %s", (value) => {
+    expect(parsePositionFilter(value)).toBe(value);
+  });
+
+  it.each([undefined, "", "support", "ALL", ["SUPPORT"], 1])("ignores %p", (value) => {
+    expect(parsePositionFilter(value)).toBeNull();
   });
 });
 
