@@ -499,7 +499,8 @@ Status: **API boundary implemented** (#89): strict decoders, typed read
 errors, account-prefixed `pulse`/`perspective`/`perspectiveMembers` keys, Pulse
 invalidation after own writes, and a member-page reset on
 `generation_changed` (see `mobile/README.md`, "Opinion Engine API boundary").
-The screens are #93 and #99.
+The screens are implemented: the Pulse (#93) and Perspective details with
+counterpoint navigation (#99).
 
 The Story detail keeps facts first. Its Discussion entrance opens
 `/stories/{storyId}/pulse`; Perspectives open `/perspectives/{perspectiveId}`.

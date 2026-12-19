@@ -139,6 +139,8 @@ src/
         index.tsx     Story details (#49)
         sources.tsx   Story sources (#49)
         pulse.tsx     the Story's Pulse (#93)
+      perspectives/
+        [perspectiveId].tsx  Perspective details and counterpoints (#99)
   components/         shared reading primitives: text, button, status states, source row, screen
   config/
     env.ts            public, build-time-inlined configuration (API base URL)
@@ -148,7 +150,7 @@ src/
     bookmarks/        shared bookmark mutation, Saved list query and screen (#50)
     impressions/      FeedImpression policy, qualifier, session adapter and queue (#51)
     opinions/         Opinion list, composer, threads, marks and reports (Phase 4)
-    perspectives/     the Pulse screen and query, Opinion Engine cache helpers (#89, #93)
+    perspectives/     the Pulse and Perspective screens and queries, Opinion Engine cache helpers (#89, #93, #99)
   navigation/         tab bar, stack, route parsing/hrefs and the external publisher seam
   server-state/       TanStack Query client, account-scoped keys and retry policy
   session/            credential storage, session controller, provider and session UI
@@ -906,6 +908,31 @@ position and argument only, without time, represents-me counts, replies,
 marks or report controls. The Pulse refetches on refocus and on
 pull-to-refresh, and an own publish, edit or delete invalidates it; it never
 polls, also while `UPDATING`. A failed refresh keeps the earlier figures.
+
+## Perspective
+
+Each Perspective on the Pulse has an **Open Perspective** link to
+`/perspectives/{id}` (#99). Back returns to the Pulse, and a cold deep link
+has Feed beneath it. The screen renders from one Perspective query plus member
+pages; it never reads an Opinion one by one.
+
+| State                        | What the reader sees                                                                                                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header                       | Key terms with “System label · not written by a person” (announced as a system label), the position, “Grouped by Pulso from N Opinions”.                                                                         |
+| Representatives              | Up to 3 Phase 4 Opinion rows: Represents me, report, edit/delete for the author and the replies link, exactly as on the Phase 4 list.                                                                            |
+| Members                      | Every eligible member, paginated in server order (similarity to the group). A 409 `generation_changed` on a later page silently restarts from the first page.                                                    |
+| Counterpoint                 | A card, “A view on the same point from people who {oppose / support / partly agree}”, with key terms and size; it announces the position it opens. No counterpoint: no card and no placeholder.                  |
+| Counterpoint of              | Links to the Perspectives whose counterpoint this one is.                                                                                                                                                        |
+| `UPDATING`                   | “Updating Perspectives…” above the previous details.                                                                                                                                                             |
+| Viewer                       | “Your Opinion is in this Perspective.” when the server says so.                                                                                                                                                  |
+| `perspective_changed`        | “This Perspective changed as new Opinions arrived.” with “Back to the Pulse” when the device knows the Story (from the Pulse or a Perspective it already read), else “Go to Feed”. No earlier details are shown. |
+| Not found, archived, failure | “Perspective not found”; the Story unavailable screen (410); a retry. A failed refresh keeps the earlier details.                                                                                                |
+
+Opening a counterpoint pushes a new screen, so back returns to the first
+Perspective with its loaded pages and scroll position. Reads run on open and
+on pull-to-refresh, which reloads the details and restarts the members; there
+is no polling. Confirmed marks and reports update the same Opinion in the
+representatives and the member pages (`applyConfirmedOpinion`).
 
 ## Discussion
 
