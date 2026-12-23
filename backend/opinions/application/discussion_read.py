@@ -21,6 +21,8 @@ REPLY_SCOPE = "opinions.replies.created-asc.v1"
 OPINION_ORDER = "opinion_created_desc_v1"
 REPLY_ORDER = "reply_created_asc_v1"
 _MAX_PK = 2**63 - 1
+# Never loaded with an author: only the display name is public.
+PRIVATE_AUTHOR_FIELDS = ("password", "username", "email", "first_name", "last_name")
 
 
 @dataclass(frozen=True)
@@ -114,13 +116,7 @@ def opinion_rows(story_id, position: PositionValue | None):
         query = query.filter(state=ContentState.PUBLISHED, position=position)
     return (
         query.select_related("author")
-        .defer(
-            "author__password",
-            "author__username",
-            "author__email",
-            "author__first_name",
-            "author__last_name",
-        )
+        .defer(*(f"author__{name}" for name in PRIVATE_AUTHOR_FIELDS))
         .order_by("-created_at", "-pk")
     )
 
@@ -221,13 +217,7 @@ def list_opinion_replies(*, opinion_id, viewer_id, cursor=None, limit=20):
             query = query.filter(_past(last, newest_first=False))
         rows = list(
             query.select_related("author")
-            .defer(
-                "author__password",
-                "author__username",
-                "author__email",
-                "author__first_name",
-                "author__last_name",
-            )
+            .defer(*(f"author__{name}" for name in PRIVATE_AUTHOR_FIELDS))
             .order_by("created_at", "pk")[: limit + 1]
         )
         next_cursor = None

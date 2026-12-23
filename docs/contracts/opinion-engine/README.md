@@ -1,7 +1,7 @@
 # Phase 5 contract fixtures
 
-These examples are proposed wire contracts for #85 and its consumers (#87,
-#89, #93, #98, #99), not live data. Identifiers are decimal strings,
+These examples are the wire contracts of the Opinion Engine (#85), served by
+#87 and #98 and read by #89, #93 and #99. They are not live data. Identifiers are decimal strings,
 timestamps are RFC 3339 UTC, cursors are opaque or null, and errors use the
 shared private envelope. Embedded Opinions use the Phase 4 Opinion DTO
 unchanged (see [Opinion Core contracts](../opinion-core/README.md)). For the
@@ -14,7 +14,7 @@ rules behind each field, see the [Opinion Engine design](../../architecture/opin
 | `pulse-small.json` | 7 participants: counts only, `percent` null, one Perspective |
 | `pulse-updating.json` | A Story whose discussion is being refreshed: the previous generation is served as `UPDATING` |
 | `pulse-empty.json` | No participants and no generation |
-| `perspective.json` | Perspective detail with representatives, a counterpoint and an incoming counterpoint |
+| `perspective.json` | Perspective detail with representatives and a mutual counterpoint, listed once |
 | `perspective-viewer-b.json` | The same Perspective for another account |
 | `perspective-members.json` | A member page ordered by similarity to the group |
 | `errors.json` | `perspective_not_found`, `perspective_changed`, `generation_changed` |
@@ -27,8 +27,8 @@ rules behind each field, see the [Opinion Engine design](../../architecture/opin
 | Perspective `id` | `PerspectiveLineage` ID: stable across generations while the group keeps at least half its members (Jaccard ≥ 0.5) |
 | `label_terms`, `label_kind` | System key terms of the Perspective; never written by a person and never a quotation |
 | `member_count`, `unassigned_count` | Live counts of eligible memberships: Opinion `PUBLISHED` and membership revision equal to the Opinion revision |
-| `representative(s)` | Members ranked by semantic centrality when the generation was built; never by marks, replies or recency |
-| `counterpoint`, `counterpoint_of` | `PerspectiveRelation(kind=COUNTERPOINT)` of the current generation, outgoing and incoming |
+| `representative(s)` | Members ranked by semantic centrality when the generation was built; never by marks, replies or recency. One that is no longer eligible is left out, not replaced, so there can be fewer than 3 or none |
+| `counterpoint`, `counterpoint_of` | `PerspectiveRelation(kind=COUNTERPOINT)` of the current generation, outgoing and incoming; both ends visible. `counterpoint_of` leaves out the Perspective already in `counterpoint` |
 | `viewer` | The viewer's own Position and Perspective membership; private to the response |
 
 For each position, the listed member counts plus `unassigned_count` equal the

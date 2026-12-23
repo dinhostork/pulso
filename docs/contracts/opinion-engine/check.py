@@ -95,7 +95,8 @@ def check_pulse(pulse):
 
 def check_perspective(perspective):
     check_summary(perspective, perspective["position"])
-    assert 0 < len(perspective["representatives"]) <= 3
+    # Fewer than stored, even none, while removed ones wait for a refresh.
+    assert len(perspective["representatives"]) <= 3
     for opinion in perspective["representatives"]:
         assert opinion["state"] == "PUBLISHED" and opinion["position"] == perspective["position"]
     related = [perspective["counterpoint"], *perspective["counterpoint_of"]]
@@ -105,6 +106,8 @@ def check_perspective(perspective):
         assert "UNDECIDED" not in (item["position"], perspective["position"])
         check_summary(item, item["position"])
     assert len(perspective["counterpoint_of"]) <= 3
+    ids = [item["id"] for item in filter(None, related)]
+    assert len(ids) == len(set(ids)), "a related Perspective is listed once"
 
 
 def main():

@@ -52,7 +52,8 @@ def test_moderation_removal_suspends_and_restore_counts_again(discussion):
     remove_content(kind="opinion", target_id=opinions[0].pk, reason="spam", actor=operator)
     assert counts(story, users[1]) == (11, [4, 4, 2, 1])
     assert pulse_for_viewer(story_id=story.pk, viewer_id=users[0].pk)["viewer"] == {
-        "position": "SUPPORT"
+        "position": "SUPPORT",
+        "perspective_id": None,
     }
 
     restore_content(kind="opinion", target_id=opinions[0].pk, reason="appeal", actor=operator)
@@ -66,7 +67,8 @@ def test_deleting_an_opinion_withdraws_its_position(discussion):
 
     assert counts(story, users[0]) == (11, [5, 3, 2, 1])
     assert pulse_for_viewer(story_id=story.pk, viewer_id=users[5].pk)["viewer"] == {
-        "position": None
+        "position": None,
+        "perspective_id": None,
     }
 
 
