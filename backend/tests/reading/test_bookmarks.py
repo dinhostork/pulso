@@ -227,30 +227,34 @@ def test_bookmark_operations_do_not_change_article_or_raw_provenance(users, make
 
 @pytest.mark.django_db(transaction=True)
 def test_initial_migration_preserves_populated_accounts_news_and_provenance(make_story):
-    executor = MigrationExecutor(connection)
-    executor.migrate([("reading", None)])
-    user = get_user_model().objects.create_user(username="migration-reader")
-    story, article = make_story(60)
-    before = {
-        "user": (user.pk, user.username),
-        "story": (story.pk, story.status),
-        "article": (article.pk, article.raw_article_id),
-        "raw": tuple(RawArticle.objects.values_list("pk", "payload_hash")),
-    }
+    try:
+        executor = MigrationExecutor(connection)
+        executor.migrate([("reading", None)])
+        user = get_user_model().objects.create_user(username="migration-reader")
+        story, article = make_story(60)
+        before = {
+            "user": (user.pk, user.username),
+            "story": (story.pk, story.status),
+            "article": (article.pk, article.raw_article_id),
+            "raw": tuple(RawArticle.objects.values_list("pk", "payload_hash")),
+        }
 
-    executor = MigrationExecutor(connection)
-    executor.migrate([("reading", "0001_initial")])
+        executor = MigrationExecutor(connection)
+        executor.migrate([("reading", "0001_initial")])
 
-    assert (
-        tuple(get_user_model().objects.filter(pk=user.pk).values_list("pk", "username").get())
-        == before["user"]
-    )
-    assert (
-        tuple(Story.objects.filter(pk=story.pk).values_list("pk", "status").get())
-        == before["story"]
-    )
-    assert (
-        tuple(Article.objects.filter(pk=article.pk).values_list("pk", "raw_article_id").get())
-        == before["article"]
-    )
-    assert tuple(RawArticle.objects.values_list("pk", "payload_hash")) == before["raw"]
+        assert (
+            tuple(get_user_model().objects.filter(pk=user.pk).values_list("pk", "username").get())
+            == before["user"]
+        )
+        assert (
+            tuple(Story.objects.filter(pk=story.pk).values_list("pk", "status").get())
+            == before["story"]
+        )
+        assert (
+            tuple(Article.objects.filter(pk=article.pk).values_list("pk", "raw_article_id").get())
+            == before["article"]
+        )
+        assert tuple(RawArticle.objects.values_list("pk", "payload_hash")) == before["raw"]
+    finally:
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes("reading"))
