@@ -11,7 +11,9 @@ from pgvector.django import VectorField
 
 from semantic.ports import MAX_EMBEDDING_DIMENSION, MAX_MODEL_KEY_LENGTH
 
+from .domain.labels import MAX_LABEL_TERMS
 from .domain.lifecycle import ContentState, PositionEventKind, PositionState, PositionValue
+from .domain.representatives import MAX_REPRESENTATIVES
 from .domain.text import MAX_DISCUSSION_TEXT
 
 
@@ -311,8 +313,6 @@ class RelationKind(models.TextChoices):
 
 _SIGNATURE = r"^[0-9a-f]{64}$"
 MAX_REFRESH_ERROR_LENGTH = 512
-MAX_LABEL_TERMS = 4
-MAX_REPRESENTATIVES = 3
 
 
 def _nonempty(field, name):
