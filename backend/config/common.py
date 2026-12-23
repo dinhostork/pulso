@@ -272,11 +272,22 @@ OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION = 5
 # Minimum centroid similarity for a counterpoint. None until #96 calibrates it
 # on the evaluation corpus: no counterpoint is linked while it is None.
 OPINIONS_COUNTERPOINT_MIN_SIMILARITY = None
-# Discussion refresh dispatch (#90). Like NEWS_STORY_PROCESSING_ENABLED, the
-# flag gates only the after-commit dispatch to the broker: write paths always
-# mark DiscussionState STALE. An environment option in config/settings.py
-# (default off); tests pin it off.
+# Discussion refresh (#90, #94). Like NEWS_STORY_PROCESSING_ENABLED, the flag
+# gates only the automatic entry points, the after-commit dispatch and the
+# reconciliation Beat entry: write paths always mark DiscussionState STALE. An
+# environment option in config/settings.py (default off); tests pin it off.
 OPINIONS_DISCUSSION_REFRESH_ENABLED = False
+# Opinion embeddings (#94): a `semantic.providers` name, without options, as
+# for NEWS_EMBEDDING_PROVIDER. The input is the stored body, unchanged.
+OPINIONS_EMBEDDING_PROVIDER = "local"
+OPINIONS_EMBEDDING_MAX_BATCH = 32
+# Reconciliation sweep (#94): every interval, dispatch at most one batch of
+# discussions left STALE or FAILED for this long, discussions with no state
+# row, and CURRENT ones built with other generation keys.
+OPINIONS_DISCUSSION_RECONCILE_INTERVAL_SECONDS = 300
+OPINIONS_DISCUSSION_RECONCILE_STALE_SECONDS = 120
+OPINIONS_DISCUSSION_RECONCILE_FAILED_SECONDS = 1800
+OPINIONS_DISCUSSION_RECONCILE_BATCH = 200
 
 # Structured operational logging (issue #20). Only the `pulso` tree is
 # configured: Django's and Celery's own loggers keep their default behavior,

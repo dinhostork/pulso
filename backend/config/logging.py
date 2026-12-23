@@ -124,6 +124,11 @@ SAFE_FIELDS = (
     "reports_filed_count",
     "bookmarks_count",
     "impressions_count",
+    # Discussion refresh (#94): counts and configuration keys, never identifiers.
+    "clustering_key",
+    "embedded_count",
+    "group_count",
+    "unassigned_count",
     # Retention.
     "deleted",
     "retention_days",
