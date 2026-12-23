@@ -254,9 +254,9 @@ NEWS_RUN_RETENTION_DAYS = 30
 READING_IMPRESSION_RETENTION_DAYS = 30
 
 # Opinion Engine (#88; docs/architecture/opinion-engine.md "Settings"). Fixed
-# application constants, not environment variables. Changing a grouping or
-# labelling bound changes `clustering_key`/`labeler_key`, so every discussion
-# rebuilds without a migration.
+# application constants, not environment variables. Changing a grouping,
+# counterpoint or labelling bound changes `clustering_key`/`labeler_key`, so
+# every discussion rebuilds without a migration.
 OPINIONS_PULSE_MIN_PARTICIPANTS = 10
 OPINIONS_PERSPECTIVE_MIN_MEMBERS = 3
 OPINIONS_PERSPECTIVE_LINEAGE_MIN_JACCARD = 0.5
@@ -269,9 +269,10 @@ OPINIONS_GROUPING_MAX_DISTANCE = 0.24
 OPINIONS_GENERATIONS_RETAINED = 2
 OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS = 20
 OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION = 5
-# Minimum centroid similarity for a counterpoint. None until #96 calibrates it
-# on the evaluation corpus: no counterpoint is linked while it is None.
-OPINIONS_COUNTERPOINT_MIN_SIMILARITY = None
+# Minimum centroid similarity for a counterpoint, which also needs mutual choice.
+# Calibrated on the synthetic Opinion corpus (#96; docs/architecture/
+# opinion-engine.md "Counterpoints").
+OPINIONS_COUNTERPOINT_MIN_SIMILARITY = 0.84
 # Discussion refresh (#90, #94). Like NEWS_STORY_PROCESSING_ENABLED, the flag
 # gates only the automatic entry points, the after-commit dispatch and the
 # reconciliation Beat entry: write paths always mark DiscussionState STALE. An

@@ -81,7 +81,7 @@ def test_a_story_with_only_deleted_opinions_and_no_state_is_not_selected(discuss
     assert reconciliation_candidates() == []
 
 
-@pytest.mark.parametrize("change", ["model", "clustering", "labeler"])
+@pytest.mark.parametrize("change", ["model", "clustering", "counterpoint", "labeler"])
 def test_a_current_discussion_built_with_other_keys_is_selected_until_rebuilt(
     discuss, change, settings, monkeypatch
 ):
@@ -90,6 +90,8 @@ def test_a_current_discussion_built_with_other_keys_is_selected_until_rebuilt(
     assert reconciliation_candidates() == []
     if change == "clustering":
         settings.OPINIONS_GROUPING_MAX_DISTANCE = 0.2
+    elif change == "counterpoint":
+        settings.OPINIONS_COUNTERPOINT_MIN_SIMILARITY = 0.9
     elif change == "labeler":
         monkeypatch.setattr("opinions.domain.labels.KeyTermLabeler.key", "other@1")
     else:
