@@ -150,7 +150,7 @@ def test_generation_rows_are_coherent(bridge):
     state = state_of(story)
     keys = GenerationKeys(generation.model_key, generation.clustering_key, generation.labeler_key)
     rows = Opinion.objects.filter(story=story).values_list("pk", "revision", "position")
-    assert generation.is_current and generation.labeler_key == "none@0"
+    assert generation.is_current and generation.labeler_key == "keyterms:ctfidf@1"
     assert generation.input_signature == state.input_signature == input_signature(rows, keys)
     assert (state.refresh_state, state.refresh_error, state.attempts) == ("CURRENT", "", 0)
     assert state.refreshed_at is not None
@@ -162,7 +162,7 @@ def test_generation_rows_are_coherent(bridge):
     assert {m.opinion_id for m in members} == {opinion.pk for opinion in opinions}
     for member in members.select_related("perspective"):
         member.clean()
-        assert member.representative_rank is None and member.opinion_revision == 1
+        assert member.opinion_revision == 1
 
 
 def test_repeating_the_task_is_a_noop(bridge):
@@ -281,7 +281,7 @@ def test_removed_opinions_are_not_eligible(bridge):
 def test_a_changed_generation_key_rebuilds_a_current_discussion(bridge, monkeypatch):
     story, _ = bridge
     refresh_discussion(story.pk)
-    monkeypatch.setattr("opinions.application.embeddings.LABELER_KEY", "other@1")
+    monkeypatch.setattr("opinions.domain.labels.KeyTermLabeler.key", "other@1")
     result = refresh_discussion(story.pk)
     assert (result.outcome, result.embedded_count) == ("current", 0)
     current = DiscussionGeneration.objects.get(story=story, is_current=True)
@@ -512,6 +512,7 @@ def test_the_log_record_has_counts_and_keys_but_no_ids_or_content(bridge, caplog
         "embedded_count": 4,
         "group_count": 1,
         "unassigned_count": 1,
+        "unlabelled_count": 0,
         "model_key": configured_provider().identity.model_key,
         "clustering_key": grouping_parameters().clustering_key,
     }

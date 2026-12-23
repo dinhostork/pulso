@@ -2023,7 +2023,9 @@ coalescing countdown. If the broker is down, the write still succeeds, a
 it embeds new or edited Opinions, groups them and replaces the current
 generation in one transaction. Repeated and concurrent tasks are safe. If an
 Opinion changes meanwhile, the run is discarded and queued again. Replies are
-never an input. Labels (#95) and counterpoints (#96) are not built yet.
+never an input. Each Perspective gets 2–4 English key terms, or none when its
+members share fewer than two, and up to 3 representative Opinions chosen by
+similarity alone (#95). Counterpoints (#96) are not built yet.
 
 With `OPINIONS_DISCUSSION_REFRESH_ENABLED=true`, Beat also runs
 `opinions.reconcile_discussions` every 5 minutes. It dispatches up to 200
