@@ -1390,7 +1390,7 @@ harmless diagnostic task; it introduces no product task.
 | `NEWS_INGESTION_ENABLED` | Optional, defaults to `true`; gates the three News Beat entries (see [Worker and Beat](#worker-and-beat)) |
 | `NEWS_POLL_DISPATCH_INTERVAL_SECONDS` | Optional, defaults to `300`; positive integer interval for `news-poll-due-endpoints` |
 | `NEWS_STORY_PROCESSING_ENABLED` | Optional, defaults to `false`; enables after-commit Story task dispatch and the `news-story-reconcile` Beat entry (see [Story processing](#story-processing)) |
-| `OPINIONS_DISCUSSION_REFRESH_ENABLED` | Optional, defaults to `false`; enables the after-commit `opinions.refresh_discussion` dispatch from participation writes (see [Discussion refresh hooks](#discussion-refresh-hooks-90)) |
+| `OPINIONS_DISCUSSION_REFRESH_ENABLED` | Optional, defaults to `false`; enables the after-commit `opinions.refresh_discussion` dispatch from participation writes and the `opinions-discussion-reconcile` Beat entry (see [Discussion refresh](#discussion-refresh-94)) |
 
 `REDIS_PORT` defaults to **6399** on the host to avoid colliding with a
 locally installed Redis on 6379; Compose always uses `redis:6379` between
@@ -1471,8 +1471,9 @@ Ordinary `pytest` runs are independent of a running worker: `tests/test_diagnost
 and `tests/news/test_tasks.py` call the task adapters with `.apply()`
 (synchronous, in-process, no broker). The real-broker checks live in
 `tests/test_celery_smoke.py` (diagnostic ping),
-`tests/news/test_news_celery_smoke.py` (News ingestion), and
-`tests/news/test_story_celery_smoke.py` (Story processing and refresh), all marked
+`tests/news/test_news_celery_smoke.py` (News ingestion),
+`tests/news/test_story_celery_smoke.py` (Story processing and refresh), and
+`tests/opinions/test_discussion_celery_smoke.py` (discussion refresh), all marked
 `celery_smoke` and excluded from the default run through `pyproject.toml`'s
 `addopts`. They require a separately running worker consuming the same Redis
 instance used by `config.settings_test` (logical DB 1, isolated from
@@ -1524,8 +1525,9 @@ this transport test complements the recorded-vector corpus quality gate.
 
 Beat is profile-gated (`profiles: ["beat"]`) and its diagnostic schedule is
 disabled unless explicitly enabled; neither runs during normal startup. The
-News and Story schedules have their own flags (`NEWS_INGESTION_ENABLED`,
-`NEWS_STORY_PROCESSING_ENABLED`). To verify the diagnostic schedule locally:
+News, Story and discussion schedules have their own flags
+(`NEWS_INGESTION_ENABLED`, `NEWS_STORY_PROCESSING_ENABLED`,
+`OPINIONS_DISCUSSION_REFRESH_ENABLED`). To verify the diagnostic schedule locally:
 
 ```bash
 docker compose --env-file backend/.env up -d worker
@@ -2012,9 +2014,31 @@ and no-op edits change nothing here.
 When `OPINIONS_DISCUSSION_REFRESH_ENABLED=true`, each such transaction queues
 one `opinions.refresh_discussion` task per Story after commit, with a 20 s
 coalescing countdown. If the broker is down, the write still succeeds, a
-`dispatch_failed` record is logged, and the Story stays `STALE`. Until #94
-the task only logs `not_implemented`. Details:
+`dispatch_failed` record is logged, and the Story stays `STALE`. Details:
 [Opinion Engine — Write-path hooks](../docs/architecture/opinion-engine.md#write-path-hooks-90).
+
+### Discussion refresh (#94)
+
+`opinions.refresh_discussion` rebuilds one Story's Perspectives in the worker:
+it embeds new or edited Opinions, groups them and replaces the current
+generation in one transaction. Repeated and concurrent tasks are safe. If an
+Opinion changes meanwhile, the run is discarded and queued again. Replies are
+never an input. Labels (#95) and counterpoints (#96) are not built yet.
+
+With `OPINIONS_DISCUSSION_REFRESH_ENABLED=true`, Beat also runs
+`opinions.reconcile_discussions` every 5 minutes. It dispatches up to 200
+discussions: `STALE` for 2 minutes, `FAILED` for 30 minutes, discussed before
+#90, or built with other model, grouping or label settings. After enabling the
+flag on existing data, or changing one of those settings, no command is needed.
+
+A failure leaves the previous Perspectives in place and records `FAILED` with
+`provider_failed` or `refresh_failed`. The provider is
+`OPINIONS_EMBEDDING_PROVIDER = "local"`, so the worker needs the optional
+`embeddings` group and the one-off download described in
+[Story embeddings](#story-embeddings). `docker-compose.yml` does not pass this
+flag to its services and the image does not install the group, so run the
+backend, worker and Beat outside Compose to use the refresh. Details:
+[Opinion Engine — Refresh task](../docs/architecture/opinion-engine.md#refresh-task-94).
 
 
 ## Moderation runbook

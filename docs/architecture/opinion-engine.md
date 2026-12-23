@@ -85,19 +85,24 @@ influences Feed ordering (ADR-0008).
 
 ## Discussion state (#90, #94)
 
+Status: **implemented** (#90 marks, #94 refreshes).
+
 ```mermaid
 stateDiagram-v2
     [*] --> STALE: first hooked write
     STALE --> CURRENT: generation persisted with an unchanged signature
     STALE --> STALE: signature changed during the refresh
     STALE --> FAILED: provider or refresh failure
-    FAILED --> STALE: hooked write, sweep or operator refresh
+    FAILED --> CURRENT: a later refresh succeeds
+    FAILED --> STALE: hooked write
     CURRENT --> STALE: hooked write
+    CURRENT --> CURRENT: rebuilt with new generation keys
 ```
 
 `DiscussionState` holds one row per Story: `refresh_state`, `input_signature`,
 `refresh_error` (`provider_failed` or `refresh_failed`), `attempts`,
-`refreshed_at` and `updated_at`. Readers of a `STALE` or `FAILED` Story get the
+`refreshed_at` and `updated_at`. `attempts` counts consecutive failures and
+returns to 0 on success. Readers of a `STALE` or `FAILED` Story get the
 last current generation labelled `UPDATING`. A Story with eligible Opinions
 but no generation yet is also `UPDATING`, with empty lists.
 
@@ -154,8 +159,7 @@ caught and logged as `outcome=dispatch_failed`, and the committed write stands.
 The row stays `STALE` for the sweep (#94). The dispatch is gated by
 `OPINIONS_DISCUSSION_REFRESH_ENABLED` (environment, default `false`, fixed
 `false` in test settings), as `NEWS_STORY_PROCESSING_ENABLED` gates Story
-dispatch. The mark itself always happens. Until #94, the task is a stub that
-logs `outcome=not_implemented`.
+dispatch. The mark itself always happens.
 
 The upsert is an `INSERT … ON CONFLICT (story_id) DO UPDATE` and requires a
 caller-owned transaction.
@@ -178,39 +182,86 @@ Opinion that is no longer `PUBLISHED` or `REMOVED` with the same revision
 
 ## Refresh task (#94)
 
+Status: **implemented** (#94) in `opinions/application/discussion_refresh.py`
+and `discussion_reconcile.py`, with Celery adapters in `opinions/tasks.py`.
+Until #95 `labeler_key` is `none@0` and labels and ranks are empty; until #96
+no relation is written.
+
 `opinions.refresh_discussion(story_id)`:
 
-1. Skip unless the Story is `ACTIVE` and the state is `STALE` or `FAILED`.
+1. Skip unless the Story is available for participation (`ACTIVE`, with
+   members). A Story with no state row gets a `STALE` one.
 2. Snapshot in `REPEATABLE READ READ ONLY`: eligible Opinions
    `(id, revision, position, body)`, their embeddings for the configured
    `model_key`, and the current generation's memberships for lineage. Compute
-   signature S.
+   signature S. Stop with `noop` if the state is `CURRENT` and the current
+   generation has signature S. A `CURRENT` state built with other keys is
+   rebuilt.
 3. Embed missing or outdated revisions in batches of at most 32, outside any
    transaction. Persist each batch in a short transaction holding
    DiscussionState `FOR UPDATE`, re-reading each Opinion's state and revision
-   and skipping any that changed.
-4. Pure domain work: topic correction, grouping per partition, lineage
-   mapping, labels, representatives, counterpoints.
+   and skipping any that changed. The input is the stored body, unchanged.
+4. Pure domain work on the vectors as stored: topic correction, grouping per
+   partition, lineage mapping, labels, representatives, counterpoints. A
+   previous Perspective whose every membership was purged can match nothing;
+   it is left out of the mapping and its lineage retires.
 5. Persist in one transaction holding DiscussionState `FOR UPDATE`. Recompute
-   the signature of the committed eligible set. If it differs from S, leave
-   `STALE` and re-dispatch. Otherwise insert the generation and its rows, flip
-   `is_current`, retire unclaimed lineages, delete generations beyond
+   the signature of the committed eligible set. If another run already covers
+   that set, stop with `noop`. If it differs from S, or the current generation
+   is no longer the one read in step 2, leave `STALE` and re-dispatch.
+   Otherwise insert the generation and its rows, flip `is_current`, retire
+   unclaimed lineages, delete generations beyond
    `OPINIONS_GENERATIONS_RETAINED`, and set `CURRENT` with S.
+
+The generation is compared as well as the signature because removing and then
+restoring an Opinion returns to an earlier signature. A slow refresh could
+otherwise replace a newer generation using lineages it read before it existed.
 
 Dispatch is coalesced with `countdown = OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS`.
 A `CURRENT` state with an equal signature makes the task a no-op, so
-duplicate tasks are harmless under `ACKS_LATE`. Beat entry
-`opinions-discussion-reconcile` runs every 5 minutes and dispatches `STALE`
-states idle for 2 minutes and `FAILED` states idle for 30 minutes, bounded
-per run.
+duplicate tasks are harmless under `ACKS_LATE`. The task has its own time
+limits (180 s soft, 210 s hard), because the first refresh of a large
+discussion embeds every Opinion; stored batches survive a timeout.
+
+### Reconciliation sweep
+
+Beat entry `opinions-discussion-reconcile` (task
+`opinions.reconcile_discussions`) runs every 5 minutes while
+`OPINIONS_DISCUSSION_REFRESH_ENABLED` is on. For `ACTIVE` Stories it
+dispatches at most `OPINIONS_DISCUSSION_RECONCILE_BATCH` refreshes per run, in
+this order:
+
+1. `STALE` states idle for 2 minutes and `FAILED` states idle for 30 minutes,
+   longest idle first;
+2. Stories with a `PUBLISHED` Opinion and no state row, discussed before the
+   write hooks (#90) existed;
+3. `CURRENT` states whose generation was built with another `model_key`,
+   `clustering_key` or `labeler_key`. This is what rebuilds every discussion
+   after a parameter changes.
+
+The sweep writes nothing. Its tasks expire after one interval, so they do not
+pile up while no worker is consuming.
+
+### Cost
+
+A refresh of 1,000 Opinions in one partition with 384-dimensional vectors
+already stored took under 2 s locally; the test ceiling is 10 s.
+
+Pruning one generation took 17 ms with 5,000 Stories of 4 generations and
+200,000 relations (synthetic rows, local PostgreSQL). About 9 ms of it is the
+sequential scan for `perspectiverelation.generation`, the only cascade without
+an index. No index is added now; measure again if relations reach the millions.
 
 ## Failure and retry (#94)
+
+Status: **implemented** (#94). Celery never retries a refresh; the sweep does.
 
 | Failure | Result |
 | --- | --- |
 | Provider missing, weights absent or provider error | `FAILED`, `refresh_error = provider_failed`, `attempts + 1`; previous generation remains current |
 | Any other exception | `FAILED`, `refresh_error = refresh_failed`, `attempts + 1` |
 | Signature changed before persisting | Stays `STALE`, re-dispatched |
+| Failure after the input changed or another run covered it | Not recorded: the newer write or run decides the state |
 | Worker lost mid-refresh | Nothing partial is visible; the sweep re-dispatches |
 
 ## Grouping (#91, #92)
@@ -329,8 +380,8 @@ arguments of a later phase), not a looser threshold.
 
 ## Generations and lineage (#88, #92, #94)
 
-Lineage mapping is **implemented** (#92) in `group_opinions`; writing
-lineages and retirements is #94. It considers candidate pairs (new group, previous Perspective of
+Status: **implemented**: lineage mapping (#92) in `group_opinions`, writing
+lineages and retirements (#94) in the refresh. The mapping considers candidate pairs (new group, previous Perspective of
 the same position) with Jaccard ≥ `OPINIONS_PERSPECTIVE_LINEAGE_MIN_JACCARD`
 (0.5). Pairs are assigned greedily by Jaccard descending, then previous
 lineage ID ascending, then the new group's smallest Opinion ID. Unmatched
@@ -420,8 +471,7 @@ in `tests/opinions/test_engine_schema.py`):
 Foreign keys have no index of their own. Each one either leads a listed
 constraint or index, or is never searched. The exception is
 `perspectiverelation.generation`: deleting a generation finds its relations
-without an index. #94, which prunes generations, measures that cascade before
-any index is added.
+without an index. #94 measured that cascade (see [Cost](#cost)) and added none.
 
 The three cross-row rules above are model guards (`clean()`, called from
 `save()`) on `Perspective` and `OpinionPerspective`. Bulk writes bypass them,
@@ -443,11 +493,17 @@ Status: **implemented** (#88), as constants in `config/common.py`.
 | `OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS` | 20 | Coalescing countdown for refresh dispatch |
 | `OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION` | 5 | Perspectives listed per position in the Pulse |
 | `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | `None` until #96 calibrates it | Minimum centroid similarity for a counterpoint; no counterpoint is linked while it is `None` |
-| `OPINIONS_DISCUSSION_REFRESH_ENABLED` (#90) | `false` | Environment option in `config/settings.py`; fixed `false` in test settings. Gates only the after-commit refresh dispatch |
+| `OPINIONS_DISCUSSION_REFRESH_ENABLED` (#90, #94) | `false` | Environment option in `config/settings.py`; fixed `false` in test settings. Gates only the after-commit refresh dispatch and the sweep's Beat entry |
+| `OPINIONS_EMBEDDING_PROVIDER` (#94) | `"local"` | A `semantic.providers` name; `deterministic` in test settings |
+| `OPINIONS_EMBEDDING_MAX_BATCH` (#94) | 32 | Texts per provider call, and vectors per write transaction |
+| `OPINIONS_DISCUSSION_RECONCILE_INTERVAL_SECONDS` (#94) | 300 | Sweep interval and expiry of its tasks |
+| `OPINIONS_DISCUSSION_RECONCILE_STALE_SECONDS` (#94) | 120 | Idle time before a `STALE` state is swept |
+| `OPINIONS_DISCUSSION_RECONCILE_FAILED_SECONDS` (#94) | 1800 | Idle time before a `FAILED` state is swept |
+| `OPINIONS_DISCUSSION_RECONCILE_BATCH` (#94) | 200 | Refreshes dispatched per sweep |
 
 Changing a grouping or labelling parameter changes `clustering_key` or
-`labeler_key`. The signature then differs, and every discussion rebuilds
-without a migration.
+`labeler_key`. The signature then differs, and the sweep rebuilds every
+discussion without a migration.
 
 ## API and DTOs (#87, #98)
 
@@ -556,8 +612,14 @@ Write-path hooks (#90) log after commit:
 - `operation=discussion_dispatch` with `outcome=dispatch_failed` and
   `exception_class` when the broker refuses the refresh.
 
-The stub task logs `operation=discussion_refresh` with
-`outcome=not_implemented`.
+The refresh and its sweep (#94) log one record per run:
+- `operation=discussion_refresh`, with `outcome` one of `current`, `noop`,
+  `superseded`, `skipped`, `provider_failed` or `refresh_failed`;
+  `duration_ms`; `trigger` (`write`, `superseded` or `sweep`); `attempt`; the
+  counts `eligible_count`, `embedded_count`, `group_count` and
+  `unassigned_count`; `model_key` and `clustering_key`. Failures add
+  `exception_class` and `error_kind`, never the exception text;
+- `operation=discussion_reconcile`, with `dispatched` and `limit`.
 
 Further guarantees:
 - **Labels never single out one person:** a label term must appear in at
