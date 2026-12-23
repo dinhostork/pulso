@@ -7,10 +7,10 @@ worker infrastructure section of backend/README.md); excluded from default
 `pytest` runs. The worker uses the offline deterministic provider.
 """
 
-import time
-
 import pytest
+from celery.exceptions import TimeoutError as CeleryTimeoutError
 
+from opinions import tasks
 from opinions.models import DiscussionState, OpinionPerspective, Perspective
 
 from .test_discussion_refresh import BRIDGE
@@ -21,9 +21,16 @@ TIMEOUT_SECONDS = 30
 
 @pytest.mark.celery_smoke
 @pytest.mark.django_db(transaction=True)
-def test_three_published_paraphrases_become_one_perspective(make_story, settings):
+def test_three_published_paraphrases_become_one_perspective(make_story, settings, monkeypatch):
     settings.OPINIONS_DISCUSSION_REFRESH_ENABLED = True
     settings.OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS = 1
+    dispatched = []
+    send = tasks.refresh_discussion.apply_async
+
+    def send_and_keep(**options):
+        dispatched.append(send(**options))
+
+    monkeypatch.setattr(tasks.refresh_discussion, "apply_async", send_and_keep)
     story, _ = make_story(981)
     published = set()
     for number, body in enumerate(BRIDGE[:3]):
@@ -32,17 +39,21 @@ def test_three_published_paraphrases_become_one_perspective(make_story, settings
         assert response.status_code == 201
         published.add(int(response.json()["id"]))
 
-    # The last publish's own refresh sees all three, whatever the earlier ones did.
-    deadline = time.monotonic() + TIMEOUT_SECONDS
-    members = set()
-    while time.monotonic() < deadline and members != published:
-        time.sleep(0.2)
-        members = set(
-            OpinionPerspective.objects.filter(
-                generation__story=story, generation__is_current=True
-            ).values_list("opinion_id", flat=True)
+    # Wait for every task, not only for the Perspective: one still running would
+    # hold locks while the database is flushed after the test.
+    assert len(dispatched) == 3
+    try:
+        outcomes = [result.get(timeout=TIMEOUT_SECONDS)["outcome"] for result in dispatched]
+    except CeleryTimeoutError:
+        pytest.fail(
+            f"No worker consumed opinions.refresh_discussion within {TIMEOUT_SECONDS}s; "
+            "start one with the command documented in backend/README.md "
+            "(config.settings_smoke_worker)"
         )
-    assert members == published, "the worker did not build the Perspective in time"
+    assert "current" in outcomes and set(outcomes) <= {"current", "noop", "superseded"}
+
     perspective = Perspective.objects.get(generation__story=story, generation__is_current=True)
     assert (perspective.position, perspective.member_count) == ("SUPPORT", 3)
+    members = OpinionPerspective.objects.filter(perspective=perspective)
+    assert set(members.values_list("opinion_id", flat=True)) == published
     assert DiscussionState.objects.get(story_id=story.pk).refresh_state == "CURRENT"
