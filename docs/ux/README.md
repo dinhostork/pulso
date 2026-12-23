@@ -408,8 +408,9 @@ The goal is to prevent relevant disagreement from becoming structurally invisibl
 
 Implemented in #99. A Perspective's outgoing counterpoint is a card, "A view
 on the same point from people who {oppose / support / partly agree}", with the
-other Perspective's key terms and size; incoming relations appear under
-"Counterpoint of". Both open the other Perspective, and back returns to the
+other Perspective's key terms and size; incoming relations from other
+Perspectives appear under "Counterpoint of". Links are currently always mutual
+(#96), so the card is the only one shown, on both sides. Both open the other Perspective, and back returns to the
 first one where the reader left it. A Perspective without a counterpoint shows
 no card and no placeholder ([ADR-0018](../adr/0018-counterpoint-is-a-derived-relation.md)).
 
@@ -853,8 +854,7 @@ rules are in the [Opinion Engine design](../architecture/opinion-engine.md).
 ### Phase 5 route map
 
 - `/stories/{storyId}`: facts and sources first. Its single Discussion
-  entrance opens the Pulse (implemented, #93). Until #98 serves Perspectives,
-  `PULSE_ENTRANCE_ENABLED` is off and the entrance opens the Phase 4 list.
+  entrance opens the Pulse (implemented, #93).
 - `/stories/{storyId}/pulse` (implemented, #93) shows:
   - the disclosure;
   - the distribution and participant count;

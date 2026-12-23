@@ -1993,14 +1993,40 @@ The Pulse is a live count of the Story's `ACTIVE` Positions; nothing is cached
 or stored. `percent` is `null` until `OPINIONS_PULSE_MIN_PARTICIPANTS` (10)
 people take part; from then on the four values sum to 100. `viewer.position`
 is only your own Position. An archived Story answers 410 `story_unavailable`.
-Perspectives join this response in #98.
+`perspectives` holds up to 5 Perspectives per position, largest first (#98).
 
 ```sh
 curl -s "$API/api/stories/$STORY/pulse" -H "Authorization: Bearer $ACCESS"
 # {"story_id":"45","participant_count":23,"percentages_shown":true,
 #  "distribution":[{"position":"SUPPORT","count":10,"percent":44}, ...],
-#  "viewer":{"position":"SUPPORT"}}
+#  "perspectives":{"state":"CURRENT","generated_at":"2026-12-12T10:05:00Z",
+#   "by_position":[{"position":"SUPPORT","items":[{"id":"301",...}],
+#                   "more_count":0,"unassigned_count":3}, ...]},
+#  "viewer":{"position":"SUPPORT","perspective_id":"301"}}
 ```
+
+`perspectives.state` is `UPDATING` while a refresh is due. With
+`OPINIONS_DISCUSSION_REFRESH_ENABLED=false`, the default, nothing refreshes: a
+Story with Opinions stays `UPDATING`, and the app keeps showing "Updating
+Perspectives…". Enable it, with a worker, Beat and the local embedding model,
+wherever people use the Pulse (see
+[Discussion refresh](#discussion-refresh-94)).
+
+### Perspectives (#98)
+
+```sh
+PERSPECTIVE=301
+curl -s "$API/api/perspectives/$PERSPECTIVE" -H "Authorization: Bearer $ACCESS"
+curl -s "$API/api/perspectives/$PERSPECTIVE/opinions?limit=20" \
+  -H "Authorization: Bearer $ACCESS"
+# next page: add &cursor=<next_cursor>, with the same limit
+```
+
+Counts are live: a removed, deleted or edited Opinion leaves its Perspective at
+once. An ID that never existed answers 404 `perspective_not_found`. One that a
+refresh replaced, or that has fewer than 3 members left, answers 404
+`perspective_changed`. A member cursor from before a refresh answers 409
+`generation_changed`: start again from the first page.
 
 ### Discussion refresh hooks (#90)
 

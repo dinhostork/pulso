@@ -57,10 +57,10 @@ Opinion Engine tables.
 
 ## Pulse (#87)
 
-Status: **implemented** (#87): `GET /api/stories/{story_id}/pulse`,
-`opinions/application/pulse.py`, rounding in `opinions/domain/pulse.py`.
-Until #98 the response has no `perspectives` member and no
-`viewer.perspective_id`, so mobile does not consume it yet.
+Status: **implemented** (#87, Perspectives in #98):
+`GET /api/stories/{story_id}/pulse`, `opinions/application/pulse.py`, rounding
+in `opinions/domain/pulse.py`. The Perspectives of the response come from
+`opinions/application/perspective_read.py`, read in the same transaction.
 
 The Pulse is a **live count**. Each request counts the Story's `ACTIVE`
 Positions grouped by value, inside a short `REPEATABLE READ, READ ONLY`
@@ -603,6 +603,12 @@ discussion without a migration.
 
 ## API and DTOs (#87, #98)
 
+Status: **implemented** in `opinions/application/pulse.py`,
+`opinions/application/perspective_read.py` and `opinions/engine_views.py`.
+Tests rebuild the discussion of the
+[contract examples](../contracts/opinion-engine/README.md) and compare the
+whole responses with them, for both viewers.
+
 All routes require authentication and return `private, no-store`. IDs are
 decimal strings; timestamps are UTC ISO-8601; cursors are opaque and signed.
 Public data is identical for every viewer; request-specific data lives under
@@ -617,6 +623,21 @@ Public data is identical for every viewer; request-specific data lives under
 The Phase 4 routes are unchanged. `GET /api/stories/{id}/opinions?position=X`
 is the complete list behind "See all Opinions".
 
+### Read-time eligibility
+
+Every count, list and link is computed per request from **eligible
+memberships**, inside one short `REPEATABLE READ, READ ONLY` transaction.
+Nothing is cached. A removal, deletion or edit therefore shows at once, before
+any refresh:
+
+- the member leaves `member_count`, representatives and member pages;
+- its Opinion counts in `unassigned_count` if it is still published;
+- a Perspective left with fewer than `OPINIONS_PERSPECTIVE_MIN_MEMBERS`
+  eligible members is not **visible**: it leaves the Pulse, answers
+  `perspective_changed`, and is nobody's counterpoint;
+- representatives that are no longer eligible are left out, not replaced. The
+  next refresh ranks again, so until then there can be fewer than 3, or none.
+
 ### Pulse DTO
 
 | Field | Meaning |
@@ -629,7 +650,7 @@ is the complete list behind "See all Opinions".
 | `perspectives.generated_at` | Current generation time, or `null` |
 | `perspectives.by_position[]` | Four `{position, items, more_count, unassigned_count}` entries in the same order |
 | `viewer.position` | The viewer's own `ACTIVE` or `SUSPENDED` value, or `null` |
-| `viewer.perspective_id` | The visible Perspective holding the viewer's eligible Opinion, or `null` |
+| `viewer.perspective_id` | The visible Perspective holding the viewer's eligible Opinion, listed or not, or `null` |
 
 A `PerspectiveSummary` has:
 - `id` (the lineage ID);
@@ -638,13 +659,13 @@ A `PerspectiveSummary` has:
 - `label_kind` (`SYSTEM_KEY_TERMS`);
 - `member_count` (live eligible count);
 - `representative` (the top-ranked eligible representative, or `null`);
-- `has_counterpoint`.
+- `has_counterpoint`: whether its counterpoint is visible.
 
 Items are ordered by live member count descending, then lineage ID: a size
 order, never representation or recency. At most
 `OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION` are listed, and `more_count`
 counts the rest. `unassigned_count` counts the position's eligible Opinions in
-no visible Perspective. When `more_count` is 0, listed member counts plus
+no visible Perspective, so members of an unlisted Perspective are not in it. When `more_count` is 0, listed member counts plus
 `unassigned_count` equal the position's count.
 
 ### Perspective DTO
@@ -653,8 +674,8 @@ no visible Perspective. When `more_count` is 0, listed member counts plus
 | --- | --- |
 | `id`, `story_id`, `position`, `label_terms`, `label_kind`, `member_count` | As in the summary |
 | `representatives` | Up to 3 eligible Opinion DTOs in stored rank order |
-| `counterpoint` | A summary without `representative`, or `null` |
-| `counterpoint_of` | Up to 3 summaries of Perspectives whose counterpoint is this one |
+| `counterpoint` | A summary without `representative`, or `null` when there is none or it is not visible |
+| `counterpoint_of` | Up to 3 summaries of **other** Perspectives whose counterpoint is this one, largest first. The one in `counterpoint` is left out, so it is always empty under the mutual rule of #96; it stays for a later rule |
 | `state`, `generated_at` | As in the Pulse |
 | `viewer.is_member` | Whether the viewer's eligible Opinion is a member |
 
@@ -664,7 +685,8 @@ Eligible members only, ordered by `similarity` descending, then Opinion ID
 (ordering identifier `perspective_similarity_desc_v1`). This is semantic
 centrality, never a mark-based order. The cursor binds the lineage, the
 generation ID, the page size and the last `(similarity, id)`. A cursor for a
-superseded generation returns 409 `generation_changed`.
+superseded generation returns 409 `generation_changed`; a malformed, expired
+or mismatched one returns 400 `invalid_cursor`.
 
 ### Errors
 
@@ -673,7 +695,7 @@ superseded generation returns 409 `generation_changed`.
 | 404 | `perspective_not_found` | The lineage never existed |
 | 404 | `perspective_changed` | The lineage is retired, absent from the current generation, or below 3 eligible members |
 | 409 | `generation_changed` | A member cursor belongs to a superseded generation |
-| 410 | `story_unavailable` | The Story is archived |
+| 410 | `story_unavailable` | The Story is archived; this outranks `perspective_changed` |
 
 Other errors follow the Phase 4 envelope (`not_authenticated`,
 `invalid_cursor`, `story_not_found`, `server_error`).
@@ -683,12 +705,20 @@ Other errors follow the Phase 4 envelope (`not_authenticated`,
 The Pulse read is a constant number of statements, independent of
 participants, Perspectives and members. The Perspective read is constant for
 1 vs 5 related Perspectives, and member pages are constant for 1 vs 50
-members. The measured counts and their ceilings (measured + 2) are recorded
-here when the issues land.
+members. The counts below are asserted by tests, with a ceiling of measured + 2.
 
 | Read | Measured | Ceiling | Statements |
 | --- | --- | --- | --- |
-| Pulse (#87), 1 or 1,000 participants | 7 | 9 | authentication, `BEGIN`, `SET TRANSACTION`, Story availability, grouped count, viewer Position, `COMMIT` | Counts come from indexed joins; nothing is cached.
+| Pulse without a generation, 1 or 1,000 participants | 10 | 12 | authentication, `BEGIN`, `SET TRANSACTION`, Story availability, grouped Positions, viewer Position, refresh state, current generation, eligible Opinions, `COMMIT` |
+| Pulse with 1 or 5 Perspectives per position | 18 | 20 | the same, plus visible Perspectives, counterpoints, representatives, their reply and mark counts, the viewer's marks and reports, viewer membership |
+| Perspective, 1 or 4 related | 16 | 18 | authentication, `BEGIN`, `SET TRANSACTION`, lineage, Story availability, refresh state, current generation, visible Perspectives, counterpoints, representatives and their four decorations, viewer membership, `COMMIT` |
+| Member page of 1 or 50 | 13 | 15 | authentication, `BEGIN`, `SET TRANSACTION`, lineage, Story availability, current generation, the visible Perspective, members and their four decorations, `COMMIT` |
+
+In a prototype with 20,000 Opinions in one Story and 4,000 grouped (the most a
+generation can hold at the defaults), each new query took 0.5 to 5 ms on local
+PostgreSQL. The slowest is the live member count over the whole generation.
+
+Counts come from indexed joins; nothing is cached.
 A counter table needs a measured budget breach and a new ADR, as in Phase 4.
 
 ## Logging and privacy
@@ -698,9 +728,10 @@ Logger `pulso.opinions.engine`. Allowed fields: `operation`, `outcome`,
 `trigger`. Forbidden: user, Story, Opinion, Perspective or lineage IDs,
 bodies, label terms, display names.
 
-The Pulse read logs one record per request: `operation=pulse_read`,
-`outcome` (`ok`, `story_not_found`, `story_unavailable`, or another error
-code such as `not_authenticated`) and `duration_ms`.
+Each read logs one record per request: `operation` (`pulse_read`,
+`perspective_read` or `perspective_members_read`), `outcome` (`ok` or the error
+code, such as `story_unavailable`, `perspective_changed` or
+`generation_changed`) and `duration_ms`.
 
 Write-path hooks (#90) log after commit:
 - `operation=discussion_mark`, with `outcome=marked` and `count=1`, or with
