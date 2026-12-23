@@ -97,7 +97,10 @@ published Opinion and an active Position is enforced by the participation servic
 
 Use a short transaction. Acquire Story FOR SHARE before participation changes
 that require an available Story. Acquire Position FOR UPDATE before Opinion,
-then Reply, then leaf state (mark, report, audit). Do not query public identity
+then Reply, then leaf state (mark, report, audit). Phase 5 (#90) inserts
+DiscussionState `FOR UPDATE` between Reply and leaf state. Hooked writes lock
+the Opinion `FOR NO KEY UPDATE` (see
+[Opinion Engine — Lock order](opinion-engine.md#lock-order-90)). Do not query public identity
 from a login field. Creation of account-owned Opinion Core records takes an Account
 FOR KEY SHARE before any Story/participation locks. Account deletion takes
 FOR UPDATE on the Account before locking its Positions, Opinions and Replies.

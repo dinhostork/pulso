@@ -56,6 +56,9 @@ NEWS_POLL_DISPATCH_INTERVAL_SECONDS = positive_int(
 # not opted into semantic work. When on, committed Articles are dispatched to
 # the Story tasks and Beat runs the reconciliation sweep.
 NEWS_STORY_PROCESSING_ENABLED = boolean("NEWS_STORY_PROCESSING_ENABLED")
+# Opinion Engine (#90): off by default. When on, hooked participation writes
+# dispatch `opinions.refresh_discussion` after commit.
+OPINIONS_DISCUSSION_REFRESH_ENABLED = boolean("OPINIONS_DISCUSSION_REFRESH_ENABLED")
 
 CELERY_BEAT_SCHEDULE = {}
 if CELERY_DIAGNOSTIC_BEAT_ENABLED:

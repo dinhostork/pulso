@@ -272,6 +272,11 @@ OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION = 5
 # Minimum centroid similarity for a counterpoint. None until #96 calibrates it
 # on the evaluation corpus: no counterpoint is linked while it is None.
 OPINIONS_COUNTERPOINT_MIN_SIMILARITY = None
+# Discussion refresh dispatch (#90). Like NEWS_STORY_PROCESSING_ENABLED, the
+# flag gates only the after-commit dispatch to the broker: write paths always
+# mark DiscussionState STALE. An environment option in config/settings.py
+# (default off); tests pin it off.
+OPINIONS_DISCUSSION_REFRESH_ENABLED = False
 
 # Structured operational logging (issue #20). Only the `pulso` tree is
 # configured: Django's and Celery's own loggers keep their default behavior,

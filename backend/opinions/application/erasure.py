@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from accounts.models import User
+from opinions.application.discussion_state import purge_derived
 from opinions.application.participation import _erase_locked_opinion
 from opinions.application.replies import _erase_locked_reply
 from opinions.domain.lifecycle import ContentState
@@ -63,9 +64,17 @@ def erase_discussion_participation(user: User) -> ErasureSummary:
         position.story_id: position
         for position in Position.objects.select_for_update().filter(user=user).order_by("pk")
     }
-    opinions = list(_live_authored(Opinion, user).select_for_update().order_by("pk"))
+    # NO KEY UPDATE keeps a refresh's foreign-key checks on the Opinion compatible (#90).
+    opinions = list(_live_authored(Opinion, user).select_for_update(no_key=True).order_by("pk"))
     replies = list(_live_authored(Reply, user).select_for_update().order_by("pk"))
     summary = _summary(user, opinions=len(opinions), replies=len(replies), positions=len(positions))
+    # DiscussionState tier: Stories in ascending ID order keep one global lock
+    # order; derived rows go before any leaf write (reports, marks, events).
+    by_story: dict[int, list[int]] = {}
+    for opinion in opinions:
+        by_story.setdefault(opinion.story_id, []).append(opinion.pk)
+    for story_id in sorted(by_story):
+        purge_derived(by_story[story_id], story_id)
     for opinion in opinions:
         position = positions.get(opinion.story_id)
         if position is None:
