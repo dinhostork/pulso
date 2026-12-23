@@ -885,8 +885,11 @@ drift from the docs.
 
 ## Pulse
 
-From the factual Story, **Opinions from Pulso users** opens the Pulse at
-`/stories/{id}/pulse` (#93); the Story itself does not fetch discussion data.
+The Pulse is at `/stories/{id}/pulse` (#93). `PULSE_ENTRANCE_ENABLED`
+(`src/config/features.ts`) is `false` until #98 serves `perspectives`, which
+the Pulse decoder requires. Until then **Opinions from Pulso users** on the
+factual Story opens the Opinion list, and with the flag on it opens the Pulse.
+The Story itself does not fetch discussion data.
 Back returns to the Story, and a cold deep link has Feed beneath it. The
 screen renders from one Pulse query (no per-Perspective requests) and reads
 the private participation only for the composer label.

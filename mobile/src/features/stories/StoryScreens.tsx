@@ -9,9 +9,16 @@ import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
 import { SourceRow } from "@/components/SourceRow";
 import { ErrorState, LoadingState, StatusLabel } from "@/components/StatusState";
+import { PULSE_ENTRANCE_ENABLED } from "@/config/features";
 import { BookmarkButton } from "@/features/bookmarks/BookmarkButton";
 import { openPublisherUrl, type PublisherOpenResult } from "@/navigation/external";
-import { FEED_HREF, parseStoryId, storyPulseHref, storySourcesHref } from "@/navigation/routes";
+import {
+  FEED_HREF,
+  parseStoryId,
+  storyOpinionsHref,
+  storyPulseHref,
+  storySourcesHref,
+} from "@/navigation/routes";
 import { useAccountId } from "@/session/SessionProvider";
 import { spacing, useTheme } from "@/theme";
 
@@ -283,7 +290,11 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
       <Section title="Discussion">
         <Button
           label="Opinions from Pulso users"
-          onPress={() => router.push(storyPulseHref(story.id))}
+          onPress={() =>
+            router.push(
+              PULSE_ENTRANCE_ENABLED ? storyPulseHref(story.id) : storyOpinionsHref(story.id),
+            )
+          }
           variant="secondary"
         />
       </Section>

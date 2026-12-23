@@ -853,7 +853,8 @@ rules are in the [Opinion Engine design](../architecture/opinion-engine.md).
 ### Phase 5 route map
 
 - `/stories/{storyId}`: facts and sources first. Its single Discussion
-  entrance now opens the Pulse (implemented, #93).
+  entrance opens the Pulse (implemented, #93). Until #98 serves Perspectives,
+  `PULSE_ENTRANCE_ENABLED` is off and the entrance opens the Phase 4 list.
 - `/stories/{storyId}/pulse` (implemented, #93) shows:
   - the disclosure;
   - the distribution and participant count;
