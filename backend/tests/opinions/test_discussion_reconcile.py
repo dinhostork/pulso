@@ -14,7 +14,10 @@ from opinions.application.discussion_refresh import refresh_discussion
 from opinions.application.participation import delete_opinion, publish_opinion
 from opinions.models import DiscussionGeneration, DiscussionState
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("engine_integrity"),
+]
 
 
 @pytest.fixture

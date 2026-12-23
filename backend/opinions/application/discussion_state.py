@@ -20,6 +20,7 @@ from opinions.models import DiscussionState, OpinionEmbedding, OpinionPerspectiv
 logger = logging.getLogger("pulso.opinions.engine")
 
 TRIGGER_WRITE = "write"
+TRIGGER_OPERATOR = "operator"
 
 
 class _RefreshDispatch:
@@ -77,7 +78,7 @@ def _log(outcome: str, count: int) -> None:
     )
 
 
-def _upsert_stale(story_id: int) -> None:
+def _upsert_stale(story_id: int, trigger: str = TRIGGER_WRITE) -> None:
     if not connection.in_atomic_block:
         raise RuntimeError("Marking a discussion STALE requires a caller-owned transaction.")
     DiscussionState.objects.bulk_create(
@@ -93,12 +94,12 @@ def _upsert_stale(story_id: int) -> None:
         unique_fields=["story"],
         update_fields=["refresh_state", "refresh_error", "updated_at"],
     )
-    schedule_refresh(story_id)
+    schedule_refresh(story_id, trigger=trigger)
 
 
-def mark_discussion_stale(story_id: int) -> None:
+def mark_discussion_stale(story_id: int, *, trigger: str = TRIGGER_WRITE) -> None:
     """Upsert the Story's state to STALE (locking its row) and dispatch once after commit."""
-    _upsert_stale(story_id)
+    _upsert_stale(story_id, trigger)
     _log("marked", 1)
 
 

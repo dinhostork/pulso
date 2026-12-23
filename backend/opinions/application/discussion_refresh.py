@@ -20,6 +20,7 @@ from time import monotonic
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.utils import timezone
 
 from news.application.story_read import StoryNotFound, story_participation_state
@@ -228,12 +229,36 @@ def snapshot_discussion(story_id: int, keys: GenerationKeys) -> DiscussionSnapsh
 # Compare-and-swap ------------------------------------------------------------
 
 
-def _settled(state: DiscussionState, snapshot: DiscussionSnapshot) -> RefreshOutcome | None:
+def _vectors_missing(snapshot: DiscussionSnapshot) -> bool:
+    """Whether an eligible Opinion has no stored vector for its committed revision."""
+
+    return (
+        _eligible(snapshot.story_id)
+        .filter(
+            ~Exists(
+                OpinionEmbedding.objects.filter(
+                    opinion_id=OuterRef("pk"),
+                    opinion_revision=OuterRef("revision"),
+                    model_key=snapshot.keys.model_key,
+                )
+            )
+        )
+        .exists()
+    )
+
+
+def _settled(
+    state: DiscussionState, snapshot: DiscussionSnapshot, *, vectors: bool
+) -> RefreshOutcome | None:
     """Under the state lock: why this refresh must not write, or None when it may.
 
     The generation is compared as well as the signature. Removing and
     restoring an Opinion returns to an earlier signature, and a refresh that
     ran in between has already replaced the generation this one read.
+
+    With `vectors`, the stored vectors must still exist too. An operator's
+    reprocess (#97) deletes them without changing the signature, and a
+    generation built from them would hide that the discussion is due.
     """
 
     committed = input_signature(
@@ -244,11 +269,15 @@ def _settled(state: DiscussionState, snapshot: DiscussionSnapshot) -> RefreshOut
         return RefreshOutcome.NOOP  # Another run already covers the committed input.
     if committed != snapshot.signature or generation_id != snapshot.generation_id:
         return RefreshOutcome.SUPERSEDED
+    if vectors and _vectors_missing(snapshot):
+        return RefreshOutcome.SUPERSEDED
     return None
 
 
 @contextmanager
-def _locked_state(snapshot: DiscussionSnapshot) -> Iterator[DiscussionState]:
+def _locked_state(
+    snapshot: DiscussionSnapshot, *, vectors: bool = False
+) -> Iterator[DiscussionState]:
     """A transaction holding DiscussionState for an input that is still the snapshot's.
 
     Raises `_Settled` otherwise. A superseded discussion is left STALE and
@@ -257,7 +286,7 @@ def _locked_state(snapshot: DiscussionSnapshot) -> Iterator[DiscussionState]:
 
     with transaction.atomic():
         state = DiscussionState.objects.select_for_update().get(story_id=snapshot.story_id)
-        outcome = _settled(state, snapshot)
+        outcome = _settled(state, snapshot, vectors=vectors)
         if outcome is None:
             yield state
             return
@@ -342,8 +371,8 @@ def _stored_vectors(snapshot: DiscussionSnapshot) -> Mapping[int, Vector]:
         if (opinion.opinion_id, opinion.revision) in stored
     }
     if len(vectors) != len(snapshot.opinions):
-        # Only a write or a purge removes a vector: let the lock decide.
-        with _locked_state(snapshot):
+        # Only a write, a purge or a reprocess removes a vector: let the lock decide.
+        with _locked_state(snapshot, vectors=True):
             raise RuntimeError("An eligible Opinion has no stored vector.")
     return vectors
 
@@ -492,7 +521,7 @@ def _prune_generations(story_id: int) -> None:
 
 def _persist(snapshot: DiscussionSnapshot, content: GenerationContent) -> None:
     now = timezone.now()
-    with _locked_state(snapshot) as state:
+    with _locked_state(snapshot, vectors=True) as state:
         _insert_generation(snapshot, content, now)
         _prune_generations(snapshot.story_id)
         state.refresh_state = RefreshState.CURRENT

@@ -40,7 +40,10 @@ from .opinion_corpus import load_corpus
 from .recorded_embeddings import RecordedEmbeddingProvider
 from .test_reports_api import staff
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("engine_integrity"),
+]
 
 # Close enough to group under the deterministic provider; the other two are not.
 BRIDGE = (

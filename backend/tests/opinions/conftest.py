@@ -60,3 +60,13 @@ def make_story():
         return story, article
 
     return factory
+
+
+@pytest.fixture
+def engine_integrity(transactional_db):
+    """Fail a test of the real engine that leaves derived rows inconsistent (#97)."""
+
+    from opinions.application.integrity import engine_errors
+
+    yield
+    assert not any(engine_errors().values()), engine_errors()

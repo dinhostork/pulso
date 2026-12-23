@@ -205,8 +205,9 @@ and `discussion_reconcile.py`, with Celery adapters in `opinions/tasks.py`.
    it is left out of the mapping and its lineage retires.
 5. Persist in one transaction holding DiscussionState `FOR UPDATE`. Recompute
    the signature of the committed eligible set. If another run already covers
-   that set, stop with `noop`. If it differs from S, or the current generation
-   is no longer the one read in step 2, leave `STALE` and re-dispatch.
+   that set, stop with `noop`. If it differs from S, the current generation is
+   no longer the one read in step 2, or an eligible Opinion's vector is gone
+   (a reprocess, #97), leave `STALE` and re-dispatch.
    Otherwise insert the generation and its rows, flip `is_current`, retire
    unclaimed lineages, delete generations beyond
    `OPINIONS_GENERATIONS_RETAINED`, clear the labels of the superseded ones
@@ -742,12 +743,20 @@ Write-path hooks (#90) log after commit:
 The refresh and its sweep (#94) log one record per run:
 - `operation=discussion_refresh`, with `outcome` one of `current`, `noop`,
   `superseded`, `skipped`, `provider_failed` or `refresh_failed`;
-  `duration_ms`; `trigger` (`write`, `superseded` or `sweep`); `attempt`; the
+  `duration_ms`; `trigger` (`write`, `superseded`, `sweep` or `operator`); `attempt`; the
   counts `eligible_count`, `embedded_count`, `group_count`,
   `unassigned_count`, `unlabelled_count` (Perspectives with an empty label)
   and `relation_count`; `model_key` and `clustering_key`. Failures add
   `exception_class` and `error_kind`, never the exception text;
 - `operation=discussion_reconcile`, with `dispatched` and `limit`.
+
+Operator commands (#97) log one record per run, with `outcome` and `count`:
+- `discussion_explain`: `ok`; `count` is the number of Perspectives;
+- `discussion_operator_refresh`: `dry_run`, `dispatched`, `dispatch_failed` or
+  `ran`; `count` is the number of discussions;
+- `discussion_reprocess`: `dry_run` or `reprocessed`; `count` is the number of
+  embeddings;
+- `discussion_integrity`: `ok` or `failed`; `count` is the sum of the errors.
 
 Further guarantees:
 - **Labels never single out one person:** a label term must appear in at
@@ -798,22 +807,57 @@ corpus (`python -m tests.opinions.recorded_embeddings` regenerates them;
 
 ## Operator runbook (#97)
 
+Status: **implemented** (#97). The commands parse arguments and print; the
+rules live in `opinions/application/discussion_inspection.py`,
+`discussion_operations.py`, `discussion_reconcile.py` and `integrity.py`.
+
 Every command is read-only or dry-run by default:
 
 | Command | Purpose |
 | --- | --- |
-| `opinion_discussion --story ID` | Explain a Story's discussion |
-| `opinion_discussion_refresh --story ID / --stale / --failed [--apply] [--sync]` | Refresh one Story or a set of Stories |
-| `opinion_discussion_reprocess --story ID [--apply]` | Delete embeddings for the configured model and mark `STALE` |
+| `opinion_discussion --story ID [--show-content [--members N]]` | Explain a Story's discussion |
+| `opinion_discussion_refresh --story ID / --stale / --failed [--limit N] [--sync] [--apply --actor USERNAME]` | Refresh one Story or a set of Stories |
+| `opinion_discussion_reprocess --story ID [--apply --actor USERNAME]` | Delete embeddings for the configured model and mark `STALE` |
+| `opinion_integrity` | Audit participation and derived rows; exits non-zero on errors |
 
-`opinion_integrity` gains checks for:
-- derived rows of `DELETED` Opinions;
-- multiple current generations;
-- position mismatches;
-- invalid relations;
-- signature drift (informational).
+- **Explaining** reads recorded rows in one `READ ONLY` snapshot and never
+  groups. Counts are live, as in the Pulse: `unassigned` means in no visible
+  Perspective. `matches_opinions` compares the generation's signature with the
+  Opinions eligible now; `configured_keys` compares its keys with the settings.
+  The lineages retired by the last generation are exact, because a refresh
+  stamps both with the same instant.
+- **`--stale`** selects what the sweep would, without its idle delays: `STALE`
+  states, discussions never marked, and `CURRENT` ones built with other keys.
+  `--failed` selects `FAILED` states. Archived Stories are never selected.
+- **`--apply`** queues a refresh even while
+  `OPINIONS_DISCUSSION_REFRESH_ENABLED` is off, since the setting gates only
+  automatic dispatch. `--sync` refreshes in the command's own process and
+  exits non-zero if any refresh fails. `attempts` returns to 0 when a refresh
+  succeeds; another failure keeps counting.
+- **Reprocessing during a refresh** is safe. The signature does not change, so
+  the refresh also checks, under the state lock, that every eligible Opinion
+  still has its vector. If not, it ends as `superseded`.
+- **`--actor`** must name an active staff account, as in the moderation
+  commands. It is printed, not stored: these commands change derived rows only,
+  `ModerationAction` has no Story target, and engine logs never identify an
+  account.
 
-Content appears only with `--show-content`.
+`opinion_integrity` errors for derived rows:
+
+| Count | Meaning |
+| --- | --- |
+| `membership_of_deleted_opinion` | A membership outlived its `DELETED` Opinion |
+| `embedding_of_erased_opinion` | An embedding outlived a `DELETED` Opinion or an erased author |
+| `story_with_several_current_generations` | More than one current generation |
+| `perspective_position_mismatch` | A Perspective's position differs from its lineage's |
+| `relation_between_invalid_positions` | A relation within one position, or involving `UNDECIDED` |
+
+`current_with_signature_drift` is informational. It uses the keys recorded on
+the generation, so a changed setting is not drift, and a write committed during
+the audit may be counted.
+
+Content (label terms, member Opinion IDs and bodies) appears only with
+`--show-content`, on stdout, and never with an author.
 
 ## Mobile (#89, #93, #99)
 

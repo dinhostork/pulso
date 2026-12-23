@@ -14,6 +14,8 @@ from opinions.application.moderation import (
 from opinions.application.participation import ParticipationError
 from opinions.models import ReportReason
 
+from ._operator import resolve_actor
+
 _ACTIONS = {"remove": remove_content, "restore": restore_content, "dismiss": dismiss_reports}
 
 
@@ -43,11 +45,7 @@ class Command(BaseCommand):
         operation, apply, note = options["operation"], options["apply"], options["note"]
         if len(note) > 500 or "\x00" in note:
             raise CommandError("The note must be at most 500 characters and may not contain NUL.")
-        actor = User.objects.filter(
-            username=options["actor"], is_active=True, is_staff=True
-        ).first()
-        if actor is None:
-            raise CommandError("The actor must be an existing active staff account.")
+        actor = resolve_actor(options["actor"])
         mode = "Applied" if apply else "Dry run"
         if operation == "reset-display-name":
             user = User.objects.filter(username=options["user"]).first()
