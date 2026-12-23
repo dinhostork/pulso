@@ -56,8 +56,9 @@ NEWS_POLL_DISPATCH_INTERVAL_SECONDS = positive_int(
 # not opted into semantic work. When on, committed Articles are dispatched to
 # the Story tasks and Beat runs the reconciliation sweep.
 NEWS_STORY_PROCESSING_ENABLED = boolean("NEWS_STORY_PROCESSING_ENABLED")
-# Opinion Engine (#90): off by default. When on, hooked participation writes
-# dispatch `opinions.refresh_discussion` after commit.
+# Opinion Engine (#90, #94): off by default. When on, hooked participation
+# writes dispatch `opinions.refresh_discussion` after commit and Beat runs the
+# reconciliation sweep.
 OPINIONS_DISCUSSION_REFRESH_ENABLED = boolean("OPINIONS_DISCUSSION_REFRESH_ENABLED")
 
 CELERY_BEAT_SCHEDULE = {}
@@ -83,4 +84,9 @@ if NEWS_STORY_PROCESSING_ENABLED:
     CELERY_BEAT_SCHEDULE["news-story-reconcile"] = {
         "task": "news.tasks.reconcile_article_stories",
         "schedule": float(NEWS_STORY_RECONCILE_INTERVAL_SECONDS),  # noqa: F405
+    }
+if OPINIONS_DISCUSSION_REFRESH_ENABLED:
+    CELERY_BEAT_SCHEDULE["opinions-discussion-reconcile"] = {
+        "task": "opinions.reconcile_discussions",
+        "schedule": float(OPINIONS_DISCUSSION_RECONCILE_INTERVAL_SECONDS),  # noqa: F405
     }

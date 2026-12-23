@@ -15,6 +15,7 @@ from django.conf import settings as active_settings
 from django.core.exceptions import ImproperlyConfigured
 
 from news import tasks
+from opinions import tasks as opinion_tasks
 
 SETTINGS_PATH = pathlib.Path(__file__).resolve().parents[1] / "config" / "settings.py"
 
@@ -142,9 +143,28 @@ def test_story_reconciliation_is_scheduled_only_when_story_processing_is_enabled
         load_settings(NEWS_STORY_PROCESSING_ENABLED="yes")
 
 
+def test_discussion_reconciliation_is_scheduled_only_when_refresh_is_enabled():
+    assert load_settings().OPINIONS_DISCUSSION_REFRESH_ENABLED is False
+    assert "opinions-discussion-reconcile" not in load_settings().CELERY_BEAT_SCHEDULE
+
+    loaded = load_settings(
+        OPINIONS_DISCUSSION_REFRESH_ENABLED="true", NEWS_INGESTION_ENABLED="false"
+    )
+
+    assert loaded.CELERY_BEAT_SCHEDULE == {
+        "opinions-discussion-reconcile": {
+            "task": opinion_tasks.reconcile_discussions.name,
+            "schedule": 300.0,
+        }
+    }
+    with pytest.raises(ImproperlyConfigured):
+        load_settings(OPINIONS_DISCUSSION_REFRESH_ENABLED="yes")
+
+
 def test_test_settings_never_schedule_anything():
     # Whatever the environment says, an ordinary test run schedules no jobs.
     assert active_settings.CELERY_BEAT_SCHEDULE == {}
     assert active_settings.NEWS_INGESTION_ENABLED is False
     assert active_settings.NEWS_STORY_PROCESSING_ENABLED is False
+    assert active_settings.OPINIONS_DISCUSSION_REFRESH_ENABLED is False
     assert active_settings.CELERY_DIAGNOSTIC_BEAT_ENABLED is False

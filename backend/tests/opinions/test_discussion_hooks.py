@@ -39,7 +39,7 @@ def dispatched(monkeypatch, settings):
     monkeypatch.setattr(
         tasks.refresh_discussion,
         "apply_async",
-        lambda args, countdown: calls.append((args, countdown)),
+        lambda args, kwargs, countdown: calls.append((args, countdown)),
     )
     return calls
 
@@ -282,7 +282,7 @@ def test_broker_failure_after_commit_is_logged_and_the_write_stands(
 ):
     settings.OPINIONS_DISCUSSION_REFRESH_ENABLED = True
 
-    def broken(args, countdown):
+    def broken(args, kwargs, countdown):
         raise ConnectionError("broker down")
 
     monkeypatch.setattr(tasks.refresh_discussion, "apply_async", broken)
@@ -310,11 +310,7 @@ def test_mark_and_purge_log_bounded_metadata_without_ids(world, caplog):
     assert derived_count([world.opinion.pk]) == 0
 
 
-def test_refresh_stub_is_registered_and_logs_not_implemented(caplog):
+def test_refresh_task_is_registered():
     from config.celery import app
 
     assert "opinions.refresh_discussion" in app.tasks
-    with caplog.at_level(logging.INFO, logger="pulso.opinions.engine"):
-        tasks.refresh_discussion.run(1)
-    record = next(r for r in caplog.records if r.getMessage() == "discussion_refresh")
-    assert (record.operation, record.outcome) == ("discussion_refresh", "not_implemented")

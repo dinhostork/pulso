@@ -19,14 +19,17 @@ from opinions.models import DiscussionState, OpinionEmbedding, OpinionPerspectiv
 
 logger = logging.getLogger("pulso.opinions.engine")
 
+TRIGGER_WRITE = "write"
+
 
 class _RefreshDispatch:
     """The after-commit callback for one Story; its type marks it for deduplication."""
 
-    __slots__ = ("story_id",)
+    __slots__ = ("story_id", "trigger")
 
-    def __init__(self, story_id: int):
+    def __init__(self, story_id: int, trigger: str):
         self.story_id = story_id
+        self.trigger = trigger
 
     def __call__(self) -> None:
         from opinions.tasks import refresh_discussion
@@ -34,6 +37,7 @@ class _RefreshDispatch:
         try:
             refresh_discussion.apply_async(
                 args=(self.story_id,),
+                kwargs={"trigger": self.trigger},
                 countdown=settings.OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS,
             )
         except Exception as exc:  # A broker outage must never fail a committed write.
@@ -57,10 +61,11 @@ def _dispatch_registered(story_id: int) -> bool:
     )
 
 
-def _register_dispatch(story_id: int) -> None:
+def schedule_refresh(story_id: int, *, trigger: str = TRIGGER_WRITE) -> None:
+    """Queue one refresh per Story after the caller's transaction commits, if enabled."""
     if not settings.OPINIONS_DISCUSSION_REFRESH_ENABLED or _dispatch_registered(story_id):
         return
-    transaction.on_commit(_RefreshDispatch(story_id), robust=True)
+    transaction.on_commit(_RefreshDispatch(story_id, trigger), robust=True)
 
 
 def _log(outcome: str, count: int) -> None:
@@ -88,7 +93,7 @@ def _upsert_stale(story_id: int) -> None:
         unique_fields=["story"],
         update_fields=["refresh_state", "refresh_error", "updated_at"],
     )
-    _register_dispatch(story_id)
+    schedule_refresh(story_id)
 
 
 def mark_discussion_stale(story_id: int) -> None:
