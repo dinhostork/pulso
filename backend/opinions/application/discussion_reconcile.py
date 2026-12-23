@@ -1,4 +1,4 @@
-"""Select the discussions whose refresh was lost, failed or never requested (#94)."""
+"""Select the discussions whose refresh was lost, failed or never requested (#94, #97)."""
 
 from datetime import timedelta
 
@@ -10,6 +10,14 @@ from news.models import Story
 from opinions.application.embeddings import configured_provider, generation_keys
 from opinions.domain.lifecycle import ContentState
 from opinions.models import DiscussionGeneration, DiscussionState, Opinion, RefreshState
+
+
+def _in_state(refresh_state):
+    """Every discussion in one refresh state, longest idle first."""
+
+    return DiscussionState.objects.filter(
+        refresh_state=refresh_state, story__status=Story.Status.ACTIVE
+    ).order_by("updated_at", "pk")
 
 
 def _idle(now):
@@ -53,13 +61,34 @@ def _outdated():
     ).order_by("pk")
 
 
-def reconciliation_candidates() -> list[int]:
-    """At most OPINIONS_DISCUSSION_RECONCILE_BATCH Story ids, lost work first."""
-
-    limit = settings.OPINIONS_DISCUSSION_RECONCILE_BATCH
+def _collect(limit: int, *selections) -> list[int]:
     story_ids: list[int] = []
-    for select in (lambda: _idle(timezone.now()), _never_marked, _outdated):
+    for select in selections:
         if (room := limit - len(story_ids)) <= 0:
             break
         story_ids.extend(select().values_list("pk", flat=True)[:room])
     return story_ids
+
+
+def reconciliation_candidates() -> list[int]:
+    """At most OPINIONS_DISCUSSION_RECONCILE_BATCH Story ids, lost work first."""
+
+    return _collect(
+        settings.OPINIONS_DISCUSSION_RECONCILE_BATCH,
+        lambda: _idle(timezone.now()),
+        _never_marked,
+        _outdated,
+    )
+
+
+def stale_discussions(limit: int) -> list[int]:
+    """What an operator refreshes with `--stale`: all the sweep would, except failures.
+
+    There is no idle delay, so a deployment without a worker catches up at once.
+    """
+
+    return _collect(limit, lambda: _in_state(RefreshState.STALE), _never_marked, _outdated)
+
+
+def failed_discussions(limit: int) -> list[int]:
+    return _collect(limit, lambda: _in_state(RefreshState.FAILED))

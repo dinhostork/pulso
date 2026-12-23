@@ -10,6 +10,7 @@ from django.db import connection, transaction
 
 from news.models import Story
 from opinions.application import discussion_refresh as module
+from opinions.application.discussion_operations import reprocess_discussion
 from opinions.application.discussion_refresh import refresh_discussion
 from opinions.application.participation import delete_opinion, publish_opinion
 from opinions.models import (
@@ -24,7 +25,10 @@ from .engine_rows import derived_count
 from .test_discussion_concurrency import _in_thread, _wait_until_blocked_by_me
 from .test_discussion_refresh import BRIDGE, groups, publish, user
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.usefixtures("engine_integrity"),
+]
 
 
 @pytest.fixture
@@ -189,3 +193,22 @@ def test_a_story_refresh_queued_behind_a_publish_does_not_deadlock_the_persist(b
             future.result(timeout=10)
     assert DiscussionState.objects.get().refresh_state == "STALE"
     assert Opinion.objects.filter(author=newcomer).exists()
+
+
+@pytest.mark.parametrize("step", ["_stored_vectors", "_persist"])
+def test_a_reprocess_during_a_refresh_is_not_lost(bridge, monkeypatch, step):
+    """The signature is unchanged, so only the missing vectors reveal the reprocess (#97)."""
+
+    story, _ = bridge
+    reached, resume = _paused(monkeypatch, step)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        run = pool.submit(_in_thread(lambda: refresh_discussion(story.pk), Queue()))
+        assert reached.wait(timeout=10)
+        assert reprocess_discussion(story.pk, apply=True).embedding_count == 4
+        resume.set()
+        assert run.result(timeout=20).outcome == "superseded"
+    state = DiscussionState.objects.get()
+    assert (state.refresh_state, state.attempts) == ("STALE", 0)
+    assert not DiscussionGeneration.objects.exists()
+    result = refresh_discussion(story.pk)
+    assert (result.outcome, result.embedded_count) == ("current", 4)
