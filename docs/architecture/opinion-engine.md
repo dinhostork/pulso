@@ -175,42 +175,122 @@ per run.
 
 ## Grouping (#91, #92)
 
-Grouping is a pure, deterministic domain function (`opinions/domain/grouping.py`).
-Its input is the Story's `(opinion_id, position, vector)` tuples, the previous
-generation's lineages and members, and parameters. Inputs are ordered by
-Opinion ID, and every tie has an explicit rule, so any input order gives the
-same output.
+Status: **implemented** (#92) as a pure, deterministic domain function,
+`opinions.domain.grouping.group_opinions`, with no Django, database or logging.
+Persistence and tasks are #94.
+
+Its input is one Story's eligible Opinions as `OpinionVector(opinion_id,
+position, vector, recency)`, the previous generation's
+`PreviousPerspective(lineage_id, position, member_ids)` and
+`GroupingParameters`. `recency` orders Opinions for the partition bound (the
+caller passes `created_at`). Inputs are sorted by Opinion ID, and every tie has
+an explicit rule, so any input order gives the same output (property-tested
+with shuffled inputs).
 
 1. **Topic correction.** Every Opinion of a Story shares its topic, which
-   compresses raw similarities. Three corrections are evaluated on the
-   synthetic corpus (#91):
+   compresses raw similarities. Vectors are first scaled to unit length. Three
+   corrections are implemented and evaluated on the synthetic corpus (#91):
    - `none`;
    - `story-direction`: subtract each vector's projection on the normalized
      mean of all of the Story's eligible vectors across positions, then
      renormalize;
-   - `partition-centre`.
+   - `partition-centre`: subtract the mean of the partition's clustered
+     vectors, then renormalize.
 
-   Partition-mean centring makes centred vectors sum to zero, so in a small
-   partition it pushes near-identical Opinions apart. Every candidate must
-   pass the **small-group gate**: three near-paraphrases in a partition of
-   three to five Opinions form one group.
+   A vector left with no direction (for example the only Opinion of a
+   partition under `partition-centre`) is at cosine distance 1 from every
+   other and never groups. Every candidate must pass the **small-group
+   gate**: three near-paraphrases in a partition of three to five Opinions
+   form one group.
 2. **Clustering.** Within each partition, average-linkage agglomerative
-   clustering on cosine distance with a calibrated `max_distance`. Only the
-   `OPINIONS_PARTITION_MAX_OPINIONS` most recent eligible Opinions of a
-   partition are grouped; older ones are unassigned and counted.
+   clustering on cosine distance; merges stop at `max_distance`. It runs as a
+   nearest-neighbour chain over the full distance matrix, O(n²) in time and
+   memory. A cluster is named by its smallest Opinion ID. Among equally near
+   neighbours the chain prefers its previous element, then the smallest
+   cluster. Average linkage is reducible, so a reciprocal nearest pair farther
+   than `max_distance` can never merge within it, and both ends are closed.
+   Only the `OPINIONS_PARTITION_MAX_OPINIONS` most recent eligible Opinions of a
+   partition are clustered, by `(recency, opinion_id)` descending; older ones
+   are unassigned and counted as `beyond_bound`.
 3. **Minimum size.** Groups smaller than `OPINIONS_PERSPECTIVE_MIN_MEMBERS` (3)
    dissolve; their Opinions are unassigned.
 4. **Similarity.** Each member's cosine similarity to its group centroid,
-   after correction, is recorded.
+   after correction, in float64. It is never rounded in the domain; the
+   writer rounds when it persists.
+
+The output lists groups per position in `PositionValue` order, then by
+smallest Opinion ID, members by Opinion ID; the lineage each group keeps
+(`None` for a new one); the previous lineages to retire; and per position the
+grouped, unassigned and `beyond_bound` counts. Invalid input raises a typed
+`GroupingError`: `InvalidVectorError` (empty, zero or non-finite),
+`DimensionMismatchError`, `DuplicateOpinionError`, `InvalidLineageError` (a
+repeated or empty lineage, or an Opinion in two lineages) and
+`InvalidParametersError`.
 
 The algorithm, correction, threshold, minimum size and bound form
-`clustering_key` (for example `opinion-group-v1;linkage=average;correction=…;max_distance=…;min_members=3;bound=1000`).
+`clustering_key`, today
+`opinion-group-v1;linkage=average;correction=none;max_distance=0.24;min_members=3;bound=1000`.
+The lineage minimum is not part of it, because it never changes which groups
+form. The distance matrix uses NumPy (a new backend dependency, #92): a
+1,000-Opinion partition of 384-dimensional vectors took 3.7 s in plain Python
+(`math.sumprod`) and 0.09 s with NumPy; the test ceiling is 2 s.
+
+### Quality history
+
 Calibration prefers precision to recall, so a split is preferred to a merge,
-as in Story matcher v3. Figures are synthetic, never production accuracy.
+as in Story matcher v3: the chosen value is the largest `max_distance` with no
+false merge (precision 1.000) that passes the small-group gate.
+`uv run --locked python -m tests.opinions.grouping_calibration` reproduces
+every figure below from the recorded vectors of
+`fastembed:BAAI/bge-small-en-v1.5@52398278842e`, with no database or network.
+**All figures are synthetic** (4 Stories, 180 Opinions, 38 labelled groups, 241
+expected pairs) and are not a statement about production accuracy.
+
+| Correction | Largest value with precision 1.000 and the gate | Precision | Recall | Singleton retention | Small-group recovery | Minority retention | Farthest same-group pair | Nearest hard negative | Nearest other-group pair |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `none` (chosen) | 0.2450 (interval 0.2354–0.2470) | 1.000 | 0.166 | 1.000 | 1.000 | 0.214 | 0.563 | 0.271 | 0.224 |
+| `story-direction` | 0.5900 | 1.000 | 0.075 | 1.000 | 1.000 | 0.143 | 1.136 | 0.610 | 0.571 |
+| `partition-centre` | none: the gate fails wherever precision is 1.000 (small-group recovery at most 0.667, recall at most 0.228) | | | | | | 1.737 | 0.893 | 0.744 |
+
+Distances are cosine distances after each correction, so they are comparable
+within a row, not across rows. The hard-negative margin (nearest hard negative
+minus farthest same-group pair) is negative for every correction: −0.292,
+−0.526 and −0.844. No single threshold separates paraphrases from
+same-vocabulary arguments on this corpus, which is why precision comes first.
+
+**Chosen defaults** (`OPINIONS_GROUPING_CORRECTION = "none"`,
+`OPINIONS_GROUPING_MAX_DISTANCE = 0.24`). Every value from 0.2354 (the last true
+merge that adds recall) to 0.2470 (the first false merge) scores the same; 0.24
+is the two-decimal value in that interval, 0.0047 above the one and 0.0071
+below the other. `story-direction` also keeps precision at 1.000 but recovers
+less than half the pairs; `partition-centre` confirms the suspicion in the
+milestone plan and fails the small-group gate.
+
+CI gates (`tests/opinions/test_grouping_quality.py`) at the defaults:
+
+| Gate | Measured | Floor |
+| --- | --- | --- |
+| Pairwise precision | 1.000 | 1.000 |
+| Pairwise recall | 0.166 | 0.15 |
+| Singleton retention | 1.000 | 1.000 |
+| Small-group recovery (each small group is exactly one group) | 1.000 | 1.000 |
+| Minority retention (groups of 3–4) | 0.214 | 0.20 |
+| Cross-partition pairs | 0 | 0 |
+
+The same file checks that rebuilding from nothing reproduces the groups, and
+that adding any one corpus Opinion to its Story keeps every lineage.
+
+Known limitations: recall is low. At the defaults only 40 of 241 expected
+pairs group, and 22 of 28 minority groups stay unassigned, so most Opinions
+remain reachable only through the Phase 4 list. Paraphrases that change most
+of their wording sit farther apart than some different arguments sharing a
+word. Raising recall needs a better signal (a larger model, or the recurring
+arguments of a later phase), not a looser threshold.
 
 ## Generations and lineage (#88, #92, #94)
 
-Lineage mapping considers candidate pairs (new group, previous Perspective of
+Lineage mapping is **implemented** (#92) in `group_opinions`; writing
+lineages and retirements is #94. It considers candidate pairs (new group, previous Perspective of
 the same position) with Jaccard ≥ `OPINIONS_PERSPECTIVE_LINEAGE_MIN_JACCARD`
 (0.5). Pairs are assigned greedily by Jaccard descending, then previous
 lineage ID ascending, then the new group's smallest Opinion ID. Unmatched
@@ -317,6 +397,8 @@ Status: **implemented** (#88), as constants in `config/common.py`.
 | `OPINIONS_PERSPECTIVE_MIN_MEMBERS` | 3 | Minimum eligible members of a visible Perspective |
 | `OPINIONS_PERSPECTIVE_LINEAGE_MIN_JACCARD` | 0.5 | Overlap that keeps a lineage |
 | `OPINIONS_PARTITION_MAX_OPINIONS` | 1000 | Most recent eligible Opinions grouped per partition |
+| `OPINIONS_GROUPING_CORRECTION` | `"none"` | Topic correction before clustering (#92, calibrated) |
+| `OPINIONS_GROUPING_MAX_DISTANCE` | 0.24 | Largest average-linkage cosine distance merged (#92, calibrated) |
 | `OPINIONS_GENERATIONS_RETAINED` | 2 | Superseded generations kept per Story |
 | `OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS` | 20 | Coalescing countdown for refresh dispatch |
 | `OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION` | 5 | Perspectives listed per position in the Pulse |

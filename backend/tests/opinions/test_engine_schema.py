@@ -367,6 +367,8 @@ def test_settings_have_the_documented_defaults():
     assert settings.OPINIONS_PERSPECTIVE_MIN_MEMBERS == 3
     assert settings.OPINIONS_PERSPECTIVE_LINEAGE_MIN_JACCARD == 0.5
     assert settings.OPINIONS_PARTITION_MAX_OPINIONS == 1000
+    assert settings.OPINIONS_GROUPING_CORRECTION == "none"
+    assert settings.OPINIONS_GROUPING_MAX_DISTANCE == 0.24
     assert settings.OPINIONS_GENERATIONS_RETAINED == 2
     assert settings.OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS == 20
     assert settings.OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION == 5
