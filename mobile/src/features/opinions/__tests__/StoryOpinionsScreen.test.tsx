@@ -34,7 +34,7 @@ async function visit(handler?: Handler, initialUrl = THREAD) {
   return { runtime, app };
 }
 
-it("keeps discussion off the Story: until #98 its entrance opens the list, not the Pulse", async () => {
+it("keeps discussion off the Story: its entrance opens the Pulse, which leads to the list", async () => {
   const { runtime, app } = await visit(undefined, "/");
   await screen.findByRole("header", { name: "Feed" });
   await act(() => router.push(storyHref("45")));
@@ -44,9 +44,12 @@ it("keeps discussion off the Story: until #98 its entrance opens the list, not t
     runtime.productCalls.some((r) => /\/opinions$|\/participation$|\/pulse$/.test(r.path)),
   ).toBe(false);
   await fireEvent.press(await screen.findByRole("button", { name: "Opinions from Pulso users" }));
+  await waitFor(() => expect(app.pathname()).toBe("/stories/45/pulse"));
+  await act(() => router.push(storyOpinionsHref("45")));
   expect(await screen.findByText(sample.body)).toBeTruthy();
   expect(app.pathname()).toBe(THREAD);
-  expect(runtime.productCalls.some((r) => r.path.endsWith("/pulse"))).toBe(false);
+  await act(() => router.back());
+  await waitFor(() => expect(app.pathname()).toBe("/stories/45/pulse"));
   await act(() => router.back());
   await waitFor(() => expect(app.pathname()).toBe("/stories/45"));
 });

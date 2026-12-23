@@ -86,20 +86,7 @@
     "member_count": 4,
     "has_counterpoint": true
   },
-  "counterpoint_of": [
-    {
-      "id": "303",
-      "position": "OPPOSE",
-      "label_terms": [
-        "cost",
-        "public budget",
-        "taxes"
-      ],
-      "label_kind": "SYSTEM_KEY_TERMS",
-      "member_count": 4,
-      "has_counterpoint": true
-    }
-  ],
+  "counterpoint_of": [],
   "state": "CURRENT",
   "generated_at": "2026-12-12T10:05:00Z",
   "viewer": {

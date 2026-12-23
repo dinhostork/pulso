@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from .engine_views import StoryPulseView
+from .engine_views import PerspectiveOpinionsView, PerspectiveView, StoryPulseView
 from .views import (
     OpinionRepliesView,
     OpinionView,
@@ -21,6 +21,12 @@ urlpatterns = [
         "stories/<str:story_id>/participation",
         StoryParticipationView.as_view(),
         name="participation",
+    ),
+    path("perspectives/<str:perspective_id>", PerspectiveView.as_view(), name="perspective"),
+    path(
+        "perspectives/<str:perspective_id>/opinions",
+        PerspectiveOpinionsView.as_view(),
+        name="perspective-opinions",
     ),
     path("opinions/<str:opinion_id>/replies", OpinionRepliesView.as_view(), name="replies"),
     path(

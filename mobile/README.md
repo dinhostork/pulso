@@ -865,8 +865,7 @@ routes (#89). Their decoders are strict:
 - representatives and member pages may only hold published Opinions, which
   are decoded with the Phase 4 Opinion decoder.
 
-The decoders follow the full contract, `perspectives` included, so they accept
-the server's Pulse once #98 adds that member.
+The decoders follow the full contract, `perspectives` included (#98).
 
 `classifyEngineReadFailure` (in `src/features/perspectives/engineCache.ts`)
 maps read errors to typed results: `perspective_not_found`,
@@ -885,11 +884,8 @@ drift from the docs.
 
 ## Pulse
 
-The Pulse is at `/stories/{id}/pulse` (#93). `PULSE_ENTRANCE_ENABLED`
-(`src/config/features.ts`) is `false` until #98 serves `perspectives`, which
-the Pulse decoder requires. Until then **Opinions from Pulso users** on the
-factual Story opens the Opinion list, and with the flag on it opens the Pulse.
-The Story itself does not fetch discussion data.
+From the factual Story, **Opinions from Pulso users** opens the Pulse at
+`/stories/{id}/pulse` (#93); the Story itself does not fetch discussion data.
 Back returns to the Story, and a cold deep link has Feed beneath it. The
 screen renders from one Pulse query (no per-Perspective requests) and reads
 the private participation only for the composer label.
@@ -925,7 +921,7 @@ pages; it never reads an Opinion one by one.
 | Representatives              | Up to 3 Phase 4 Opinion rows: Represents me, report, edit/delete for the author and the replies link, exactly as on the Phase 4 list.                                                                            |
 | Members                      | Every eligible member, paginated in server order (similarity to the group). A 409 `generation_changed` on a later page silently restarts from the first page.                                                    |
 | Counterpoint                 | A card, “A view on the same point from people who {oppose / support / partly agree}”, with key terms and size; it announces the position it opens. No counterpoint: no card and no placeholder.                  |
-| Counterpoint of              | Links to the Perspectives whose counterpoint this one is.                                                                                                                                                        |
+| Counterpoint of              | Links to other Perspectives whose counterpoint this one is. The current server rule links in pairs, so the card covers it and no row shows.                                                                      |
 | `UPDATING`                   | “Updating Perspectives…” above the previous details.                                                                                                                                                             |
 | Viewer                       | “Your Opinion is in this Perspective.” when the server says so.                                                                                                                                                  |
 | `perspective_changed`        | “This Perspective changed as new Opinions arrived.” with “Back to the Pulse” when the device knows the Story (from the Pulse or a Perspective it already read), else “Go to Feed”. No earlier details are shown. |

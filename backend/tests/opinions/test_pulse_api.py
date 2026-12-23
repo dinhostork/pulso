@@ -21,9 +21,10 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 CONTRACTS = Path(__file__).resolve().parents[3] / "docs" / "contracts" / "opinion-engine"
 ORDER = ("SUPPORT", "OPPOSE", "PARTIAL", "UNDECIDED")
-# Measured: authentication, BEGIN, SET TRANSACTION, Story availability, grouped
-# count, viewer Position, COMMIT. Ceiling = measured + 2 (#87).
-MEASURED_QUERIES = 7
+# Measured without a generation: authentication, BEGIN, SET TRANSACTION, Story
+# availability, grouped count, viewer Position, refresh state, current
+# generation, eligible Opinions, COMMIT. Ceiling = measured + 2 (#87, #98).
+MEASURED_QUERIES = 10
 QUERY_CEILING = MEASURED_QUERIES + 2
 
 
@@ -61,7 +62,7 @@ def pulse(client, story_id):
 
 
 def shape(document):
-    """Keys of the document, minus the members #98 adds (perspectives, viewer.perspective_id)."""
+    """The document without its Perspectives, which `test_pulse_perspectives_api.py` covers."""
 
     document = json.loads(json.dumps(document))
     document.pop("perspectives", None)
@@ -93,7 +94,7 @@ def test_response_matches_the_contract_examples(make_story, fixture, counts, vie
 
     assert response.status_code == 200
     assert response["Cache-Control"] == "private, no-store"
-    assert response.json() == expected
+    assert shape(response.json()) == expected
 
 
 @pytest.mark.parametrize("size", [0, 1, 9, 10, 1000])
@@ -138,8 +139,8 @@ def test_viewers_receive_identical_public_data(make_story):
     first_body = pulse(first_client, story.pk).json()
     second_body = pulse(second_client, story.pk).json()
 
-    assert first_body["viewer"] == {"position": "OPPOSE"}
-    assert second_body["viewer"] == {"position": None}
+    assert first_body["viewer"] == {"position": "OPPOSE", "perspective_id": None}
+    assert second_body["viewer"] == {"position": None, "perspective_id": None}
     first_body.pop("viewer"), second_body.pop("viewer")
     assert first_body == second_body
 
@@ -157,7 +158,10 @@ def test_viewer_position_is_only_the_viewers_own_active_or_suspended_value(
     if state is not None:
         own_position(story, viewer, "PARTIAL", state)
 
-    assert pulse(client, story.pk).json()["viewer"] == {"position": expected}
+    assert pulse(client, story.pk).json()["viewer"] == {
+        "position": expected,
+        "perspective_id": None,
+    }
 
 
 def test_unknown_malformed_archived_and_memberless_stories(make_story):

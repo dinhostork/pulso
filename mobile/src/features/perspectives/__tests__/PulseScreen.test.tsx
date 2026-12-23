@@ -18,9 +18,6 @@ jest.mock("expo-crypto", () => ({
   randomUUID: () => jest.requireActual("node:crypto").randomUUID(),
 }));
 
-// The entrance is off in the app until #98; these tests cover the finished flow.
-jest.mock("@/config/features", () => ({ PULSE_ENTRANCE_ENABLED: true }));
-
 const PULSE = "/stories/45/pulse";
 const API_PULSE = `/api${PULSE}`;
 const LIST = "/stories/45/opinions";
