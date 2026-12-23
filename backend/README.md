@@ -1952,7 +1952,9 @@ curl -s -X DELETE "$API/api/opinions/$OPINION" -H "Authorization: Bearer $ACCESS
 Run `python manage.py opinion_integrity` against the intended environment to
 audit Opinion/Position invariants without writing to the database. The command
 returns a non-zero exit code for inconsistent active, published or suspended
-state. Archived Stories with participation are counted for information only.
+state, and for the derived rows described in
+[Discussion operator commands](#discussion-operator-commands-97). Archived
+Stories with participation are counted for information only.
 
 
 ### Opinion and reply lists
@@ -2068,6 +2070,43 @@ A failure leaves the previous Perspectives in place and records `FAILED` with
 flag to its services and the image does not install the group, so run the
 backend, worker and Beat outside Compose to use the refresh. Details:
 [Opinion Engine — Refresh task](../docs/architecture/opinion-engine.md#refresh-task-94).
+
+### Discussion operator commands (#97)
+
+Nothing is written or queued without `--apply`, which also needs `--actor`, the
+username of an active staff account.
+
+```sh
+# Why does this Story show these Perspectives, or "Updating"?
+python manage.py opinion_discussion --story 45
+python manage.py opinion_discussion --story 45 --show-content --members 20   # sensitive stdout
+
+# List, then refresh: in a worker, or in this process with --sync
+python manage.py opinion_discussion_refresh --stale
+python manage.py opinion_discussion_refresh --stale --apply --actor STAFF_USERNAME
+python manage.py opinion_discussion_refresh --failed --sync --apply --actor STAFF_USERNAME
+python manage.py opinion_discussion_refresh --story 45 --sync --apply --actor STAFF_USERNAME
+
+# Embed one discussion again, then refresh it
+python manage.py opinion_discussion_reprocess --story 45
+python manage.py opinion_discussion_reprocess --story 45 --apply --actor STAFF_USERNAME
+
+python manage.py opinion_integrity
+```
+
+| Symptom | Check | Action |
+| --- | --- | --- |
+| Perspectives stay on "Updating" | `opinion_discussion --story ID` shows `STALE` or `MISSING` | `opinion_discussion_refresh --story ID --sync --apply`; for a lasting fix, run the worker and Beat with `OPINIONS_DISCUSSION_REFRESH_ENABLED=true` |
+| `refresh_state=FAILED refresh_error=provider_failed` | The local model is missing ([Providers](#providers)) | Install it, then `opinion_discussion_refresh --failed --apply` |
+| `configured_keys=no` | A model, grouping or label setting changed | `opinion_discussion_refresh --stale --apply` |
+| Same model key, but its vectors must be rebuilt | `opinion_discussion_reprocess --story ID` counts them | Add `--apply`, then refresh the Story |
+| `opinion_integrity` exits non-zero | The named count is above 0 | Treat rows of deleted Opinions as an erasure failure and investigate before refreshing |
+
+`--stale` and `--failed` cover at most `--limit` discussions (default 100, at
+most 1000) per run. `--sync` needs the `embeddings` group in the environment
+that runs the command. `--apply` works while automatic refresh is off. Meaning
+of every field and count:
+[Opinion Engine — Operator runbook](../docs/architecture/opinion-engine.md#operator-runbook-97).
 
 
 ## Moderation runbook
