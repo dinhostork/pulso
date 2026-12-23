@@ -38,7 +38,7 @@ const SUPPORT_REF = {
   member_count: 4,
   has_counterpoint: true,
 };
-/** Perspective 303 of pulse.json, the counterpoint of 301 and pointing back to it. */
+/** Perspective 303 of pulse.json: 301 and 303 are each other's counterpoint. */
 const counter = {
   ...engine.perspective,
   id: "303",
@@ -46,7 +46,7 @@ const counter = {
   label_terms: ["cost", "public budget", "taxes"],
   representatives: [],
   counterpoint: SUPPORT_REF,
-  counterpoint_of: [SUPPORT_REF],
+  counterpoint_of: [],
   viewer: { is_member: false },
 };
 const emptyMembers = { results: [], next_cursor: null, ordering: "perspective_similarity_desc_v1" };
@@ -203,14 +203,28 @@ describe("perspective.json", () => {
     ).toBeTruthy();
   });
 
-  it("shows the counterpoint card and the incoming Counterpoint of link", async () => {
+  it("shows a mutual counterpoint once, on its card", async () => {
     await visit();
+    const view = await list();
+    expect(within(view).getByTestId("perspective-counterpoint")).toBeTruthy();
+    expect(within(view).queryByTestId("perspective-counterpoint-of")).toBeNull();
+  });
+
+  it("shows the counterpoint card and another incoming Counterpoint of link", async () => {
+    await visit(({ path }) =>
+      path === API_DETAIL
+        ? json({
+            ...engine.perspective,
+            counterpoint_of: [{ ...engine.perspective.counterpoint, id: "304" }],
+          })
+        : undefined,
+    );
     const view = await list();
     const card = within(view).getByTestId("perspective-counterpoint");
     expect(within(card).getByText("A view on the same point from people who oppose")).toBeTruthy();
     expect(within(card).getByText("cost · public budget · taxes")).toBeTruthy();
     expect(within(card).getByText("4 Opinions")).toBeTruthy();
-    const incoming = within(view).getByTestId("perspective-counterpoint-of-303");
+    const incoming = within(view).getByTestId("perspective-counterpoint-of-304");
     expect(incoming.props.accessibilityLabel).toBe(
       "Counterpoint of: people who oppose. cost, public budget, taxes, system label. 4 Opinions",
     );
