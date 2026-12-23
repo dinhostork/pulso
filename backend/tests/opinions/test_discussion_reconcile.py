@@ -91,7 +91,7 @@ def test_a_current_discussion_built_with_other_keys_is_selected_until_rebuilt(
     if change == "clustering":
         settings.OPINIONS_GROUPING_MAX_DISTANCE = 0.2
     elif change == "labeler":
-        monkeypatch.setattr("opinions.application.embeddings.LABELER_KEY", "other@1")
+        monkeypatch.setattr("opinions.domain.labels.KeyTermLabeler.key", "other@1")
     else:
         DiscussionGeneration.objects.update(model_key="other:model@1")
     assert reconciliation_candidates() == [story.pk]

@@ -129,6 +129,7 @@ SAFE_FIELDS = (
     "embedded_count",
     "group_count",
     "unassigned_count",
+    "unlabelled_count",
     # Retention.
     "deleted",
     "retention_days",

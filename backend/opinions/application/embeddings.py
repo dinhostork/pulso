@@ -1,4 +1,4 @@
-"""The embedding provider and the generation keys configured for Opinions (#94)."""
+"""The embedding provider, labeler and generation keys configured for Opinions (#94, #95)."""
 
 from functools import cache
 
@@ -6,11 +6,12 @@ from django.conf import settings
 
 from opinions.domain.generations import GenerationKeys
 from opinions.domain.grouping import GroupingParameters, TopicCorrection
+from opinions.domain.labels import KeyTermLabeler, PerspectiveLabeler
 from semantic.ports import EmbeddingModel, EmbeddingProvider
 from semantic.providers import embedding_provider_for
 
-# No labeler exists until #95; its key replaces this one and rebuilds every discussion.
-LABELER_KEY = "none@0"
+# Another labeler here has another key, which rebuilds every discussion.
+LABELER: PerspectiveLabeler = KeyTermLabeler()
 
 # One instance per process, so a worker loads the local model's weights once.
 _provider = cache(embedding_provider_for)
@@ -20,6 +21,10 @@ def configured_provider() -> EmbeddingProvider:
     """The provider named by OPINIONS_EMBEDDING_PROVIDER."""
 
     return _provider(settings.OPINIONS_EMBEDDING_PROVIDER)
+
+
+def configured_labeler() -> PerspectiveLabeler:
+    return LABELER
 
 
 def grouping_parameters() -> GroupingParameters:
@@ -36,5 +41,5 @@ def generation_keys(identity: EmbeddingModel) -> GenerationKeys:
     return GenerationKeys(
         model_key=identity.model_key,
         clustering_key=grouping_parameters().clustering_key,
-        labeler_key=LABELER_KEY,
+        labeler_key=configured_labeler().key,
     )

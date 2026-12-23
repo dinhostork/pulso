@@ -1,10 +1,11 @@
 """Rebuild one Story's Perspectives as a coherent generation (#94, ADR-0016).
 
-Snapshot, embed, group, then persist under a compare-and-swap. Embedding and
-grouping run outside every lock. Each write holds the Story's DiscussionState
-row, the mutex of all derived writes, and re-reads what it depends on after
-the lock is granted: a participation write either committed before (and is
-seen) or is waiting for the row (and marks the discussion STALE afterwards).
+Snapshot, embed, group, describe, then persist under a compare-and-swap.
+Embedding, grouping and labelling run outside every lock. Each write holds the
+Story's DiscussionState row, the mutex of all derived writes, and re-reads
+what it depends on after the lock is granted: a participation write either
+committed before (and is seen) or is waiting for the row (and marks the
+discussion STALE afterwards).
 Account, Position, Opinion and Reply rows are never locked here.
 """
 
@@ -25,6 +26,7 @@ from news.application.story_read import StoryNotFound, story_participation_state
 from opinions.application.discussion_read import _discussion_snapshot
 from opinions.application.discussion_state import TRIGGER_WRITE, schedule_refresh
 from opinions.application.embeddings import (
+    configured_labeler,
     configured_provider,
     generation_keys,
     grouping_parameters,
@@ -32,11 +34,13 @@ from opinions.application.embeddings import (
 from opinions.domain.generations import GenerationKeys, input_signature
 from opinions.domain.grouping import (
     GroupingResult,
+    OpinionGroup,
     OpinionVector,
     PreviousPerspective,
     group_opinions,
 )
 from opinions.domain.lifecycle import ContentState, PositionValue
+from opinions.domain.representatives import representative_ranks
 from opinions.domain.text import MAX_DISCUSSION_TEXT
 from opinions.models import (
     DiscussionGeneration,
@@ -106,6 +110,7 @@ class RefreshResult:
     embedded_count: int = 0
     group_count: int = 0
     unassigned_count: int = 0
+    unlabelled_count: int = 0
     model_key: str = ""
     clustering_key: str = ""
     attempt: int = 0
@@ -353,7 +358,45 @@ def _group(snapshot: DiscussionSnapshot, vectors: Mapping[int, Vector]) -> Group
     )
 
 
-def _insert_generation(snapshot: DiscussionSnapshot, result: GroupingResult, now: datetime) -> None:
+@dataclass(frozen=True)
+class PerspectiveContent:
+    """Everything one new Perspective row and its memberships hold."""
+
+    group: OpinionGroup
+    label_terms: tuple[str, ...]
+    similarities: Mapping[int, float]  # as stored
+    ranks: Mapping[int, int]  # representatives only
+
+
+@dataclass(frozen=True)
+class GenerationContent:
+    perspectives: tuple[PerspectiveContent, ...]
+    retired_lineage_ids: tuple[int, ...]
+
+
+def _describe(snapshot: DiscussionSnapshot, grouping: GroupingResult) -> GenerationContent:
+    """Label each group and choose its representatives."""
+
+    labels = configured_labeler().label(
+        [group.member_ids for group in grouping.groups],
+        {opinion.opinion_id: opinion.body for opinion in snapshot.opinions},
+    )
+    perspectives = []
+    for group, terms in zip(grouping.groups, labels, strict=True):
+        # Ranked as stored, so the ranks agree with any list read by similarity.
+        similarities = {
+            member.opinion_id: round(member.similarity, SIMILARITY_DECIMALS)
+            for member in group.members
+        }
+        perspectives.append(
+            PerspectiveContent(group, terms, similarities, representative_ranks(similarities))
+        )
+    return GenerationContent(tuple(perspectives), grouping.retired_lineage_ids)
+
+
+def _insert_generation(
+    snapshot: DiscussionSnapshot, content: GenerationContent, now: datetime
+) -> None:
     """Insert the generation as current.
 
     Bulk inserts bypass the models' `clean()` guards. The rows hold them by
@@ -372,40 +415,49 @@ def _insert_generation(snapshot: DiscussionSnapshot, result: GroupingResult, now
         is_current=True,
         generated_at=now,
     )
+    groups = [perspective.group for perspective in content.perspectives]
     created = iter(
         PerspectiveLineage.objects.bulk_create(
             PerspectiveLineage(story_id=story_id, position=group.position, created_at=now)
-            for group in result.groups
+            for group in groups
             if group.lineage_id is None
         )
     )
-    perspectives = Perspective.objects.bulk_create(
+    rows = Perspective.objects.bulk_create(
         Perspective(
             generation=generation,
             lineage_id=next(created).pk if group.lineage_id is None else group.lineage_id,
             position=group.position,
+            label_terms=list(perspective.label_terms),
             member_count=len(group.members),
         )
-        for group in result.groups
+        for perspective, group in zip(content.perspectives, groups, strict=True)
     )
     revisions = {opinion.opinion_id: opinion.revision for opinion in snapshot.opinions}
     OpinionPerspective.objects.bulk_create(
         OpinionPerspective(
-            perspective=perspective,
+            perspective=row,
             generation=generation,
-            opinion_id=member.opinion_id,
-            opinion_revision=revisions[member.opinion_id],
-            similarity=round(member.similarity, SIMILARITY_DECIMALS),
+            opinion_id=opinion_id,
+            opinion_revision=revisions[opinion_id],
+            similarity=similarity,
+            representative_rank=perspective.ranks.get(opinion_id),
         )
-        for perspective, group in zip(perspectives, result.groups, strict=True)
-        for member in group.members
+        for row, perspective in zip(rows, content.perspectives, strict=True)
+        for opinion_id, similarity in perspective.similarities.items()
     )
     PerspectiveLineage.objects.filter(
-        pk__in=(*result.retired_lineage_ids, *snapshot.emptied_lineage_ids)
+        pk__in=(*content.retired_lineage_ids, *snapshot.emptied_lineage_ids)
     ).update(retired_at=now)
 
 
 def _prune_generations(story_id: int) -> None:
+    """Delete generations beyond the retained ones, and the labels of those kept.
+
+    A superseded label may hold words of an Opinion that has since been
+    erased, and nothing reads it.
+    """
+
     superseded = DiscussionGeneration.objects.filter(story_id=story_id, is_current=False)
     expired = list(
         superseded.order_by("-pk").values_list("pk", flat=True)[
@@ -414,12 +466,15 @@ def _prune_generations(story_id: int) -> None:
     )
     if expired:
         DiscussionGeneration.objects.filter(pk__in=expired).delete()
+    Perspective.objects.filter(generation__story_id=story_id, generation__is_current=False).exclude(
+        label_terms=[]
+    ).update(label_terms=[])
 
 
-def _persist(snapshot: DiscussionSnapshot, result: GroupingResult) -> None:
+def _persist(snapshot: DiscussionSnapshot, content: GenerationContent) -> None:
     now = timezone.now()
     with _locked_state(snapshot) as state:
-        _insert_generation(snapshot, result, now)
+        _insert_generation(snapshot, content, now)
         _prune_generations(snapshot.story_id)
         state.refresh_state = RefreshState.CURRENT
         state.input_signature = snapshot.signature
@@ -475,12 +530,14 @@ def _refresh(story_id: int, provider: EmbeddingProvider | None) -> RefreshResult
             return replace(result, outcome=RefreshOutcome.NOOP)
         result = replace(result, embedded_count=_embed_missing(snapshot, provider))
         grouping = _group(snapshot, _stored_vectors(snapshot))
+        content = _describe(snapshot, grouping)
         result = replace(
             result,
             group_count=len(grouping.groups),
             unassigned_count=sum(partition.unassigned for partition in grouping.partitions),
+            unlabelled_count=sum(not p.label_terms for p in content.perspectives),
         )
-        _persist(snapshot, grouping)
+        _persist(snapshot, content)
         return result
     except _Settled as settled:
         return replace(result, outcome=settled.outcome)
@@ -519,6 +576,7 @@ def refresh_discussion(
             "embedded_count": result.embedded_count,
             "group_count": result.group_count,
             "unassigned_count": result.unassigned_count,
+            "unlabelled_count": result.unlabelled_count,
             "model_key": result.model_key,
             "clustering_key": result.clustering_key,
             "attempt": result.attempt,
