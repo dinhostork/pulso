@@ -13,7 +13,11 @@ from news.models import Story
 from opinions import tasks
 from opinions.application import discussion_refresh as module
 from opinions.application.discussion_refresh import RefreshOutcome, refresh_discussion
-from opinions.application.embeddings import configured_provider, grouping_parameters
+from opinions.application.embeddings import (
+    configured_provider,
+    generation_keys,
+    grouping_parameters,
+)
 from opinions.application.moderation import remove_content, restore_content
 from opinions.application.participation import delete_opinion, edit_opinion, publish_opinion
 from opinions.application.replies import create_reply
@@ -27,6 +31,7 @@ from opinions.models import (
     OpinionPerspective,
     Perspective,
     PerspectiveLineage,
+    PerspectiveRelation,
 )
 from semantic.local_embeddings import LocalEmbeddingProvider
 from semantic.ports import EmbeddingError, EmbeddingErrorKind
@@ -289,6 +294,41 @@ def test_a_changed_generation_key_rebuilds_a_current_discussion(bridge, monkeypa
     assert PerspectiveLineage.objects.count() == 1
 
 
+# Counterpoints ---------------------------------------------------------------
+
+
+def test_opposite_perspectives_on_one_point_are_linked_both_ways(bridge):
+    story, _ = bridge
+    for number, body in enumerate(BRIDGE[1:]):
+        publish(story, f"against-{number}", body, value="OPPOSE")
+        publish(story, f"unsure-{number}", body, value="UNDECIDED")
+    result = refresh_discussion(story.pk)
+    assert (result.group_count, result.relation_count) == (3, 2)
+    generation = DiscussionGeneration.objects.get(story=story)
+    support, oppose, _ = Perspective.objects.filter(generation=generation).order_by("lineage_id")
+    # New lineages get their IDs in group order, which the tie-break relies on.
+    assert (support.position, oppose.position) == ("SUPPORT", "OPPOSE")
+    first, second = PerspectiveRelation.objects.order_by("source__lineage_id")
+    assert (first.source, first.target) == (support, oppose)
+    assert (second.source, second.target) == (oppose, support)
+    minimum = django_settings.OPINIONS_COUNTERPOINT_MIN_SIMILARITY
+    for relation in (first, second):
+        assert (relation.generation, relation.kind) == (generation, "COUNTERPOINT")
+        assert minimum <= relation.similarity == round(first.similarity, 6) <= 1
+
+
+def test_a_higher_minimum_rebuilds_without_the_link(bridge, settings):
+    story, _ = bridge
+    for number, body in enumerate(BRIDGE[1:]):
+        publish(story, f"against-{number}", body, value="OPPOSE")
+    assert refresh_discussion(story.pk).relation_count == 2
+    settings.OPINIONS_COUNTERPOINT_MIN_SIMILARITY = 1.0
+    result = refresh_discussion(story.pk)
+    assert (result.outcome, result.group_count, result.relation_count) == ("current", 2, 0)
+    current = DiscussionGeneration.objects.get(story=story, is_current=True)
+    assert not PerspectiveRelation.objects.filter(generation=current).exists()
+
+
 # Skipping --------------------------------------------------------------------
 
 
@@ -513,8 +553,9 @@ def test_the_log_record_has_counts_and_keys_but_no_ids_or_content(bridge, caplog
         "group_count": 1,
         "unassigned_count": 1,
         "unlabelled_count": 0,
+        "relation_count": 0,
         "model_key": configured_provider().identity.model_key,
-        "clustering_key": grouping_parameters().clustering_key,
+        "clustering_key": generation_keys(configured_provider().identity).clustering_key,
     }
 
 

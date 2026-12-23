@@ -4,6 +4,7 @@ from functools import cache
 
 from django.conf import settings
 
+from opinions.domain.counterpoints import counterpoint_key
 from opinions.domain.generations import GenerationKeys
 from opinions.domain.grouping import GroupingParameters, TopicCorrection
 from opinions.domain.labels import KeyTermLabeler, PerspectiveLabeler
@@ -38,8 +39,10 @@ def grouping_parameters() -> GroupingParameters:
 
 
 def generation_keys(identity: EmbeddingModel) -> GenerationKeys:
+    grouping = grouping_parameters().clustering_key
+    counterpoints = counterpoint_key(settings.OPINIONS_COUNTERPOINT_MIN_SIMILARITY)
     return GenerationKeys(
         model_key=identity.model_key,
-        clustering_key=grouping_parameters().clustering_key,
+        clustering_key=f"{grouping};{counterpoints}",
         labeler_key=configured_labeler().key,
     )

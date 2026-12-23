@@ -372,4 +372,4 @@ def test_settings_have_the_documented_defaults():
     assert settings.OPINIONS_GENERATIONS_RETAINED == 2
     assert settings.OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS == 20
     assert settings.OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION == 5
-    assert settings.OPINIONS_COUNTERPOINT_MIN_SIMILARITY is None
+    assert settings.OPINIONS_COUNTERPOINT_MIN_SIMILARITY == 0.84

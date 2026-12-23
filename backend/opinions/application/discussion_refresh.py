@@ -31,6 +31,7 @@ from opinions.application.embeddings import (
     generation_keys,
     grouping_parameters,
 )
+from opinions.domain.counterpoints import Candidate, Counterpoint, link_counterpoints
 from opinions.domain.generations import GenerationKeys, input_signature
 from opinions.domain.grouping import (
     GroupingResult,
@@ -50,7 +51,9 @@ from opinions.models import (
     OpinionPerspective,
     Perspective,
     PerspectiveLineage,
+    PerspectiveRelation,
     RefreshState,
+    RelationKind,
 )
 from semantic.ports import EmbeddingError, EmbeddingProvider, Vector
 from semantic.providers import UnknownEmbeddingProvider
@@ -111,6 +114,7 @@ class RefreshResult:
     group_count: int = 0
     unassigned_count: int = 0
     unlabelled_count: int = 0
+    relation_count: int = 0
     model_key: str = ""
     clustering_key: str = ""
     attempt: int = 0
@@ -371,11 +375,12 @@ class PerspectiveContent:
 @dataclass(frozen=True)
 class GenerationContent:
     perspectives: tuple[PerspectiveContent, ...]
+    counterpoints: tuple[Counterpoint, ...]  # by index in `perspectives`
     retired_lineage_ids: tuple[int, ...]
 
 
 def _describe(snapshot: DiscussionSnapshot, grouping: GroupingResult) -> GenerationContent:
-    """Label each group and choose its representatives."""
+    """Label each group, choose its representatives and link counterpoints."""
 
     labels = configured_labeler().label(
         [group.member_ids for group in grouping.groups],
@@ -391,7 +396,11 @@ def _describe(snapshot: DiscussionSnapshot, grouping: GroupingResult) -> Generat
         perspectives.append(
             PerspectiveContent(group, terms, similarities, representative_ranks(similarities))
         )
-    return GenerationContent(tuple(perspectives), grouping.retired_lineage_ids)
+    counterpoints = link_counterpoints(
+        [Candidate(group.position, group.centroid, group.lineage_id) for group in grouping.groups],
+        settings.OPINIONS_COUNTERPOINT_MIN_SIMILARITY,
+    )
+    return GenerationContent(tuple(perspectives), counterpoints, grouping.retired_lineage_ids)
 
 
 def _insert_generation(
@@ -445,6 +454,16 @@ def _insert_generation(
         )
         for row, perspective in zip(rows, content.perspectives, strict=True)
         for opinion_id, similarity in perspective.similarities.items()
+    )
+    PerspectiveRelation.objects.bulk_create(
+        PerspectiveRelation(
+            generation=generation,
+            source=rows[link.source],
+            target=rows[link.target],
+            kind=RelationKind.COUNTERPOINT,
+            similarity=round(link.similarity, SIMILARITY_DECIMALS),
+        )
+        for link in content.counterpoints
     )
     PerspectiveLineage.objects.filter(
         pk__in=(*content.retired_lineage_ids, *snapshot.emptied_lineage_ids)
@@ -536,6 +555,7 @@ def _refresh(story_id: int, provider: EmbeddingProvider | None) -> RefreshResult
             group_count=len(grouping.groups),
             unassigned_count=sum(partition.unassigned for partition in grouping.partitions),
             unlabelled_count=sum(not p.label_terms for p in content.perspectives),
+            relation_count=len(content.counterpoints),
         )
         _persist(snapshot, content)
         return result
@@ -577,6 +597,7 @@ def refresh_discussion(
             "group_count": result.group_count,
             "unassigned_count": result.unassigned_count,
             "unlabelled_count": result.unlabelled_count,
+            "relation_count": result.relation_count,
             "model_key": result.model_key,
             "clustering_key": result.clustering_key,
             "attempt": result.attempt,

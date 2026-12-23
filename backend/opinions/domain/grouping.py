@@ -25,7 +25,7 @@ caller rounds when it persists.
 
 import math
 from collections.abc import Hashable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from fractions import Fraction
 
@@ -130,6 +130,7 @@ class OpinionGroup:
     position: PositionValue
     members: tuple[GroupMember, ...]
     lineage_id: int | None  # None: a new lineage
+    centroid: tuple[float, ...] = field(repr=False)  # unit length, after correction
 
     @property
     def member_ids(self) -> frozenset[int]:
@@ -315,12 +316,15 @@ def _corrected(
     return corrected
 
 
-def _members_with_similarity(ids: list[int], vectors: np.ndarray) -> tuple[GroupMember, ...]:
+def _group(
+    position: PositionValue, ids: list[int], vectors: np.ndarray, lineage_id: int | None
+) -> OpinionGroup:
     centroid = _unit(vectors.mean(axis=0))
-    similarities = vectors @ centroid
-    return tuple(
-        GroupMember(opinion, float(value)) for opinion, value in zip(ids, similarities, strict=True)
+    members = tuple(
+        GroupMember(opinion, float(value))
+        for opinion, value in zip(ids, vectors @ centroid, strict=True)
     )
+    return OpinionGroup(position, members, lineage_id, tuple(centroid.tolist()))
 
 
 def _lineages(
@@ -405,12 +409,11 @@ def group_opinions(
 
     kept_lineages, retired = _lineages(formed, previous_ordered, parameters.lineage_min_jaccard)
     groups = tuple(
-        OpinionGroup(
-            position=position,
-            members=_members_with_similarity(
-                ids, vectors[np.array([row_of[opinion] for opinion in ids], dtype=np.intp)]
-            ),
-            lineage_id=kept_lineages.get(index),
+        _group(
+            position,
+            ids,
+            vectors[np.array([row_of[opinion] for opinion in ids], dtype=np.intp)],
+            kept_lineages.get(index),
         )
         for index, (position, ids) in enumerate(formed)
     )

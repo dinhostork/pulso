@@ -184,7 +184,6 @@ Opinion that is no longer `PUBLISHED` or `REMOVED` with the same revision
 
 Status: **implemented** (#94) in `opinions/application/discussion_refresh.py`
 and `discussion_reconcile.py`, with Celery adapters in `opinions/tasks.py`.
-Until #96 no relation is written.
 
 `opinions.refresh_discussion(story_id)`:
 
@@ -463,6 +462,9 @@ than two terms.
 
 ## Counterpoints (#96)
 
+Status: **implemented** (#96) as a pure function in
+`opinions/domain/counterpoints.py`, called by the refresh outside every lock.
+
 | From | To (preference order) |
 | --- | --- |
 | SUPPORT | OPPOSE, then PARTIAL |
@@ -470,13 +472,60 @@ than two terms.
 | PARTIAL | SUPPORT or OPPOSE |
 | UNDECIDED | Neither gives nor receives counterpoints |
 
-For each Perspective, the target is the allowed Perspective whose centroid is
-most similar, using the chosen topic correction applied at Story level, at or
-above `OPINIONS_COUNTERPOINT_MIN_SIMILARITY`. Ties go to the lower lineage ID.
-A Perspective has at most one outgoing counterpoint and no forced pair when
-nothing qualifies. The relation claims only "a view on the same point from
-people who hold another position", never that it refutes or is correct
-(ADR-0018).
+A Perspective's **best target** is the allowed Perspective whose centroid is
+most similar, after the topic correction used for grouping, at or above
+`OPINIONS_COUNTERPOINT_MIN_SIMILARITY` (0.84). PARTIAL is considered only when
+nothing under the opposite position reaches that minimum. Ties go to the lower
+lineage ID, and new lineages come after kept ones.
+
+Two Perspectives are linked only by **mutual choice**: each is the other's best
+target. Links therefore come in pairs, one `PerspectiveRelation` in each
+direction, with at most one outgoing per Perspective. When nothing qualifies
+there is no counterpoint and no forced pair. The relation claims only "a view
+on the same point from people who hold another position", never that it refutes
+or is correct (ADR-0018).
+
+The rule and its minimum are part of the stored `clustering_key`
+(`…;counterpoint=mutual-centroid@1;min_similarity=0.84`), so changing either
+rebuilds every discussion. `similarity` is stored for operator explanation and
+never served.
+
+### Counterpoint calibration
+
+`uv run --locked python -m tests.opinions.counterpoint_calibration` reproduces
+these figures offline. **All are synthetic**, from few examples: the 38 groups
+labelled by hand have 101 pairs that may be linked, 19 of them on the same
+point, and 20 groups with at least one true counterpoint. Recall is over those
+20.
+
+| Rule | Minimum | Links | Correct | Precision | Recall |
+| --- | --- | --- | --- | --- | --- |
+| One-sided (each takes its best target) | 0.8646 | 5 | 5 | 1.000 | 0.250 |
+| One-sided | 0.8643 | 6 | 5 | 0.833 | 0.250 |
+| One-sided | 0.84 | 9 | 7 | 0.778 | 0.350 |
+| **Mutual (chosen)** | **0.84** | **6** | **6** | **1.000** | **0.300** |
+| Mutual | 0.8604 | 6 | 4 | 0.667 | 0.200 |
+| Mutual | 0.8154 | 8 | 6 | 0.750 | 0.300 |
+
+Similarity alone barely separates the two cases: the third most similar true
+pair scores 0.8646 and the closest false pair 0.8643. Mutual choice gives the
+same six links for any minimum above 0.8154 and up to 0.8517. The minimum must
+also exceed 0.8313, the closest false pair among the groups the engine forms;
+0.84 is a two-decimal value between 0.8313 and 0.8517. The `story-direction`
+correction reaches precision 1.000 with 4 links at most.
+
+CI gates (`tests/opinions/test_counterpoints_quality.py`), on the labelled
+groups: precision 1.000 (floor 1.000) and recall 0.300 (floor 0.25).
+
+**Limitations.**
+- The six links are three pairs, and the minimum was chosen on the corpus it is
+  measured on.
+- Precision does not rise steadily with the minimum. A higher one can remove a
+  Perspective's opposite target and leave it with a wrong PARTIAL one, as at
+  0.8604.
+- **The 11 Perspectives the engine forms on the corpus get no counterpoint.**
+  Their only true pair scores 0.8000, below the false one at 0.8313. Readers
+  should expect most Perspectives to have none.
 
 ## Database (#88)
 
@@ -539,7 +588,7 @@ Status: **implemented** (#88), as constants in `config/common.py`.
 | `OPINIONS_GENERATIONS_RETAINED` | 2 | Superseded generations kept per Story |
 | `OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS` | 20 | Coalescing countdown for refresh dispatch |
 | `OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION` | 5 | Perspectives listed per position in the Pulse |
-| `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | `None` until #96 calibrates it | Minimum centroid similarity for a counterpoint; no counterpoint is linked while it is `None` |
+| `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | 0.84 | Minimum centroid similarity for a counterpoint, which also needs mutual choice (#96, calibrated) |
 | `OPINIONS_DISCUSSION_REFRESH_ENABLED` (#90, #94) | `false` | Environment option in `config/settings.py`; fixed `false` in test settings. Gates only the after-commit refresh dispatch and the sweep's Beat entry |
 | `OPINIONS_EMBEDDING_PROVIDER` (#94) | `"local"` | A `semantic.providers` name; `deterministic` in test settings |
 | `OPINIONS_EMBEDDING_MAX_BATCH` (#94) | 32 | Texts per provider call, and vectors per write transaction |
@@ -548,7 +597,7 @@ Status: **implemented** (#88), as constants in `config/common.py`.
 | `OPINIONS_DISCUSSION_RECONCILE_FAILED_SECONDS` (#94) | 1800 | Idle time before a `FAILED` state is swept |
 | `OPINIONS_DISCUSSION_RECONCILE_BATCH` (#94) | 200 | Refreshes dispatched per sweep |
 
-Changing a grouping or labelling parameter changes `clustering_key` or
+Changing a grouping, counterpoint or labelling parameter changes `clustering_key` or
 `labeler_key`. The signature then differs, and the sweep rebuilds every
 discussion without a migration.
 
@@ -664,8 +713,8 @@ The refresh and its sweep (#94) log one record per run:
   `superseded`, `skipped`, `provider_failed` or `refresh_failed`;
   `duration_ms`; `trigger` (`write`, `superseded` or `sweep`); `attempt`; the
   counts `eligible_count`, `embedded_count`, `group_count`,
-  `unassigned_count` and `unlabelled_count` (Perspectives with an empty
-  label); `model_key` and `clustering_key`. Failures add
+  `unassigned_count`, `unlabelled_count` (Perspectives with an empty label)
+  and `relation_count`; `model_key` and `clustering_key`. Failures add
   `exception_class` and `error_kind`, never the exception text;
 - `operation=discussion_reconcile`, with `dispatched` and `limit`.
 
