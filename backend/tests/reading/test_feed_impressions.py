@@ -105,51 +105,55 @@ def news_writes(captured) -> list[str]:
 
 @pytest.mark.django_db(transaction=True)
 def test_migration_adds_impressions_to_populated_reading_state(make_story):
-    executor = MigrationExecutor(connection)
-    executor.migrate([("reading", "0001_initial")])
-    user = get_user_model().objects.create_user(username="migrating-reader")
-    story, _ = make_story(70)
-    Bookmark.objects.create(user=user, story=story)
-    bookmarks = list(Bookmark.objects.values_list("pk", "user_id", "story_id", "created_at"))
+    try:
+        executor = MigrationExecutor(connection)
+        executor.migrate([("reading", "0001_initial")])
+        user = get_user_model().objects.create_user(username="migrating-reader")
+        story, _ = make_story(70)
+        Bookmark.objects.create(user=user, story=story)
+        bookmarks = list(Bookmark.objects.values_list("pk", "user_id", "story_id", "created_at"))
 
-    executor = MigrationExecutor(connection)
-    executor.migrate([("reading", "0002_feedimpression")])
+        executor = MigrationExecutor(connection)
+        executor.migrate([("reading", "0002_feedimpression")])
 
-    assert list(Bookmark.objects.values_list("pk", "user_id", "story_id", "created_at")) == (
-        bookmarks
-    )
-    assert not FeedImpression.objects.exists()
-    with connection.cursor() as cursor:
-        constraints = connection.introspection.get_constraints(
-            cursor, FeedImpression._meta.db_table
+        assert list(Bookmark.objects.values_list("pk", "user_id", "story_id", "created_at")) == (
+            bookmarks
         )
-    story_fk = next(
-        details
-        for details in constraints.values()
-        if details["foreign_key"] == ("news_story", "id")
-    )
-    assert story_fk["columns"] == ["story_id"]
-    assert {
-        "reading_impression_user_event_unique",
-        "reading_impression_exposure_unique",
-        "reading_impression_story_is_original",
-        "reading_impression_position_bounded",
-        "reading_impr_received_idx",
-    } <= set(constraints)
-    indexed = {
-        tuple(details["columns"])
-        for details in constraints.values()
-        if details["index"] or details["unique"]
-    }
-    # Only the key, the retention index, the FK lookup for SET_NULL and the two
-    # unique keys; the user FK relies on the unique keys' leading column.
-    assert indexed == {
-        ("id",),
-        ("received_at",),
-        ("story_id",),
-        ("user_id", "event_id"),
-        ("user_id", "feed_session_id", "original_story_id"),
-    }
+        assert not FeedImpression.objects.exists()
+        with connection.cursor() as cursor:
+            constraints = connection.introspection.get_constraints(
+                cursor, FeedImpression._meta.db_table
+            )
+        story_fk = next(
+            details
+            for details in constraints.values()
+            if details["foreign_key"] == ("news_story", "id")
+        )
+        assert story_fk["columns"] == ["story_id"]
+        assert {
+            "reading_impression_user_event_unique",
+            "reading_impression_exposure_unique",
+            "reading_impression_story_is_original",
+            "reading_impression_position_bounded",
+            "reading_impr_received_idx",
+        } <= set(constraints)
+        indexed = {
+            tuple(details["columns"])
+            for details in constraints.values()
+            if details["index"] or details["unique"]
+        }
+        # Only the key, the retention index, the FK lookup for SET_NULL and the two
+        # unique keys; the user FK relies on the unique keys' leading column.
+        assert indexed == {
+            ("id",),
+            ("received_at",),
+            ("story_id",),
+            ("user_id", "event_id"),
+            ("user_id", "feed_session_id", "original_story_id"),
+        }
+    finally:
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes("reading"))
 
 
 def _row(user, story_pk, **fields):
