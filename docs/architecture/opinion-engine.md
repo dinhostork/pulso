@@ -103,6 +103,8 @@ but no generation yet is also `UPDATING`, with empty lists.
 
 ## Lock order (#90)
 
+Status: **implemented** (#90).
+
 Account `FOR KEY SHARE` → Story `FOR SHARE` → Position `FOR UPDATE` →
 Opinion → Reply → **DiscussionState `FOR UPDATE`** → derived rows
 (embeddings, generations, lineages, memberships, relations) → leaf rows
@@ -112,7 +114,21 @@ The DiscussionState row is the mutex for every derived write of its Story.
 The worker never locks Account, Position, Opinion or Reply rows. Account
 erasure touches Stories in ascending ID order.
 
+Write paths that go on to take DiscussionState lock the Opinion
+`FOR NO KEY UPDATE`, not `FOR UPDATE`: author edit and delete, moderation
+remove and restore, and account erasure. A refresh holding DiscussionState
+inserts embeddings and memberships whose foreign-key checks take
+`FOR KEY SHARE` on the Opinion. `FOR UPDATE` conflicts with that lock, so a
+writer holding the Opinion and waiting for DiscussionState would deadlock
+with the refresh. `FOR NO KEY UPDATE` still excludes every other writer of the
+Opinion. `test_discussion_concurrency.py` reproduces the deadlock if the mode
+is reverted.
+
 ## Write-path hooks (#90)
+
+Status: **implemented** (#90) in `opinions/application/discussion_state.py`
+(`mark_discussion_stale`, `purge_derived`), called from `participation.py`,
+`moderation.py` and `erasure.py`.
 
 | Operation | Effect in the same transaction |
 | --- | --- |
@@ -128,7 +144,31 @@ matches. Purges take the lock before deleting: under READ COMMITTED, the
 DELETE that runs after the lock is granted sees rows a concurrent refresh
 committed while this transaction waited.
 
+The dispatch is one `transaction.on_commit` callback per Story per
+transaction. A second mark finds the Story's callback already registered and
+adds none. Django drops the callbacks of a rolled-back savepoint, so a mark
+undone that way does not suppress a later one. The callback queues
+`opinions.refresh_discussion(story_id)` with
+`countdown = OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS`. A broker failure is
+caught and logged as `outcome=dispatch_failed`, and the committed write stands.
+The row stays `STALE` for the sweep (#94). The dispatch is gated by
+`OPINIONS_DISCUSSION_REFRESH_ENABLED` (environment, default `false`, fixed
+`false` in test settings), as `NEWS_STORY_PROCESSING_ENABLED` gates Story
+dispatch. The mark itself always happens. Until #94, the task is a stub that
+logs `outcome=not_implemented`.
+
+The upsert is an `INSERT … ON CONFLICT (story_id) DO UPDATE` and requires a
+caller-owned transaction.
+
+**Hook cost:** one upsert per hooked write. A purge adds two `DELETE`s. An
+erasure adds one upsert and two `DELETE`s per affected Story. No Phase 4
+write path had an asserted query budget, so no budget changed. The Phase 4
+read budgets are unaffected.
+
 ## Erasure of derived data (#90)
+
+Status: **implemented** (#90); evidence in `test_derived_purge.py` and
+`test_discussion_concurrency.py`.
 
 No derived row outlives erased text. Author deletion and account erasure
 delete the Opinion's `OpinionEmbedding` and `OpinionPerspective` rows in the
@@ -403,6 +443,7 @@ Status: **implemented** (#88), as constants in `config/common.py`.
 | `OPINIONS_DISCUSSION_REFRESH_DELAY_SECONDS` | 20 | Coalescing countdown for refresh dispatch |
 | `OPINIONS_PULSE_MAX_PERSPECTIVES_PER_POSITION` | 5 | Perspectives listed per position in the Pulse |
 | `OPINIONS_COUNTERPOINT_MIN_SIMILARITY` | `None` until #96 calibrates it | Minimum centroid similarity for a counterpoint; no counterpoint is linked while it is `None` |
+| `OPINIONS_DISCUSSION_REFRESH_ENABLED` (#90) | `false` | Environment option in `config/settings.py`; fixed `false` in test settings. Gates only the after-commit refresh dispatch |
 
 Changing a grouping or labelling parameter changes `clustering_key` or
 `labeler_key`. The signature then differs, and every discussion rebuilds
@@ -508,6 +549,15 @@ bodies, label terms, display names.
 The Pulse read logs one record per request: `operation=pulse_read`,
 `outcome` (`ok`, `story_not_found`, `story_unavailable`, or another error
 code such as `not_authenticated`) and `duration_ms`.
+
+Write-path hooks (#90) log after commit:
+- `operation=discussion_mark`, with `outcome=marked` and `count=1`, or with
+  `outcome=purged` and `count` set to the number of derived rows deleted;
+- `operation=discussion_dispatch` with `outcome=dispatch_failed` and
+  `exception_class` when the broker refuses the refresh.
+
+The stub task logs `operation=discussion_refresh` with
+`outcome=not_implemented`.
 
 Further guarantees:
 - **Labels never single out one person:** a label term must appear in at

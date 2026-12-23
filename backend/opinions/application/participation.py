@@ -1,4 +1,4 @@
-"""Transactional Opinion writes; lock Story, Position, then Opinion."""
+"""Transactional Opinion writes; lock Story, Position, Opinion, then DiscussionState."""
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
@@ -9,6 +9,7 @@ from news.application.story_read import (
     lock_story_for_participation,
     story_participation_state,
 )
+from opinions.application.discussion_state import mark_discussion_stale, purge_derived
 from opinions.domain.lifecycle import ContentState, PositionEventKind, PositionState, PositionValue
 from opinions.models import (
     ContentReport,
@@ -125,6 +126,7 @@ def publish_opinion(*, author_id, story_id, client_request_id, value: PositionVa
                 raise ParticipationError("opinion_exists") from None
             case _:
                 raise
+    mark_discussion_stale(story_id)
     _activate(position, value, now)
     return opinion, True
 
@@ -138,7 +140,9 @@ def _locator(opinion_id):
 
 def _owned_locked_opinion(opinion_id, author_id, locator):
     position = _position_lock(locator["story_id"], locator["author_id"]).first()
-    opinion = Opinion.objects.select_for_update().get(pk=opinion_id)
+    # NO KEY UPDATE, not UPDATE: a refresh holding DiscussionState inserts derived
+    # rows whose foreign-key checks take FOR KEY SHARE on this Opinion (#90).
+    opinion = Opinion.objects.select_for_update(no_key=True).get(pk=opinion_id)
     if opinion.author_id != author_id:
         raise ParticipationError("forbidden")
     return opinion, position
@@ -155,6 +159,7 @@ def edit_opinion(*, opinion_id, author_id, value: PositionValue, body: str, expe
         return opinion, False
     if opinion.revision != expected_revision:
         raise ParticipationError("revision_conflict")
+    mark_discussion_stale(opinion.story_id)
     now = timezone.now()
     opinion.position = value
     opinion.body = body
@@ -171,11 +176,13 @@ def delete_opinion(*, opinion_id, author_id):
     opinion, position = _owned_locked_opinion(opinion_id, author_id, _locator(opinion_id))
     if opinion.state == ContentState.DELETED:
         return False
+    purge_derived([opinion.pk], opinion.story_id)
     _erase_locked_opinion(opinion, position)
     return True
 
 
 def _erase_locked_opinion(opinion, position):
+    """Withdraw the text and its leaf rows; the caller has already purged derived rows."""
     now = timezone.now()
     opinion.body = ""
     opinion.position = None

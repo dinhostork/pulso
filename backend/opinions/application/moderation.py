@@ -10,6 +10,7 @@ from django.utils import timezone
 from accounts.application import reset_display_name
 from accounts.application.locks import lock_active_account_for_participation
 from accounts.models import User
+from opinions.application.discussion_state import mark_discussion_stale
 from opinions.application.opinion_locks import lock_opinion_for_discussion
 from opinions.application.participation import ParticipationError
 from opinions.domain.lifecycle import ContentState, PositionEventKind, PositionState
@@ -135,7 +136,8 @@ def _operator_target(kind: TargetKind, target_id: int, *, lock_position: bool):
             )
             .first()
         )
-    locked = target.select_for_update().filter(pk=target_id).first()
+    # NO KEY UPDATE keeps a refresh's foreign-key checks on the Opinion compatible (#90).
+    locked = target.select_for_update(no_key=True).filter(pk=target_id).first()
     if locked is None:
         raise _not_found(kind)
     return locked, position
@@ -204,6 +206,7 @@ def remove_content(
     _require_content_state(target, ContentState.PUBLISHED)
     now = timezone.now()
     if kind == "opinion":
+        mark_discussion_stale(target.story_id)
         _transition_position(
             position,
             target,
@@ -228,6 +231,7 @@ def restore_content(
     _require_content_state(target, ContentState.REMOVED)
     now = timezone.now()
     if kind == "opinion":
+        mark_discussion_stale(target.story_id)
         _transition_position(
             position,
             target,

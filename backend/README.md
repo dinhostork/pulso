@@ -1390,6 +1390,7 @@ harmless diagnostic task; it introduces no product task.
 | `NEWS_INGESTION_ENABLED` | Optional, defaults to `true`; gates the three News Beat entries (see [Worker and Beat](#worker-and-beat)) |
 | `NEWS_POLL_DISPATCH_INTERVAL_SECONDS` | Optional, defaults to `300`; positive integer interval for `news-poll-due-endpoints` |
 | `NEWS_STORY_PROCESSING_ENABLED` | Optional, defaults to `false`; enables after-commit Story task dispatch and the `news-story-reconcile` Beat entry (see [Story processing](#story-processing)) |
+| `OPINIONS_DISCUSSION_REFRESH_ENABLED` | Optional, defaults to `false`; enables the after-commit `opinions.refresh_discussion` dispatch from participation writes (see [Discussion refresh hooks](#discussion-refresh-hooks-90)) |
 
 `REDIS_PORT` defaults to **6399** on the host to avoid colliding with a
 locally installed Redis on 6379; Compose always uses `redis:6379` between
@@ -1998,6 +1999,22 @@ curl -s "$API/api/stories/$STORY/pulse" -H "Authorization: Bearer $ACCESS"
 #  "distribution":[{"position":"SUPPORT","count":10,"percent":44}, ...],
 #  "viewer":{"position":"SUPPORT"}}
 ```
+
+### Discussion refresh hooks (#90)
+
+Publishing, republishing, a real edit (body or position), author deletion,
+moderation removal and restore, and account erasure all mark the Story's
+`DiscussionState` `STALE` in the same transaction. Deletion and erasure also
+delete the Opinion's embeddings and Perspective memberships in that
+transaction. Replies, Represents me, reports, dismissals, display-name changes
+and no-op edits change nothing here.
+
+When `OPINIONS_DISCUSSION_REFRESH_ENABLED=true`, each such transaction queues
+one `opinions.refresh_discussion` task per Story after commit, with a 20 s
+coalescing countdown. If the broker is down, the write still succeeds, a
+`dispatch_failed` record is logged, and the Story stays `STALE`. Until #94
+the task only logs `not_implemented`. Details:
+[Opinion Engine — Write-path hooks](../docs/architecture/opinion-engine.md#write-path-hooks-90).
 
 
 ## Moderation runbook
