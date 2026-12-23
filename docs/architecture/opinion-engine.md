@@ -184,8 +184,7 @@ Opinion that is no longer `PUBLISHED` or `REMOVED` with the same revision
 
 Status: **implemented** (#94) in `opinions/application/discussion_refresh.py`
 and `discussion_reconcile.py`, with Celery adapters in `opinions/tasks.py`.
-Until #95 `labeler_key` is `none@0` and labels and ranks are empty; until #96
-no relation is written.
+Until #96 no relation is written.
 
 `opinions.refresh_discussion(story_id)`:
 
@@ -211,7 +210,8 @@ no relation is written.
    is no longer the one read in step 2, leave `STALE` and re-dispatch.
    Otherwise insert the generation and its rows, flip `is_current`, retire
    unclaimed lineages, delete generations beyond
-   `OPINIONS_GENERATIONS_RETAINED`, and set `CURRENT` with S.
+   `OPINIONS_GENERATIONS_RETAINED`, clear the labels of the superseded ones
+   kept, and set `CURRENT` with S.
 
 The generation is compared as well as the signature because removing and then
 restoring an Opinion returns to an earlier signature. A slow refresh could
@@ -396,23 +396,70 @@ persist transaction.
 
 ## Labels and representatives (#95)
 
+Status: **implemented** (#95) as pure functions in
+`opinions/domain/labels.py` and `opinions/domain/representatives.py`, called
+by the refresh between grouping and the persist transaction.
+
 Labels are system key terms, not prose. Tokens are lowercase NFC letters and
-digits, with an English stop list kept in the repository; unigrams and
-bigrams are considered. Each Perspective's terms are scored by class-based
-TF-IDF against all eligible Opinions of the Story across positions.
+digits, with an English stop list kept in the repository. Unigrams and bigrams
+are considered; a bigram joins two neighbouring words and never crosses
+punctuation, a line break or a stop word. A hyphen joins a compound
+("car-free" gives `car free`), and an apostrophe suffix is dropped
+("council's" gives `council`).
 
 A term qualifies only if:
 - it appears in **at least 2 member Opinions**;
-- it has at least 3 letters;
-- it isn't purely numeric.
+- it has at least 3 letters, so it is never purely numeric;
+- it has at most 40 characters.
 
-The top 2–4 qualifying terms are kept, ties broken alphabetically. With fewer
-than 2 qualifying terms the label is empty. `labeler_key = keyterms:ctfidf@1`,
-behind a `PerspectiveLabeler` port.
+Qualifying terms are ranked by class-based TF-IDF, with each Perspective as a
+class: `members using the term × ln(1 + A / Opinions of the Story using it)`,
+where `A` is the number of terms in all eligible Opinions of the Story, across
+positions, divided by its Perspectives. An Opinion counts a term once, so
+repeating a word does not push it into a label. Ties are alphabetical.
 
-Representatives are the top 3 members by similarity, ties by Opinion ID,
-stored as `representative_rank` 1–3. Marks, replies and recency are never
+Terms that repeat another one are then dropped. A word gives way to a bigram
+that holds it and is shared by as many members, so `wind farm` replaces `wind`
+and `farm`. Of any other pair where one term contains the other, the better
+ranked one stays. The top 4 of what remains are the label; with fewer than 2
+the label is empty.
+
+The labeler is behind the `PerspectiveLabeler` port, with
+`labeler_key = keyterms:ctfidf@1`. The key covers the rules and the stop list:
+a change to either needs a new version, which rebuilds every discussion.
+
+Representatives are the top 3 members by similarity as stored, ties by Opinion
+ID, saved as `representative_rank` 1–3. Marks, replies and recency are never
 inputs (ADR-0015).
+
+**Erased text.** A label changes at the refresh that follows an erasure, not
+in the erasing transaction. Until then it may show a word the erased Opinion
+shared with at least one other member. Superseded generations lose their
+labels in the persist transaction, so no older label keeps such a word.
+
+**Limitations.** Tokenization and the stop list are English only (D-7). There
+is no stemming: `car` and `cars` are different terms, so a group whose members
+use different words can get an empty label.
+
+Labels of the 11 Perspectives the engine forms on the synthetic corpus
+(`test_labels_quality.py` requires an expected term in each):
+
+| Corpus group | Label |
+| --- | --- |
+| `fares-sup-traffic` | cars, cut, number, streets |
+| `fares-opp-budget` | council, fare, cost |
+| `fares-par-targeted` | students, people, free, fares |
+| `fares-und-figures` | figures, full, cost, decide |
+| `school-sup-teachers` | teachers, day |
+| `school-opp-learning` | behind, cutting, fall, struggling pupils |
+| `wind-sup-climate` | wind farm, power, fossil fuel, replace fossil |
+| `wind-sup-bills` | bills, energy, power |
+| `wind-und-report` | environmental report, mind, read |
+| `oldtown-par-hours` | evenings, weekends, car free, cars |
+| `oldtown-und-rarely` | view, old town |
+
+Of the 38 groups labelled by hand, 33 get a label. The other 5 share fewer
+than two terms.
 
 ## Counterpoints (#96)
 
@@ -616,8 +663,9 @@ The refresh and its sweep (#94) log one record per run:
 - `operation=discussion_refresh`, with `outcome` one of `current`, `noop`,
   `superseded`, `skipped`, `provider_failed` or `refresh_failed`;
   `duration_ms`; `trigger` (`write`, `superseded` or `sweep`); `attempt`; the
-  counts `eligible_count`, `embedded_count`, `group_count` and
-  `unassigned_count`; `model_key` and `clustering_key`. Failures add
+  counts `eligible_count`, `embedded_count`, `group_count`,
+  `unassigned_count` and `unlabelled_count` (Perspectives with an empty
+  label); `model_key` and `clustering_key`. Failures add
   `exception_class` and `error_kind`, never the exception text;
 - `operation=discussion_reconcile`, with `dispatched` and `limit`.
 
