@@ -159,10 +159,45 @@ claims: they can be forged or lost.
 
 `WORLD_POLITICS`, `WAR_CONFLICT`, `CRIME_JUSTICE`, `BUSINESS_ECONOMY`,
 `TECHNOLOGY`, `SCIENCE_ENVIRONMENT`, `HEALTH` and `CULTURE_SPORT`, always in this
-order. Each has neutral reference phrases with recorded vectors, versioned by
-`areas_key` for one `model_key`. A model without recorded vectors makes areas
-contribute nothing; ranking still works. An area is wrong often enough that it
-is never stored on a Story or shown as its label.
+order. An area is wrong often enough that it is never stored on a Story or
+shown as its label.
+
+**Implemented** (#133), not used by any endpoint yet:
+
+- `recommendation/data/area_phrases.json` holds five neutral phrases for each
+  area. None names a party, politician, country, publisher or stance.
+- `recommendation/data/area_vectors.json` holds one vector for each area and
+  `model_key`: the mean direction of its phrases. `areas_key` covers the phrases
+  and the model, and a test fails when the two files do not match.
+- `area_similarities` is pure. It subtracts the mean candidate from both sides,
+  as in step 3 of [Ranking](#ranking-135-139).
+- A model without matching vectors makes areas contribute nothing. One warning
+  for each process says so, and ranking still works.
+- Vectors are read once for each process. No request embeds a text.
+
+| Area | Reference phrases |
+| --- | --- |
+| `WORLD_POLITICS` | World politics and international relations; National elections, voters and the formation of a new government; Parliament debates and votes on a new law; Diplomats negotiate a treaty between governments; A government minister resigns after a dispute over policy |
+| `WAR_CONFLICT` | War and armed conflict; Soldiers fight along the front line of a war; An air strike or missile attack hits a city; A ceasefire is agreed between armed groups; Civilians flee the fighting and become refugees |
+| `CRIME_JUSTICE` | Crime, police and the courts; Police arrest a suspect after an investigation; A jury reaches a verdict in a criminal trial; A judge sentences a person to prison; Theft, fraud or murder case under investigation |
+| `BUSINESS_ECONOMY` | Business, markets and the economy; The central bank changes interest rates as inflation moves; A company reports its quarterly profit and sales; Two companies agree on a merger; Jobs, wages and unemployment figures |
+| `TECHNOLOGY` | Technology, software and electronic devices; A company releases a new phone or computer; Artificial intelligence and software tools; A security flaw exposes the data of internet users; Engineers build faster computer chips and robots |
+| `SCIENCE_ENVIRONMENT` | Science, nature and the environment; Researchers publish a scientific discovery; Climate change, storms and rising temperatures; Wildlife and the protection of natural habitats; A space telescope or probe studies a planet |
+| `HEALTH` | Health, medicine and hospitals; Doctors test a new treatment in a clinical trial; An outbreak of an infectious disease and vaccination; Hospital waiting times and patient care; Advice on diet, sleep and mental health |
+| `CULTURE_SPORT` | Culture, entertainment and sport; A team wins the final of a championship; A new film, series or album is released; An exhibition opens at an art museum; An athlete breaks a record at a tournament |
+
+On the synthetic corpus the nearest area is right for 117 of 120 Stories, and
+for at least 93% in every area. The
+[corpus README](../../backend/tests/recommendation/corpus/README.md#interest-areas)
+has the confusion table and the margins. On 176 real Stories, an earlier check
+with one phrase for each area found 82%, so expect less on real news.
+
+After changing a phrase or the model, record the vectors again from `backend/`.
+Add `--check` to only compare them:
+
+```bash
+uv run --locked --group embeddings python -m recommendation.application.area_vectors
+```
 
 ## Profile (#138)
 

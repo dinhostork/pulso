@@ -7,7 +7,9 @@ truncated or padded. Provider exceptions are translated into `EmbeddingError`
 without keeping their text, which may contain inputs.
 """
 
+import base64
 import math
+import struct
 from collections.abc import Sequence
 
 from semantic.ports import (
@@ -18,6 +20,17 @@ from semantic.ports import (
     EmbeddingProvider,
     Vector,
 )
+
+
+def encode_vector(vector: Sequence[float]) -> str:
+    """The recorded form of a vector: little-endian float32 values in base64."""
+
+    return base64.b64encode(struct.pack(f"<{len(vector)}f", *vector)).decode("ascii")
+
+
+def decode_vector(encoded: str) -> Vector:
+    data = base64.b64decode(encoded)
+    return tuple(struct.unpack(f"<{len(data) // 4}f", data))
 
 
 def checked_vector(vector: Sequence[float], identity: EmbeddingModel) -> Vector:

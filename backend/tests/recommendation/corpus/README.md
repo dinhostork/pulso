@@ -75,13 +75,50 @@ How to read them:
 - Random is the mean of 200 seeded orders, so it is close to the share of
   relevant candidates. The fixed publication times put Latest below it for four
   personas. Beating Latest alone therefore proves little.
-- `quiet-chooser` only chose areas, which have no vectors before #133, so the
-  single mean vector falls back to Latest.
+- `quiet-chooser` only chose areas. The single mean vector does not use them, so
+  it falls back to Latest. With the area vectors below its precision is 1.00.
 - With 11 candidates in each area, coverage at 20 is already complete and does
   not separate rankers. Precision and concentration do.
 - Four held-out personas catch gross errors. They do not measure quality.
 
 `test_ranking_corpus.py` checks the counts and the figures against the files.
+
+## Interest areas
+
+How well the reference vectors of #133 place all 120 Stories, centred on the
+mean of the candidates. A Story is right when its nearest area is one of its
+labels. The columns after the accuracy count where the 15 Stories with that
+primary area went, in the same order as the rows.
+
+| Primary area | Accuracy | Politics | War | Crime | Business | Technology | Science | Health | Culture |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `WORLD_POLITICS` | 1.00 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `WAR_CONFLICT` | 1.00 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `CRIME_JUSTICE` | 0.93 | 0 | 0 | 14 | 0 | 1 | 0 | 0 | 0 |
+| `BUSINESS_ECONOMY` | 1.00 | 0 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
+| `TECHNOLOGY` | 1.00 | 0 | 0 | 0 | 0 | 14 | 0 | 1 | 0 |
+| `SCIENCE_ENVIRONMENT` | 0.93 | 0 | 0 | 0 | 1 | 0 | 14 | 0 | 0 |
+| `HEALTH` | 1.00 | 0 | 0 | 0 | 1 | 0 | 0 | 14 | 0 |
+| `CULTURE_SPORT` | 0.93 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 14 |
+
+The margin is the distance between the two highest similarities:
+
+| Nearest area | Stories | 10% | Median | 90% |
+| --- | --- | --- | --- | --- |
+| Right | 117 | 0.078 | 0.176 | 0.298 |
+| Wrong | 3 | 0.007 | 0.013 | 0.038 |
+
+- The phrases were written before any of these figures was computed and were not
+  changed afterwards. They were still written by someone who knew the corpus.
+- 117 of 120 are right. The three errors are `orvane-data-search`,
+  `air-quality-city` and `street-art-festival`, all with a small margin.
+- Comparing with the two closest phrases of each area, instead of their mean,
+  placed all 120. Three Stories are too few to justify 40 vectors instead of 8.
+- Real news is harder. On 176 real Stories, labelled by hand, one phrase for each
+  area placed 82%. Several phrases were not measured there; #142 reviews real
+  Stories.
+
+`test_area_vectors.py` checks these figures.
 
 ## Recorded vectors
 
@@ -101,5 +138,6 @@ tolerance, because the quantized model is not bit-stable across environments.
 
 - `ranking_corpus.py` reads and validates the file.
 - `ranking_metrics.py` holds the pure metrics, defined in its docstring.
+- `area_evaluation.py` measures the interest areas.
 - `ranking_baselines.py` holds the three baselines and the failure report, which
   prints the persona and its first ten titles.

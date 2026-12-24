@@ -3,8 +3,8 @@
 - Latest: newest first, the order of `/api/feed`.
 - Random: the mean score of `RANDOM_ORDERS` seeded shuffles.
 - Single mean vector: raw cosine similarity to the mean of the persona's Story
-  signals. Chosen areas have no vector before #133, so a persona without Story
-  signals gets Latest.
+  signals. Chosen areas are not used, so a persona without Story signals gets
+  Latest; `area_evaluation` orders by chosen areas.
 
 Stories the persona already gave a signal on are left out before scoring:
 finding a saved Story again says nothing about a ranker.

@@ -8,29 +8,20 @@ needs no model, no network and no optional dependency, and any text that was
 not recorded fails instead of inventing a vector.
 """
 
-import base64
 import hashlib
 import json
 import math
-import struct
 from collections.abc import Sequence
 from functools import cache
 from pathlib import Path
 
 from semantic.ports import EmbeddingModel, Vector
+from semantic.vectors import decode_vector as decode
+from semantic.vectors import encode_vector as encode
 
 
 def text_key(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def encode(vector: Sequence[float]) -> str:
-    return base64.b64encode(struct.pack(f"<{len(vector)}f", *vector)).decode("ascii")
-
-
-def decode(encoded: str) -> Vector:
-    data = base64.b64decode(encoded)
-    return tuple(struct.unpack(f"<{len(data) // 4}f", data))
 
 
 @cache
