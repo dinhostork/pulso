@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.db import connection, transaction
-from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q, QuerySet
 
 from news.application.story_cursors import CursorError, decode_cursor, encode_cursor
 from news.application.story_synthesis import KIND_ORDER, MAX_ELEMENT_CHARS, MAX_ELEMENTS
@@ -429,6 +429,21 @@ def story_cards(story_ids: list[int] | tuple[int, ...]) -> dict[int, StoryCardDT
         }
 
 
+def feed_eligible_stories() -> QuerySet[Story]:
+    """CURRENT, nonempty Stories, newest first: the order of Latest and the pool of For you."""
+
+    current_synthesis = StorySynthesis.objects.filter(
+        story_id=OuterRef("pk"), is_current=True, member_signature=OuterRef("member_signature")
+    )
+    live_member = StoryArticle.objects.filter(story_id=OuterRef("pk"))
+    return (
+        Story.objects.filter(status=Story.Status.ACTIVE, refresh_state=Story.RefreshState.CURRENT)
+        .annotate(has_generation=Exists(current_synthesis), has_live_member=Exists(live_member))
+        .filter(has_generation=True, has_live_member=True)
+        .order_by("-created_at", "-pk")
+    )
+
+
 def feed_candidates(
     *, cursor: str | None = None, limit: int = DEFAULT_PAGE_SIZE
 ) -> Page[StoryCardDTO]:
@@ -436,20 +451,8 @@ def feed_candidates(
 
     size = _page_size(limit)
     decoded = decode_cursor(cursor, expected_scope=FEED_SCOPE, page_size=size) if cursor else None
-    current_synthesis = StorySynthesis.objects.filter(
-        story_id=OuterRef("pk"), is_current=True, member_signature=OuterRef("member_signature")
-    )
-    live_member = StoryArticle.objects.filter(story_id=OuterRef("pk"))
     with _factual_snapshot():
-        stories = (
-            Story.objects.filter(
-                status=Story.Status.ACTIVE,
-                refresh_state=Story.RefreshState.CURRENT,
-            )
-            .annotate(has_generation=Exists(current_synthesis), has_live_member=Exists(live_member))
-            .filter(has_generation=True, has_live_member=True)
-            .order_by("-created_at", "-pk")
-        )
+        stories = feed_eligible_stories()
         if decoded:
             try:
                 watermark_at = _parse_datetime(decoded.watermark[0])

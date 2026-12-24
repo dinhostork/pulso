@@ -28,6 +28,12 @@ PRODUCT_MODULES = (
 NEWS_INTERNALS = ("news.application", "news.adapters")
 # Declared News read interfaces Opinions may use (module-boundaries.md, opinion-core.md).
 NEWS_INTERFACES = ("news.application.story_read", "news.application.story_cursors")
+# The read-only ranking signals (recommendation.md, "Signals").
+SIGNAL_INTERFACES = (
+    "news.application.ranking_reads",
+    "opinions.application.ranking_signals",
+    "reading.application.ranking_signals",
+)
 
 # Declared interfaces Recommendation may use (recommendation.md, "Ownership").
 # #132 adds the read-only signal interfaces here.
@@ -47,7 +53,8 @@ RULES = {
     "opinions": Boundary((*NEWS_INTERNALS, "recommendation"), NEWS_INTERFACES),
     "accounts": Boundary(("recommendation",), ("recommendation.application.account_counts",)),
     "recommendation": Boundary(
-        ("accounts", "diagnostics", "news", "opinions", "reading"), RECOMMENDATION_INTERFACES
+        ("accounts", "diagnostics", "news", "opinions", "reading"),
+        (*RECOMMENDATION_INTERFACES, *SIGNAL_INTERFACES),
     ),
 }
 
@@ -102,6 +109,9 @@ def test_package_respects_its_import_boundary(package):
         ("from news.models import Story\n", "recommendation"),
         ("from reading.models import Bookmark\n", "recommendation"),
         ("from reading.application.event_batches import store_events\n", "recommendation"),
+        ("from opinions.application.pulse import pulse_for_viewer\n", "recommendation"),
+        ("from reading.application.bookmarks import list_bookmarks\n", "recommendation"),
+        ("from news.application.ranking_reads import story_vectors\n", "opinions"),
         ("from opinions.models import Position\n", "recommendation"),
         ("from opinions.domain.lifecycle import PositionValue\n", "recommendation"),
     ],
@@ -117,6 +127,11 @@ def test_declared_news_interface_is_allowed_for_opinions():
 
 def test_reading_event_interface_is_allowed_for_recommendation():
     source = "from reading.application.reading_events import store_reading_events\n"
+    assert violations(source, "recommendation") == []
+
+
+def test_signal_interfaces_are_allowed_for_recommendation():
+    source = "".join(f"import {name}\n" for name in SIGNAL_INTERFACES)
     assert violations(source, "recommendation") == []
 
 
