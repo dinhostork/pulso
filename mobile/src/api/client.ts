@@ -1,11 +1,15 @@
 import {
   decodeBookmarkResult,
+  decodeDismissalResult,
+  decodeForYouPage,
   decodeOpinion,
   decodeOpinionPage,
   decodeParticipation,
   decodePerspective,
   decodePerspectiveMemberPage,
   decodePulse,
+  decodeReadingEventsResponse,
+  decodeRecommendationPreferences,
   decodeReply,
   decodeReplyPage,
   decodeReportResult,
@@ -24,10 +28,16 @@ import {
   type PositionValue,
   type ReportReason,
   type BookmarkResult,
+  type DismissalResult,
   type FeedImpressionEvent,
   type FeedImpressionResponse,
   type FeedPage,
+  type ForYouPage,
   type Page,
+  type ReadingEvent,
+  type ReadingEventsResponse,
+  type RecommendationPreferences,
+  type RecommendationPreferencesUpdate,
   type SavedEntry,
   type SourceArticle,
   type StoryDetail,
@@ -67,6 +77,7 @@ type ReplyEdit = { body: string; expected_revision: number };
 const storyPath = (id: string) => `/api/stories/${positiveId(id, "storyId")}`;
 const opinionPath = (id: string) => `/api/opinions/${positiveId(id, "opinionId")}`;
 const replyPath = (id: string) => `/api/replies/${positiveId(id, "replyId")}`;
+const dismissalPath = (id: string) => `/api/recommendation/dismissals/${positiveId(id, "storyId")}`;
 const perspectivePath = (id: string) => `/api/perspectives/${positiveId(id, "perspectiveId")}`;
 
 export function createMobileApi(transport: Transport) {
@@ -313,6 +324,75 @@ export function createMobileApi(transport: Transport) {
         body: { events },
         signal,
         decode: decodeFeedImpressionResponse,
+      });
+    },
+    forYou(input: PageInput = {}): Promise<ForYouPage> {
+      return transport.request({
+        operation: "for_you.read",
+        path: pagePath("/api/feed/for-you", input),
+        signal: input.signal,
+        decode: decodeForYouPage,
+      });
+    },
+    recommendationPreferences(signal?: AbortSignal): Promise<RecommendationPreferences> {
+      return transport.request({
+        operation: "preferences.read",
+        path: "/api/recommendation/preferences",
+        signal,
+        decode: decodeRecommendationPreferences,
+      });
+    },
+    updateRecommendationPreferences(
+      { state, areas, notice_version }: RecommendationPreferencesUpdate,
+      signal?: AbortSignal,
+    ): Promise<RecommendationPreferences> {
+      return transport.request({
+        operation: "preferences.update",
+        path: "/api/recommendation/preferences",
+        method: "PATCH",
+        // Named fields only: the server rejects any other one.
+        body: { state, areas, notice_version },
+        signal,
+        decode: decodeRecommendationPreferences,
+      });
+    },
+    resetRecommendation(signal?: AbortSignal): Promise<RecommendationPreferences> {
+      return transport.request({
+        operation: "recommendation.reset",
+        path: "/api/recommendation/reset",
+        method: "POST",
+        signal,
+        decode: decodeRecommendationPreferences,
+      });
+    },
+    dismissStory(storyId: string, signal?: AbortSignal): Promise<DismissalResult> {
+      return transport.request({
+        operation: "dismissal.save",
+        path: dismissalPath(storyId),
+        method: "PUT",
+        signal,
+        decode: decodeDismissalResult,
+      });
+    },
+    undoDismissal(storyId: string, signal?: AbortSignal): Promise<void> {
+      return transport.request({
+        operation: "dismissal.remove",
+        path: dismissalPath(storyId),
+        method: "DELETE",
+        signal,
+      });
+    },
+    reportReadingEvents(
+      events: ReadingEvent[],
+      signal?: AbortSignal,
+    ): Promise<ReadingEventsResponse> {
+      return transport.request({
+        operation: "reading_events.deliver",
+        path: "/api/reading-events",
+        method: "POST",
+        body: { events },
+        signal,
+        decode: decodeReadingEventsResponse,
       });
     },
   };

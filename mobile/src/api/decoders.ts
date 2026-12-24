@@ -4,8 +4,15 @@ import { DecodeError } from "./errors";
 import { isProductId } from "./ids";
 import { isSafePublisherUrl } from "./urlSafety";
 import {
+  INTEREST_AREAS,
   REPORT_REASONS,
   type BookmarkResult,
+  type DismissalResult,
+  type ForYouCard,
+  type ForYouPage,
+  type ReadingEventsResponse,
+  type RecommendationPreferences,
+  type StoryRecommendation,
   type Opinion,
   type OpinionPage,
   type OpinionViewer,
@@ -705,4 +712,104 @@ export function decodePerspectiveMemberPage(
       new Set(["perspective_similarity_desc_v1"] as const),
     ),
   };
+}
+
+// --- Recommendation (#130) --------------------------------------------------
+
+const AREAS = new Set(INTEREST_AREAS);
+const REASONS = new Set([
+  "INTEREST_AREA",
+  "SIMILAR_TO_SAVED",
+  "SIMILAR_TO_DISCUSSED",
+  "SIMILAR_TO_READ",
+  "RECENT",
+  "EXPLORATION",
+] as const);
+const PREFERENCE_STATES = new Set(["ACTIVE", "PAUSED"] as const);
+
+function decodeRecommendation(value: unknown, path: string): StoryRecommendation {
+  const row = object(value, path);
+  const reason = enumValue(row.reason, `${path}.reason`, REASONS);
+  const area = nullable(row.area, `${path}.area`, (item, itemPath) =>
+    enumValue(item, itemPath, AREAS),
+  );
+  if (reason === "INTEREST_AREA") {
+    if (area === null) throw new DecodeError(`${path}.area`, "is required for INTEREST_AREA");
+    return { reason, area };
+  }
+  if (area !== null) throw new DecodeError(`${path}.area`, `must be null for ${reason}`);
+  return { reason, area };
+}
+
+function decodeForYouCard(value: unknown, path: string): ForYouCard {
+  const row = object(value, path);
+  return {
+    ...decodeStoryCard(row, path),
+    recommendation: nullable(row.recommendation, `${path}.recommendation`, decodeRecommendation),
+  };
+}
+
+export function decodeForYouPage(value: unknown, path = "for_you"): ForYouPage {
+  const row = object(value, path);
+  const decoded = page(row, path, decodeForYouCard);
+  if (row.ordering !== "for_you_v1") {
+    throw new DecodeError(`${path}.ordering`, "has an unsupported value");
+  }
+  const personalized = boolean(row.personalized, `${path}.personalized`);
+  decoded.results.forEach((card, index) => {
+    if ((card.recommendation !== null) !== personalized) {
+      throw new DecodeError(
+        `${path}.results[${index}].recommendation`,
+        personalized ? "is required on a personalized page" : "must be null without signals",
+      );
+    }
+  });
+  return { ...decoded, ordering: "for_you_v1", personalized };
+}
+
+function areas(value: unknown, path: string) {
+  const decoded = array(
+    value,
+    path,
+    (item, itemPath) => enumValue(item, itemPath, AREAS),
+    INTEREST_AREAS.length,
+  );
+  if (new Set(decoded).size !== decoded.length) throw new DecodeError(path, "repeats an area");
+  return decoded;
+}
+
+export function decodeRecommendationPreferences(
+  value: unknown,
+  path = "preferences",
+): RecommendationPreferences {
+  const row = object(value, path);
+  const decoded = {
+    state: enumValue(row.state, `${path}.state`, PREFERENCE_STATES),
+    areas: areas(row.areas, `${path}.areas`),
+    notice_version: integer(row.notice_version, `${path}.notice_version`),
+    notice_seen: boolean(row.notice_seen, `${path}.notice_seen`),
+    available_areas: areas(row.available_areas, `${path}.available_areas`),
+  };
+  if (decoded.notice_version < 1) {
+    throw new DecodeError(`${path}.notice_version`, "must be at least 1");
+  }
+  if (decoded.areas.some((area) => !decoded.available_areas.includes(area))) {
+    throw new DecodeError(`${path}.areas`, "has an area that is not available");
+  }
+  return decoded;
+}
+
+export function decodeDismissalResult(value: unknown, path = "dismissal"): DismissalResult {
+  const row = object(value, path);
+  if (row.dismissed !== true) throw new DecodeError(`${path}.dismissed`, "expected true");
+  return {
+    story_id: id(row.story_id, `${path}.story_id`),
+    dismissed: true,
+    dismissed_at: timestamp(row.dismissed_at, `${path}.dismissed_at`),
+  };
+}
+
+/** Reading events answer with the same per-event outcomes as impressions. */
+export function decodeReadingEventsResponse(value: unknown): ReadingEventsResponse {
+  return decodeFeedImpressionResponse(value, "reading_events");
 }
