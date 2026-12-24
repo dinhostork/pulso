@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMobileApi } from "@/api/MobileApiProvider";
 import type { RecommendationPreferences, RecommendationPreferencesUpdate } from "@/api/types";
 import { useDiscussionAction } from "@/features/opinions/useDiscussionAction";
+import { useReadingCollection } from "@/features/reading/ReadingProvider";
 import { queryKeys } from "@/server-state/query";
 
 import { NOTICE_VERSION } from "./copy";
@@ -17,11 +18,12 @@ export function noticeStatus(preferences: RecommendationPreferences): NoticeStat
 }
 
 /** The server's preferences, read once for each session and then replaced by confirmed writes. */
-export function usePreferences(accountId: string) {
+export function usePreferences(accountId: string, enabled = true) {
   const api = useMobileApi();
   return useQuery({
     queryKey: queryKeys.recommendationPreferences(accountId),
     queryFn: ({ signal }) => api.recommendationPreferences(signal),
+    enabled,
     staleTime: Infinity,
     gcTime: Infinity,
   });
@@ -36,6 +38,7 @@ export function usePreferences(accountId: string) {
 export function usePreferenceWrite(accountId: string) {
   const api = useMobileApi();
   const client = useQueryClient();
+  const collection = useReadingCollection();
   const [failed, setFailed] = useState(false);
   const { run, pending } = useDiscussionAction<boolean>(queryKeys.recommendationWrite(accountId));
 
@@ -48,6 +51,8 @@ export function usePreferenceWrite(accountId: string) {
         await client.cancelQueries({ queryKey: key });
         const preferences = await request();
         if (!current()) return false;
+        // What was collected under the earlier preferences is withdrawn, not sent.
+        collection.stop();
         client.setQueryData(key, preferences);
         void client.invalidateQueries({ queryKey: queryKeys.forYou(accountId) });
         return true;

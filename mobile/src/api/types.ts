@@ -97,12 +97,15 @@ export interface SavedAvailableEntry {
 
 export type SavedEntry = SavedAvailableEntry | SavedUnavailableEntry;
 
+export type FeedSurface = "HOME_FEED" | "FOR_YOU_FEED";
+
 export interface FeedImpressionEvent {
   event_id: string;
   story_id: string;
   feed_session_id: string;
   position: number;
-  surface: "HOME_FEED";
+  /** Latest reports `HOME_FEED`; For you reports `FOR_YOU_FEED`. */
+  surface: FeedSurface;
   policy_version: 1;
   occurred_at: string;
 }

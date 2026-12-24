@@ -154,6 +154,8 @@ src/
     stories/          Story detail and source screens, their queries and labels (#49)
     bookmarks/        shared bookmark mutation, Saved list query and screen (#50)
     impressions/      FeedImpression policy, qualifier, session adapter and queue (#51)
+    delivery/         the in-memory delivery queue shared by impressions and reading events (#137)
+    reading/          reading sessions, their clock and what may be collected (#137)
     opinions/         Opinion list, composer, threads, marks and reports (Phase 4)
     recommendation/   notice, areas and Personalization screens, their copy and writes (#134)
     perspectives/     the Pulse and Perspective screens and queries, Opinion Engine cache helpers (#89, #93, #99)
@@ -413,6 +415,61 @@ only in memory, so process death, a force quit or an OS kill while
 backgrounded loses queued events, and exposures remain forgeable client
 reports. The server keeps accepted rows for 30 days (#43).
 
+## Reading events
+
+What the app reports about reading a Story, for For you only (#137). Collected
+only while `FOR_YOU_ENABLED` is `true` **and** the account is active and saw the
+current notice. If the app does not know that, or its answer is out of date, it
+collects nothing. The contract is in
+[`recommendation.md`](../docs/architecture/recommendation.md#reading-events-128-137).
+
+| Event           | When                                                              | At most                               |
+| --------------- | ----------------------------------------------------------------- | ------------------------------------- |
+| `STORY_OPENED`  | The Story's facts are on screen, from the Feed, Saved or any link | One for each reading session          |
+| `STORY_READ`    | The session ends; carries only a range of time                    | One for each reading session          |
+| `SOURCE_OPENED` | The browser took a publication's link                             | One for each publication of a session |
+
+### Reading policy v1
+
+| Value           | v1                                                                                                                                |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Reading session | The detail and sources screens of one Story, from the first one shown until the last one closes or the app goes to the background |
+| Clock runs      | While one of these screens is focused **and** the app is `active`; the Pulse, Opinions, any other screen and the browser stop it  |
+| Idle            | It stops 60 s after the last interaction and continues at the next one. A touch, or coming back to the screen, is an interaction  |
+| Ranges          | Under 10 s, 10 to 30 s, 30 to 120 s, 120 s or more. The lower bound is inside the range. Seconds never leave `ReadingTimer`       |
+| Delivery        | The limits, retries and expiry of [FeedImpressions](#feedimpressions), in a separate queue with its own counters                  |
+| Sent early      | When the Story closes and when the app goes to the background                                                                     |
+
+Going to the background ends the session, because the system may end the app
+without telling it. Coming back starts another session. `inactive`, such as a
+system dialog, only stops the clock.
+
+### How it is built
+
+- `features/delivery/` holds the queue shared by impressions and reading events.
+  Each has its own instance, endpoint and counters.
+- `features/reading/timer.ts` and `tracker.ts` are plain classes without React.
+  `ReadingArea` wraps the Story and sources screens and tells them what is shown.
+- `ReadingCollection` is the one place that stops collection. After every confirmed
+  change of preferences, and when the server answers `personalization_paused` or
+  `notice_required`, it forgets open sessions and removes queued reading events
+  and queued `FOR_YOU_FEED` impressions. `HOME_FEED` impressions stay. After such
+  an answer the app also reads the preferences again.
+- A sign-out or account change clears the queue and the open sessions.
+- Nothing waits for delivery, and a failure is never shown to the reader.
+
+### Limits
+
+- Someone who reads for more than 60 s without touching the screen is counted
+  short. This includes people who listen with a screen reader. On the web,
+  scrolling with a wheel or the keyboard is not a touch either.
+- Queues are only in memory. Events are lost when the system ends the app before
+  they are sent.
+- The reports are claims of the app. They can be forged, and time on a screen is
+  not proof of attention.
+- Tests use a fake clock. Touch and background behaviour has not been checked on a
+  real device; #142 does that.
+
 ## Story details and sources
 
 `/stories/{id}` reads `GET /api/stories/{id}` and `/stories/{id}/sources`
@@ -622,7 +679,8 @@ metadata supports React 18/19, including this checkout's React 19.2.3. Every
 viewer-decorated query key starts with the decimal-string account ID; identity
 change cancels/removes that account prefix. Read queries own at most two
 retries for network/timeout, 429 or 5xx failures. Transport owns none; auth owns
-one replay; the future FeedImpression queue owns delivery retry. Mutations do
+one replay; the delivery queues own the retries of impressions and
+reading events. Mutations do
 not retry: a bookmark write that fails is reconciled by a fresh read and then
 repeated only on the reader's request (see
 [Saved and bookmarks](#saved-and-bookmarks)). Feed data is bounded to ten in-memory

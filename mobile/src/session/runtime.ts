@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createMobileApi, type MobileApi } from "@/api/client";
 import { createTransport } from "@/api/transport";
 import { ImpressionQueue } from "@/features/impressions/queue";
+import { ReadingCollection } from "@/features/reading/collection";
 import { queryClient as sharedQueryClient } from "@/server-state/query";
 
 import { SessionApi } from "./auth-api";
@@ -16,6 +17,8 @@ export interface SessionRuntime {
   queryClient: QueryClient;
   /** FeedImpression delivery, cleared on every account boundary. */
   impressions: ImpressionQueue;
+  /** Reading events, cleared on every account boundary and when the reader stops them. */
+  reading: ReadingCollection;
 }
 
 export interface SessionRuntimeOptions {
@@ -28,9 +31,9 @@ export interface SessionRuntimeOptions {
 
 /**
  * Wires one transport to one session controller: product and auth requests
- * share the same access token, epoch guard and single-flight refresh. The
- * impression queue follows the controller's session changes, so it never
- * outlives the account that produced its events.
+ * share the same access token, epoch guard and single-flight refresh. Both event
+ * queues follow the controller's session changes, so neither outlives the
+ * account that produced its events.
  */
 export function createSessionRuntime(options: SessionRuntimeOptions = {}): SessionRuntime {
   let controller: SessionController | null = null;
@@ -57,7 +60,9 @@ export function createSessionRuntime(options: SessionRuntimeOptions = {}): Sessi
     now: () => Date.now(),
   });
   controller.subscribeSessionChanges((change) => impressions.onSessionChange(change));
-  return { controller, api, queryClient, impressions };
+  const reading = new ReadingCollection({ api, queryClient, impressions, now: () => Date.now() });
+  controller.subscribeSessionChanges((change) => reading.onSessionChange(change));
+  return { controller, api, queryClient, impressions, reading };
 }
 
 export const sessionRuntime = createSessionRuntime();

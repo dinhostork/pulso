@@ -155,6 +155,11 @@ Article. The app converts time to a range on the device and counts only while
 the Story or its sources are focused and the app is active. Reports are client
 claims: they can be forged or lost.
 
+The app side is **implemented** (#137) and hidden until #142. The app stops the
+clock after 60 seconds without a touch, so people who listen, or read long
+without touching the screen, are counted short. The rules of the app are in
+[`mobile/README.md`](../../mobile/README.md#reading-events).
+
 ## Interest areas (#133)
 
 `WORLD_POLITICS`, `WAR_CONFLICT`, `CRIME_JUSTICE`, `BUSINESS_ECONOMY`,
