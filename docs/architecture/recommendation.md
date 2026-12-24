@@ -1,0 +1,346 @@
+# Recommendation (Phase 6)
+
+Status: **designed, not implemented**. #125 defines the contracts; each section
+names the issue that implements it. This document is the single source of truth
+for Phase 6 behaviour. Decisions are recorded in
+[ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
+[ADR-0020](../adr/0020-ranking-composition.md) and
+[ADR-0021](../adr/0021-ranking-model-and-training-data.md), under the limits of
+[ADR-0008](../adr/0008-recommend-stories-not-truth.md). Wire examples live in
+[`docs/contracts/recommendation`](../contracts/recommendation/README.md).
+
+Phase 6 adds a second order to the Feed. **For you** chooses and orders Stories
+from signals the reader gave. **Latest** is the existing Feed, unchanged and one
+tap away. A Story reads the same in both.
+
+## Approved product decisions
+
+| Decision | Rule |
+| --- | --- |
+| D-1 Signals | Chosen areas, saves, discussions joined, "Not interested" and bounded reading events. On by default, only after the notice was seen. |
+| D-2 Default and controls | For you is the default mode; Latest is always available. Pausing keeps data until it expires; reset deletes it. |
+| D-3 Profile | Stored on the server, derived, checked at every read. |
+| D-4 First use | Eight curated areas, all optional. |
+| D-5 Ranking | A trained linear model, with a deterministic rule as baseline and fallback. The target is demonstrated interest. |
+| D-6 Mix | 12 affinity, 4 recent and 4 exploration cards in each block of 20. |
+| D-7 Contract | A new endpoint, with the order frozen in the cursor. |
+| D-8 Evaluation | A synthetic corpus with personas, and Deskdrop. |
+
+The phase supports English only, like the current embedding model. Portuguese
+is a separate later phase.
+
+## Ownership
+
+| Module | Phase 6 responsibility |
+| --- | --- |
+| `recommendation` (new, #127) | Preferences, chosen areas, dismissals, profiles, ranking, the For you endpoint and the endpoint that receives reading events. |
+| Reading | `ReadingEvent` rows, their validation and their retention; the `FOR_YOU_FEED` surface of `FeedImpression`; read interfaces for saves, reading evidence and exposure. |
+| News | Read interfaces for candidates, vectors and cards. Knows nothing about readers. |
+| Opinions | One read interface: Stories whose discussion an account joined, with the first declaration time. |
+| Accounts | Coordinates erasure and previews the row counts that Recommendation reports. |
+| Mobile | Modes, notice, controls, and measuring reading time in ranges. |
+
+```mermaid
+flowchart LR
+    App["App"] -->|/api/feed/for-you, controls, events| Rec["recommendation"]
+    App -->|/api/feed| Reading["reading"]
+    Rec -->|candidates, vectors, cards| News["news"]
+    Rec -->|saves, evidence, exposure, event intake| Reading
+    Rec -->|joined Story IDs| Opinions["opinions"]
+    Reading --> News
+    Opinions --> News
+    Accounts["accounts"] -->|deletion preview| Rec
+```
+
+`news`, `reading` and `opinions` never import `recommendation`;
+`backend/tests/test_import_boundaries.py` enforces both directions (#127). The
+event endpoint lives in `recommendation` because the preference that allows
+collection lives there. Reading owns the rows it stores.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Signal | A fact about the reader that ranking may use. The full list is below. |
+| Strong signal | A saved Story or a discussion joined. |
+| Reading evidence | The strongest reading event of one Story: a read over 30 seconds or a source open counts more than an open. A short read is never negative. |
+| Chosen area | One of the eight areas, selected by the reader. |
+| Nearest area | An internal estimate of a Story's area, used for diversity and exploration. Never sent or shown. |
+| Profile | The stored, derived list of a reader's areas and Story signals. |
+| Exposure | A qualified impression on `FOR_YOU_FEED` (ADR-0012 meaning). |
+| Frozen order | Up to 200 Story IDs with reasons, fixed when the first page is served. |
+| Current notice | The notice text whose version the server requires. |
+
+## Signals (#132)
+
+| Signal | Owner and source | Bound |
+| --- | --- | --- |
+| Chosen areas | Recommendation, `InterestSelection` | 0 to 8 |
+| Saved Story | Reading, `Bookmark.created_at` | Last 90 days |
+| Discussion joined | Opinions, `ACTIVE` Position, `declared_at` | Last 90 days |
+| Reading evidence | Reading, `ReadingEvent` | Last 30 days |
+| "Not interested" | Recommendation, `StoryDismissal` | 90 days |
+| Repeated exposure | Reading, `FOR_YOU_FEED` impressions by feed session | Last 30 days |
+
+All bounds are also limited by `signals_since`, the time of the last reset.
+Every interface takes one account ID; there is no read across accounts.
+
+**Never used:** the value of a position, Opinion text, replies, Represents me,
+Perspectives, the Pulse, popularity, and `HOME_FEED` impressions. The Opinions
+interface returns no value, body, revision or `changed_at`, so editing a
+position cannot refresh the signal.
+
+## Notice, pause and reset (#128, #131)
+
+| State of the account | For you | Reading events | Stored data |
+| --- | --- | --- | --- |
+| Current notice not seen | 409 `notice_required` | 409 `notice_required` | Existing bookmarks and discussions are not used |
+| Active | Served | Accepted | Used |
+| Paused | 409 `personalization_paused` | 409 `personalization_paused` | Not used. Reading events expire after 30 days, the profile is deleted after 30 days of pause, and areas and dismissals keep their own limits |
+
+- No preference row means active with the notice not yet seen.
+- `personalization_paused` wins when both errors apply: a paused account needs
+  the notice only when it resumes.
+- Acknowledging any version other than the current one is a `validation_error`.
+  A new version makes `notice_seen` false again.
+- Resuming uses whatever has not expired.
+- Reset runs in one transaction. It deletes areas, dismissals, the profile, all
+  reading events and all `FOR_YOU_FEED` impressions, and sets `signals_since` to
+  now. It keeps bookmarks, Opinions, the paused state and the notice record.
+  Reading deletes its own rows through an interface that Recommendation calls.
+- The impression endpoint does not take the preference lock. A For you
+  impression from before the reset that arrives late does not count, because
+  its `occurred_at` is older than `signals_since`, and it expires after 30 days.
+  The app clears its queue on reset to avoid sending one.
+- `HOME_FEED` impressions existed before this phase. They continue on Latest,
+  also while paused, for 30 days, and never influence ranking. The notice says
+  so.
+
+Pause, resume, reset and event intake take the lock on the preference row
+first, and create the row when it is missing. An event in flight therefore
+cannot be stored after a pause or reset commits.
+
+## Reading events (#128, #137)
+
+| Field | Rule |
+| --- | --- |
+| `event_id`, `reading_session_id` | UUIDs created by the app |
+| `kind` | `STORY_OPENED`, `STORY_READ`, `SOURCE_OPENED` |
+| `story_id` | Decimal string |
+| `duration_bucket` | Only for `STORY_READ`: `UNDER_10S`, `FROM_10_TO_30S`, `FROM_30_TO_120S`, `OVER_120S`; otherwise null |
+| `article_id` | Only for `SOURCE_OPENED`; otherwise null |
+| `policy_version`, `occurred_at` | As in `FeedImpression` |
+
+Limits are those of impressions: 32 KiB, 1 to 20 events, at most 24 hours old
+and 5 minutes ahead, 60 batches a minute for each account. All fields are
+required and unknown ones are rejected, so a batch with seconds, a URL or a user
+ID fails as a whole. Accepted batches return one result for each event, in
+order: `accepted`, `duplicate`, or `rejected` with `event_conflict`,
+`story_not_found` or `article_not_found`.
+
+A reading session has at most one open, one read and one source open for each
+Article. The app converts time to a range on the device and counts only while
+the Story or its sources are focused and the app is active. Reports are client
+claims: they can be forged or lost.
+
+## Interest areas (#133)
+
+`WORLD_POLITICS`, `WAR_CONFLICT`, `CRIME_JUSTICE`, `BUSINESS_ECONOMY`,
+`TECHNOLOGY`, `SCIENCE_ENVIRONMENT`, `HEALTH` and `CULTURE_SPORT`, always in this
+order. Each has neutral reference phrases with recorded vectors, versioned by
+`areas_key` for one `model_key`. A model without recorded vectors makes areas
+contribute nothing; ranking still works. An area is wrong often enough that it
+is never stored on a Story or shown as its label.
+
+## Profile (#138)
+
+At most 50 Story signals plus the chosen areas. An entry references a Story or
+an area, never a vector or a text. `input_signature` covers the current signals
+and `profile_key` the builder version. When a stored profile differs from the
+current signals, the request builds one in memory and writes nothing; a sweep
+stores it later. Every active profile is rebuilt at least daily. A rebuild takes
+the preference lock and checks the signature and `signals_since` again before
+writing.
+
+## Ranking (#135, #139)
+
+1. Read the 300 most recent feed-eligible Stories, with vectors of the
+   configured `model_key`. A Story without a vector stays, with no affinity.
+2. Hide dismissed Stories and lower similar ones by a bounded amount.
+3. Subtract the mean candidate vector when there are at least 30 candidates.
+4. For each kind of signal, take the mean of the two highest similarities,
+   weighted by the age of the evidence (30-day half-life).
+5. Score affinity cards with the model, or with the rule.
+6. Demote a Story exposed in three or more feed sessions without a save,
+   discussion or read over 30 seconds. Similar Stories are not affected.
+7. Fill 12 affinity, 4 recent (48-hour half-life) and 4 exploration places in
+   each block of 20, then apply the diversity limits.
+8. Give each card one reason.
+
+The input order never changes the result; exploration uses a seed for each
+refresh. **With no signals the result is exactly Latest,** without reasons.
+Dismissals alone hide Stories but do not make a page personalized.
+
+`RECOMMENDATION_RANKER` chooses `model` (default) or `rule`. A missing or
+incompatible model file falls back to the rule and is logged. `ranking_key`
+covers every parameter and the weights. Initial values are set in #135 and
+calibrated on the calibration personas only.
+
+## API and DTOs (#128, #131, #140)
+
+| Endpoint | Input | Success | Issue |
+| --- | --- | --- | --- |
+| `GET /api/feed/for-you` | `cursor?`, `limit?` (20 default, 50 max) | 200 page | #140 |
+| `GET /api/recommendation/preferences` | — | 200 preferences | #131 |
+| `PATCH /api/recommendation/preferences` | Any of `state`, `areas` (replaces the set), `notice_version` | 200 preferences | #131 |
+| `PUT /api/recommendation/dismissals/{story_id}` | Empty body | 200 dismissal; the first `dismissed_at` is kept | #131 |
+| `DELETE /api/recommendation/dismissals/{story_id}` | — | 204, present or absent | #131 |
+| `POST /api/recommendation/reset` | Empty body | 200 preferences | #131 |
+| `POST /api/reading-events` | `{events: [...]}` | 200 one result for each event | #128 |
+
+All require bearer authentication, use no trailing slash and answer with
+`Cache-Control: private, no-store`. No GET writes a row or dispatches a task.
+
+A For you page is `{ordering, personalized, results, next_cursor}` with
+`ordering: "for_you_v1"`. A card is an unchanged StoryCard plus
+`recommendation: {reason, area}`, or `null` when `personalized` is false.
+
+| Reason | Given when |
+| --- | --- |
+| `INTEREST_AREA` | An affinity card whose strongest signal is a chosen area; the only reason with `area` |
+| `SIMILAR_TO_SAVED`, `SIMILAR_TO_DISCUSSED`, `SIMILAR_TO_READ` | An affinity card, by its strongest kind of signal |
+| `RECENT` | A card in a recent place |
+| `EXPLORATION` | A card in an exploration place |
+
+A response never carries a score, vector, position value, Opinion text or the
+Story that caused a reason.
+
+`/api/feed` and `story_created_desc_v1` do not change: installed apps reject any
+other ordering there.
+
+### Cursor
+
+The cursor is signed, bound to the account and page size, and expires after 24
+hours. It holds the remaining IDs, reason codes and `ranking_key`. Each page
+checks eligibility again, skips Stories that are unavailable, not `CURRENT` or
+dismissed since, and fills from the next IDs. A cursor issued before the last
+reset is invalid, because its order came from deleted data. Following a chain
+never repeats a Story.
+
+The cursor is not encrypted. A deployment must not keep the query string of
+this endpoint in its access logs.
+
+### Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `invalid_cursor` | Altered, expired, of another account or page size, or older than the last reset |
+| 400 | `validation_error` | Unknown field, area, state or notice version; invalid event batch |
+| 404 | `story_not_found` | Dismissing a Story that does not exist. An archived one is accepted |
+| 409 | `notice_required` | The current notice was not seen |
+| 409 | `personalization_paused` | The account is paused; outranks `notice_required` |
+| 410 | `story_unavailable` | From the existing Story detail, when a card is opened after its Story was archived. For you pages skip such Stories |
+
+Other errors follow the shared envelope (`not_authenticated`,
+`request_too_large`, `rate_limited`, `server_error`). If ranking fails the
+server answers 5xx and the app offers Latest. The order is never switched
+silently.
+
+## Database (#127, #128)
+
+| Table | Owner | Kept |
+| --- | --- | --- |
+| `RecommendationPreference` | Recommendation | Until the account is deleted |
+| `InterestSelection` | Recommendation | Until changed, reset or deleted with the account |
+| `StoryDismissal` | Recommendation | 90 days |
+| `InterestProfile`, `InterestProfileEntry` | Recommendation | Rebuilt at least daily; deleted after 30 days of pause |
+| `ReadingEvent` | Reading | 30 days |
+| `FeedImpression` (new surface `FOR_YOU_FEED`) | Reading | 30 days |
+
+Every account relation cascades. Story relations of private signals cascade
+too, so they never block Story cleanup. No column can hold a position value, an
+Opinion or Perspective reference, text, a URL or a vector.
+
+## Retention and erasure
+
+A daily task deletes expired rows in bounded batches; for impressions it
+replaces reliance on the operator command, which stays. Reads apply the same
+limits, so an expired row stops counting even before the task deletes it.
+Pruning is not optional: the notice promises it. Deleting an account removes
+all rows in the same transaction, and the preview shows their counts.
+
+## Settings
+
+| Setting | Planned default | Issue |
+| --- | --- | --- |
+| Current notice version | 1 | #131 |
+| Reading event and impression retention | 30 days | #128 |
+| Dismissal retention; paused profile retention | 90 days; 30 days | #138 |
+| Candidates; frozen order | 300; 200 | #135, #140 |
+| Mix for 20 cards | 12 / 4 / 4 | #135 |
+| Story signals in a profile | 50 | #138 |
+| `RECOMMENDATION_RANKER` | `model` | #140 |
+
+Each issue adds its setting names and calibrated values here.
+
+## Query budgets
+
+Every endpoint uses a fixed number of SQL statements. A For you page uses the
+same number for 1 and 50 cards, for the first page and separately for later
+pages, and does not grow with the number of signals. As in Phase 5, each issue
+records the measured count and tests a ceiling of measured + 2.
+
+A local measurement took 9 ms to compare 250 Stories with 50 signals, and a
+cursor with 200 IDs took 650 to 960 characters of a 4,096 limit.
+
+## Evaluation (#129, #135, #139)
+
+| Source | Shows | Does not show |
+| --- | --- | --- |
+| Synthetic corpus of about 120 fictional Stories and 6 to 8 personas, split into calibration and held-out | Behaviour of the rules in CI, in all eight areas | Real preferences |
+| CI&T Deskdrop, split by time and by reader; the held-out part is used once | Model, rule, recency and random on real past behaviour | Exposure, reading time, dismissals, or Pulso readers |
+| Manual review of real public Stories (#142) | Visible defects | Satisfaction |
+
+These block a release: position independence, equal Story facts, the mix,
+determinism, erasure, and no signals giving Latest. The comparison between
+model and rule is published but does not block.
+
+## Logging and privacy
+
+Allowed: operation, outcome, duration, bounded counts, `ranking_key`,
+`profile_key`, `areas_key`, `model_key`, the ranker used and the fallback
+reason. Forbidden: account, Story, Article, event and session IDs, areas,
+reasons, scores and cursors.
+
+**Open before real readers:** an interest in politics or health may be
+sensitive personal data. The legal basis for collecting reading events by
+default needs a legal review. #142 records its state.
+
+## Out of scope
+
+Portuguese, search, notifications, following topics or sources, sharing data
+between accounts, training on Pulso readers, and any change to Story facts, the
+Pulse or Perspectives.
+
+## Issue map
+
+| Issue | Implements |
+| --- | --- |
+| #125 | This document, contracts, ADR-0019 to ADR-0021, UX boundary |
+| #126 | Removal of the `news.adapters.local_embeddings` alias |
+| #127 | Module, schema and import boundary |
+| #128 | Reading events and automatic retention |
+| #129 | Synthetic corpus and metrics |
+| #130 | Mobile API boundary |
+| #131 | Preferences, areas, dismissals and reset |
+| #132 | Read-only signal interfaces |
+| #133 | Area reference vectors |
+| #134 | Notice, areas and personalization screens |
+| #135 | Deterministic rule and fixed mix |
+| #136 | For you and Latest modes |
+| #137 | Reading events from the app |
+| #138 | Stored profiles |
+| #139 | Ranking model and published comparison |
+| #140 | For you endpoint |
+| #141 | Operator commands and integrity |
+| #142 | Acceptance |

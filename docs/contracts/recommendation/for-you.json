@@ -1,0 +1,272 @@
+{
+  "ordering": "for_you_v1",
+  "personalized": true,
+  "results": [
+    {
+      "id": "9007199254741013",
+      "language": "en",
+      "created_at": "2026-12-22T15:05:00Z",
+      "first_published_at": "2026-12-22T15:05:00Z",
+      "last_published_at": "2026-12-22T15:05:00Z",
+      "content_state": "CURRENT",
+      "synthesis_id": "9007199254742013",
+      "synthesized_at": "2026-12-22T15:05:30Z",
+      "title": "Chip maker opens a repair center for old boards",
+      "elements": [
+        {
+          "id": "9007199254743013",
+          "kind": "TITLE",
+          "position": 0,
+          "text": "Chip maker opens a repair center for old boards",
+          "article_ids": [
+            "9007199254746013"
+          ]
+        },
+        {
+          "id": "9007199254743014",
+          "kind": "SUMMARY",
+          "position": 0,
+          "text": "The center will accept boards that are out of warranty.",
+          "article_ids": [
+            "9007199254746013"
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "slug": "chips",
+          "label": "Chips"
+        }
+      ],
+      "article_count": 1,
+      "source_count": 1,
+      "viewer": {
+        "bookmarked": false
+      },
+      "recommendation": {
+        "reason": "INTEREST_AREA",
+        "area": "TECHNOLOGY"
+      }
+    },
+    {
+      "id": "9007199254740993",
+      "language": "en",
+      "created_at": "2026-12-22T18:10:00Z",
+      "first_published_at": "2026-12-22T18:10:00Z",
+      "last_published_at": "2026-12-22T18:10:00Z",
+      "content_state": "CURRENT",
+      "synthesis_id": "9007199254741993",
+      "synthesized_at": "2026-12-22T18:10:30Z",
+      "title": "Harbor city tests its first electric ferry",
+      "elements": [
+        {
+          "id": "9007199254742993",
+          "kind": "TITLE",
+          "position": 0,
+          "text": "Harbor city tests its first electric ferry",
+          "article_ids": [
+            "9007199254745993",
+            "9007199254745994"
+          ]
+        },
+        {
+          "id": "9007199254742994",
+          "kind": "SUMMARY",
+          "position": 0,
+          "text": "The vessel will run a trial route for six weeks.",
+          "article_ids": [
+            "9007199254745993"
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "slug": "ferry",
+          "label": "Ferry"
+        }
+      ],
+      "article_count": 3,
+      "source_count": 2,
+      "viewer": {
+        "bookmarked": false
+      },
+      "recommendation": {
+        "reason": "SIMILAR_TO_SAVED",
+        "area": null
+      }
+    },
+    {
+      "id": "9007199254741023",
+      "language": "en",
+      "created_at": "2026-12-22T19:20:00Z",
+      "first_published_at": "2026-12-22T19:20:00Z",
+      "last_published_at": "2026-12-22T19:20:00Z",
+      "content_state": "CURRENT",
+      "synthesis_id": "9007199254742023",
+      "synthesized_at": "2026-12-22T19:20:30Z",
+      "title": "Regional council publishes its budget calendar",
+      "elements": [
+        {
+          "id": "9007199254743023",
+          "kind": "TITLE",
+          "position": 0,
+          "text": "Regional council publishes its budget calendar",
+          "article_ids": [
+            "9007199254746023"
+          ]
+        },
+        {
+          "id": "9007199254743024",
+          "kind": "SUMMARY",
+          "position": 0,
+          "text": "Public hearings start in the second week of January.",
+          "article_ids": [
+            "9007199254746023"
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "slug": "budget",
+          "label": "Budget"
+        }
+      ],
+      "article_count": 1,
+      "source_count": 1,
+      "viewer": {
+        "bookmarked": false
+      },
+      "recommendation": {
+        "reason": "RECENT",
+        "area": null
+      }
+    },
+    {
+      "id": "9007199254741003",
+      "language": "en",
+      "created_at": "2026-12-22T16:40:00Z",
+      "first_published_at": "2026-12-22T16:40:00Z",
+      "last_published_at": "2026-12-22T16:40:00Z",
+      "content_state": "CURRENT",
+      "synthesis_id": "9007199254742003",
+      "synthesized_at": "2026-12-22T16:40:30Z",
+      "title": "Rural clinics extend evening opening hours",
+      "elements": [
+        {
+          "id": "9007199254743003",
+          "kind": "TITLE",
+          "position": 0,
+          "text": "Rural clinics extend evening opening hours",
+          "article_ids": [
+            "9007199254746003",
+            "9007199254746004"
+          ]
+        },
+        {
+          "id": "9007199254743004",
+          "kind": "SUMMARY",
+          "position": 0,
+          "text": "Twelve clinics will stay open until nine on weekdays.",
+          "article_ids": [
+            "9007199254746003"
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "slug": "clinics",
+          "label": "Clinics"
+        }
+      ],
+      "article_count": 2,
+      "source_count": 2,
+      "viewer": {
+        "bookmarked": false
+      },
+      "recommendation": {
+        "reason": "SIMILAR_TO_DISCUSSED",
+        "area": null
+      }
+    },
+    {
+      "id": "9007199254741033",
+      "language": "en",
+      "created_at": "2026-12-21T11:30:00Z",
+      "first_published_at": "2026-12-21T11:30:00Z",
+      "last_published_at": "2026-12-21T11:30:00Z",
+      "content_state": "CURRENT",
+      "synthesis_id": "9007199254742033",
+      "synthesized_at": "2026-12-21T11:30:30Z",
+      "title": "Volunteers map a shallow reef in one weekend",
+      "elements": [
+        {
+          "id": "9007199254743033",
+          "kind": "TITLE",
+          "position": 0,
+          "text": "Volunteers map a shallow reef in one weekend",
+          "article_ids": [
+            "9007199254746033"
+          ]
+        }
+      ],
+      "topics": [],
+      "article_count": 1,
+      "source_count": 1,
+      "viewer": {
+        "bookmarked": false
+      },
+      "recommendation": {
+        "reason": "EXPLORATION",
+        "area": null
+      }
+    },
+    {
+      "id": "9007199254741043",
+      "language": "en",
+      "created_at": "2026-12-21T09:15:00Z",
+      "first_published_at": "2026-12-21T09:15:00Z",
+      "last_published_at": "2026-12-21T09:15:00Z",
+      "content_state": "CURRENT",
+      "synthesis_id": "9007199254742043",
+      "synthesized_at": "2026-12-21T09:15:30Z",
+      "title": "Small museum lends its instruments to schools",
+      "elements": [
+        {
+          "id": "9007199254743043",
+          "kind": "TITLE",
+          "position": 0,
+          "text": "Small museum lends its instruments to schools",
+          "article_ids": [
+            "9007199254746043",
+            "9007199254746044"
+          ]
+        },
+        {
+          "id": "9007199254743044",
+          "kind": "SUMMARY",
+          "position": 0,
+          "text": "Forty schools can borrow an instrument for a term.",
+          "article_ids": [
+            "9007199254746043"
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "slug": "museum",
+          "label": "Museum"
+        }
+      ],
+      "article_count": 2,
+      "source_count": 1,
+      "viewer": {
+        "bookmarked": true
+      },
+      "recommendation": {
+        "reason": "SIMILAR_TO_READ",
+        "area": null
+      }
+    }
+  ],
+  "next_cursor": "v1.example-signed-account-bound-cursor"
+}

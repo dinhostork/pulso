@@ -785,6 +785,13 @@ Story was shown and ignored
 
 `FeedImpression` records exposure.
 
+> **Later decisions:** [ADR-0012](0012-qualified-feed-impressions.md) limits
+> `FeedImpression` to qualified exposure, so the `duration`, `opened` and
+> `interacted` fields sketched below do not exist in it.
+> [ADR-0019](0019-recommendation-signals-and-privacy.md) fixes the allowed
+> signals, never including the value of a position, and
+> [ADR-0020](0020-ranking-composition.md) fixes the exploration share.
+
 Conceptually:
 
 ```mermaid

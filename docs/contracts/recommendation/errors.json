@@ -1,0 +1,51 @@
+{
+  "examples": [
+    {
+      "status": 400,
+      "body": {
+        "code": "invalid_cursor",
+        "detail": "The cursor is invalid or expired."
+      }
+    },
+    {
+      "status": 400,
+      "body": {
+        "code": "validation_error",
+        "detail": "The request is invalid.",
+        "fields": {
+          "areas": [
+            "Unknown area."
+          ]
+        }
+      }
+    },
+    {
+      "status": 404,
+      "body": {
+        "code": "story_not_found",
+        "detail": "The Story was not found."
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "code": "notice_required",
+        "detail": "Read the personalization notice first."
+      }
+    },
+    {
+      "status": 409,
+      "body": {
+        "code": "personalization_paused",
+        "detail": "Personalization is paused."
+      }
+    },
+    {
+      "status": 410,
+      "body": {
+        "code": "story_unavailable",
+        "detail": "This Story is no longer available."
+      }
+    }
+  ]
+}

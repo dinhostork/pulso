@@ -26,6 +26,9 @@ intended contract change, regenerate it with
 `PULSO_WRITE_READING_LOOP_FIXTURE=1 uv run --locked pytest tests/reading/test_reading_loop.py`
 from `backend/`.
 
+The For you feed of Phase 6 reuses the StoryCard and has its own fixtures in
+[`../recommendation/`](../recommendation/README.md). These files do not change.
+
 IDs are decimal strings deliberately, including values beyond JavaScript's
 safe integer range. Dates are UTC ISO-8601 strings. Fixtures may be copied into
 consumer tests, but production mobile code must never display them after an API

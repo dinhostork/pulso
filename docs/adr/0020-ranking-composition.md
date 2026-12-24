@@ -1,0 +1,66 @@
+# ADR 0020: The For you order is a fixed mix, frozen when the reader refreshes
+
+## Context
+A feed that shows only the closest matches narrows quickly, and one that scores
+every page again repeats and skips cards while the reader scrolls. Latest pages
+by creation time and the app accepts only that ordering on `/api/feed`. Two
+local measurements informed the rule, both on 176 collected Stories with labels
+made by hand: a single mean vector lost quality for readers with several
+interests, and subtracting the mean of the candidates made similarities more
+useful.
+
+## Decision
+**Candidates** are the 300 most recent feed-eligible Stories. **Affinity** to a
+kind of signal is the mean of the two highest similarities between the Story
+and the reader's signals of that kind, after subtracting the mean vector of the
+candidates. Below 30 candidates nothing is subtracted. Vectors are compared
+only within one `model_key`. **Recency** uses the latest publication time,
+never later than now, and falls back to the creation time.
+
+**Mix:** each block of 20 cards holds 12 chosen by affinity, 4 by recency and 4
+for exploration, at fixed interleaved places. Exploration comes from areas the
+reader did not choose and that are far from their signals. A shortage in one
+group is filled by the others and reported. At most two consecutive cards share
+the same nearest area or the same single source, unless nothing else is
+available.
+
+**The model scores the affinity cards; it cannot change the mix.** A
+deterministic rule with the same inputs is the baseline and the fallback. Every
+parameter is part of a versioned `ranking_key`.
+
+**Order:** For you has its own endpoint and the ordering name `for_you_v1`. The
+first page freezes up to 200 Story IDs and their reasons in a signed cursor
+bound to the account. Later pages follow it and only drop Stories that became
+unavailable or were dismissed. With no signals the order is exactly Latest and
+the page says it is not personalized.
+
+Each card carries at most one reason. The nearest area is an internal estimate
+and is never shown as a fact about the Story; the only area on the wire is one
+the reader chose.
+
+## Alternatives
+- **One list ordered by score:** the simplest, but nothing guarantees recent or
+  unfamiliar Stories.
+- **A single mean vector per reader:** mixes unrelated interests.
+- **Scoring each page:** needs no long cursor, but repeats and skips cards.
+- **Storing the frozen order in the database:** a write in a GET, and one more
+  record of behaviour to erase.
+- **Reordering `/api/feed`:** breaks installed apps and hides which order is
+  active.
+- **Popularity as a feature:** starts the feedback loop described in ADR-0008.
+
+## Consequences
+Exploration has a guaranteed share, at the cost of some relevance. New Stories
+appear only after a refresh, and a chain ends after 200 cards. The cursor is
+signed, not encrypted: it shows readers their own order and reasons, so request
+logs must not keep the query string. The number of sources is not used as a
+quality score, because it does not mean independent verification.
+
+## Revisit when
+- readers or an evaluation show that the 12/4/4 mix is wrong;
+- 300 candidates no longer cover the last few days of Stories;
+- the cursor approaches its 4,096-character limit;
+- the embedding model changes, which requires a new `ranking_key` and a new
+  evaluation.
+
+See the [Recommendation design](../architecture/recommendation.md).

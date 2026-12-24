@@ -40,7 +40,7 @@ flowchart LR
     Reading --> PG
     News --> PG
     Worker[Existing Story worker] --> News
-    Recommendation[Future Recommendation] -. explicit interfaces .-> Reading
+    Recommendation["Recommendation (Phase 6)"] -. explicit interfaces .-> Reading
     Recommendation -. candidates .-> News
 ```
 
@@ -505,6 +505,16 @@ work with their own policy.
   membership awaits refresh; “Preparing” has no usable synthesis.
 - “Context” is generated CONTEXT text; Phase 3 does not promise or invent “why
   it matters,” “key points,” updates/timeline, media, or Pulse values.
+
+## Phase 6: For you
+
+Phase 6 adds a second feed at `GET /api/feed/for-you`, owned by the
+Recommendation module. This contract does not change: `GET /api/feed` is the
+**Latest** mode and keeps `story_created_desc_v1`, its cursor and its cards. A
+For you card is the StoryCard above plus a `recommendation` object. Impressions
+gain the surface `FOR_YOU_FEED`; `HOME_FEED` keeps meaning Latest, and the
+30-day retention becomes automatic (#128). See the
+[Recommendation design](recommendation.md).
 
 ## Contract fixtures and consumers
 

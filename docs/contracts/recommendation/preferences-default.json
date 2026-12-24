@@ -1,0 +1,16 @@
+{
+  "state": "ACTIVE",
+  "areas": [],
+  "notice_version": 1,
+  "notice_seen": false,
+  "available_areas": [
+    "WORLD_POLITICS",
+    "WAR_CONFLICT",
+    "CRIME_JUSTICE",
+    "BUSINESS_ECONOMY",
+    "TECHNOLOGY",
+    "SCIENCE_ENVIRONMENT",
+    "HEALTH",
+    "CULTURE_SPORT"
+  ]
+}

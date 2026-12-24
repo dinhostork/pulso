@@ -471,6 +471,9 @@ Major architectural and domain decisions are documented as ADRs.
 | [ADR-0016](docs/adr/0016-perspectives-are-rebuildable-generations.md) | Perspectives Are Rebuildable, Story-scoped Generations |
 | [ADR-0017](docs/adr/0017-pulse-is-a-live-count.md) | The Pulse Is a Live Count of Active Positions |
 | [ADR-0018](docs/adr/0018-counterpoint-is-a-derived-relation.md) | Counterpoint Is a Derived Cross-position Relation |
+| [ADR-0019](docs/adr/0019-recommendation-signals-and-privacy.md) | Recommendation Uses Bounded, Private Signals of Interest |
+| [ADR-0020](docs/adr/0020-ranking-composition.md) | The For You Order Is a Fixed Mix, Frozen on Refresh |
+| [ADR-0021](docs/adr/0021-ranking-model-and-training-data.md) | The Ranking Model Learns General Weights from Licensed Public Data |
 
 ADRs describe **why** these decisions were made, which alternatives were considered and the conditions under which they may be revisited.
 
@@ -554,7 +557,7 @@ Publish
 
 ## Project status
 
-> **Current stage: Opinion Engine implemented; Recommendation next.**
+> **Current stage: Opinion Engine implemented; Recommendation designed, implementation next.**
 
 The Foundation, News Core, Story Engine, Mobile Feed, Opinion Core and Opinion
 Engine are implemented and tested. Story and Perspective grouping quality is
@@ -641,11 +644,16 @@ will be scheduled in a later phase.
 
 ### Phase 6 — Recommendation
 
-- interest profile;
-- behavioral signals;
-- semantic ranking;
-- exploration;
-- diversity.
+Designed, not implemented yet: [Recommendation design](docs/architecture/recommendation.md) · [contracts](docs/contracts/recommendation/README.md).
+
+- "For you" as the default order, with "Latest" one tap away;
+- interest areas, "Not interested", pause and reset;
+- interest profile and bounded reading signals, after a notice;
+- trained ranking model with a deterministic fallback;
+- a fixed share of recent and unfamiliar Stories.
+
+This phase ranks English content only. Support for Portuguese is planned as a
+separate later phase.
 
 ### Phase 7 — Pulse Evolution
 
