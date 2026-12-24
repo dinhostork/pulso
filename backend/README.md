@@ -2160,7 +2160,9 @@ python manage.py account_delete --user USERNAME --apply
 ```
 
 The preview prints only counts of affected Opinions, replies, positions,
-Representations, Bookmarks, feed impressions and reports filed. The
+Representations, Bookmarks, feed impressions, reports filed and Recommendation
+rows (preference, chosen areas, "Not interested" choices, profile and its
+entries). It never prints which areas or Stories. The
 Representation count includes the user's marks and marks on their Opinions
 that will be erased. Superuser
 accounts are refused unless `--allow-superuser` is explicitly supplied.

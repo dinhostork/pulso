@@ -1,7 +1,7 @@
 # Recommendation (Phase 6)
 
-Status: **designed, not implemented**. #125 defines the contracts; each section
-names the issue that implements it. This document is the single source of truth
+Status: **in progress**. #125 defined the contracts and #127 the module and its
+schema; nothing is served yet. Each section names the issue that implements it. This document is the single source of truth
 for Phase 6 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
 [ADR-0020](../adr/0020-ranking-composition.md) and
@@ -52,7 +52,9 @@ flowchart LR
     Accounts["accounts"] -->|deletion preview| Rec
 ```
 
-`news`, `reading` and `opinions` never import `recommendation`;
+`news`, `reading`, `opinions` and `semantic` never import `recommendation`, and
+`accounts` imports only its deletion counts. `recommendation` imports nothing
+from the product modules until #132 declares the read interfaces.
 `backend/tests/test_import_boundaries.py` enforces both directions (#127). The
 event endpoint lives in `recommendation` because the preference that allows
 collection lives there. Reading owns the rows it stores.
@@ -248,6 +250,9 @@ silently.
 
 ## Database (#127, #128)
 
+Status: the five Recommendation tables are **implemented** (#127); the Reading
+rows are #128.
+
 | Table | Owner | Kept |
 | --- | --- | --- |
 | `RecommendationPreference` | Recommendation | Until the account is deleted |
@@ -259,7 +264,18 @@ silently.
 
 Every account relation cascades. Story relations of private signals cascade
 too, so they never block Story cleanup. No column can hold a position value, an
-Opinion or Perspective reference, text, a URL or a vector.
+Opinion or Perspective reference, text, a URL or a vector; a test pins the exact
+columns. Relations have no reverse accessor, so News and Accounts cannot reach
+these rows through a Story or a user.
+
+The database rejects:
+- a pause time on an active preference, or a paused one without it;
+- a notice version without the time it was seen, and the reverse;
+- an unknown or repeated area, and a repeated dismissal;
+- a profile entry without exactly one target: an `AREA` entry has an area and no
+  evidence time, and a `SAVED`, `DISCUSSED` or `READ` entry has a Story and its
+  evidence time;
+- a base weight outside 0 (excluded) to 1.
 
 ## Retention and erasure
 

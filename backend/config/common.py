@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "news.apps.NewsConfig",
     "opinions.apps.OpinionsConfig",
     "reading.apps.ReadingConfig",
+    "recommendation.apps.RecommendationConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

@@ -52,7 +52,11 @@ class Command(BaseCommand):
             _log("failed")
             raise CommandError("Account erasure failed; no changes were committed.") from None
 
-        counts = {**asdict(result.discussion), **asdict(result.reading)}
+        counts = {
+            **asdict(result.discussion),
+            **asdict(result.reading),
+            **asdict(result.recommendation),
+        }
         output = ", ".join(f"{name}={count}" for name, count in counts.items())
         if apply:
             transaction.on_commit(lambda: _log("deleted", **counts))

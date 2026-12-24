@@ -124,6 +124,11 @@ SAFE_FIELDS = (
     "reports_filed_count",
     "bookmarks_count",
     "impressions_count",
+    "recommendation_preferences_count",
+    "interest_areas_count",
+    "story_dismissals_count",
+    "interest_profiles_count",
+    "interest_profile_entries_count",
     # Discussion refresh (#94): counts and configuration keys, never identifiers.
     "clustering_key",
     "embedded_count",
