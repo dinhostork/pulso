@@ -158,6 +158,11 @@ NEWS_STORY_CANDIDATE_WINDOW_HOURS = 168
 #   follow-up (47 h after the Story's latest member). 72 h merges them.
 # #38's 32-Article corpus leaves these margins unchanged: its nearest new
 # different-event pair within the time gap is 0.227 (the Tarvia drone pair).
+# #39's 40-Article corpus has one different-event pair below 0.18: a landslide
+# and the regional situation report around it, at 0.140. It is closer than two
+# correct pairs (0.145, 0.146), and the secondary verifier accepts it once the
+# threshold is below it, so lowering 0.18 does not help; at 0.15 and below the
+# Lowmere budget pair (0.151, no shared name) also splits. 0.18 was kept (#121).
 # Known trade-off of revision 1: splits are preferred to merges. Reworded
 # coverage above 0.18 started its own Story (harbor-storm-03 at 0.199,
 # varrow-budget-02 at 0.189, the daily Almen flood reports at 0.21-0.24); the

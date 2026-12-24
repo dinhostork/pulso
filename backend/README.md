@@ -667,6 +667,14 @@ four events (32 Articles, 16 events, 21 same-event pairs):
 | Revision 3, matcher alone | 32 | 1.000 | 1.000 | 0 | 0 | 0 | 16 |
 | Revision 3, full pipeline with refresh | 32 | 1.000 | 1.000 | 0 | 0 | 0 | 16 |
 | Revision 3, full pipeline, then every Article reprocessed | 32 | 1.000 | 1.000 | 0 | 0 | 0 | 16 active (+4 archived empties) |
+| Revision 3, matcher alone (#39) | 40 | 0.923 | 1.000 | 2 pairs | 0 | 0 | 20 |
+| Revision 3, full pipeline with refresh (#39) | 40 | 0.923 | 1.000 | 2 pairs | 0 | 0 | 20 |
+| Revision 3, full pipeline, then every Article reprocessed (#39) | 40 | 0.923 | 1.000 | 2 pairs | 0 | 0 | 20 active (+5 archived empties) |
+
+#39 added eight event-scope Articles (40 Articles, 21 events, 24 same-event
+pairs) and kept revision 3 and 0.18. Its two false-merge pairs are one landslide
+and the regional situation report around it, pinned as a known failure (#121);
+see [the measurements](../docs/architecture/story-engine.md#primary-rule-near-018-39).
 
 `tests/news/test_story_matching_corpus.py` enforces the matcher-alone numbers,
 including convergence of revision 1 splits and of revision 2's false merges
@@ -1293,13 +1301,13 @@ separate real-worker News smoke remains opt-in with `pytest -m celery_smoke`.
 The Story Engine end-to-end gate (#34) is
 `tests/news/test_story_engine_end_to_end.py`, supported by `story_pipeline.py`.
 It calls the real application services against PostgreSQL/pgvector, processing
-the #26/#38 corpus (32 Articles, 16 labeled events) in publication order and
+the #26/#38/#39 corpus (40 Articles, 21 labeled events) in publication order and
 refreshing after each association. Under matcher revision 3 it asserts exact
-membership of **16 active Stories / 32 StoryArticle rows**, named same-event
+membership of **20 active Stories / 40 StoryArticle rows**, including one known false merge, named same-event
 and false-merge scenarios, final enrichment and embedding, source-grounded
 synthesis, second-pass idempotency, reprocessing, task redelivery and
 controlled concurrency on separate database connections. Reprocessing all
-Articles preserves the 16 active event groups and leaves 4 archived empty
+Articles preserves the 20 active groups and leaves 5 archived empty
 historical Stories, excluded from candidate retrieval. These counts are the
 regression expectation of this fixture and matcher revision, not a production
 property; the historical 26-Article/12-event figures are in the matcher table
@@ -1310,8 +1318,8 @@ tables are compared before and after rebuilding/reprocessing.
 
 `tests/news/test_story_quality.py` scores that full pipeline with the existing
 #26 evaluator. On the **repository-owned synthetic regression corpus**, matcher
-v3 (#38) has precision **1.000**, recall **1.000** (21/21 same-event pairs),
-false-merge count/rate **0 / 0.000**, false-split count/rate **0 / 0.000**, and
+v3 has precision **0.923**, recall **1.000** (24/24 same-event pairs),
+false-merge count/rate **2 / 0.077** (the known #39 pair), false-split count/rate **0 / 0.000**, and
 **0 unassigned**.
 These are exact regression gates: with recorded inputs and deterministic
 execution there is no tolerance; any new split or merge needs deliberate
@@ -1321,7 +1329,7 @@ accuracy estimates. Historical v1/v2 and current v3 figures are kept distinct
 in the [corpus README](tests/fixtures/news/stories/README.md#quality-regression-gate).
 
 `tests/reading/test_reading_loop.py` (#52) carries the same recorded corpus
-past the Story Engine: it re-checks the 32-Article/16-Story grouping under the
+past the Story Engine: it re-checks the 40-Article/20-Story grouping under the
 current matcher, then reads every Story through the authenticated Feed, detail
 and source endpoints with real JWT validation and compares each card, citation
 and source row with the Article, Source and synthesis rows behind it. It also
