@@ -130,6 +130,18 @@ describe("pulse.json", () => {
     expect(screen.queryByText(/\+\d+ more/)).toBeNull();
   });
 
+  it("calls a Perspective without label terms just Perspective", async () => {
+    const pulse = structuredClone(engine.pulse);
+    for (const group of pulse.perspectives.by_position)
+      for (const item of group.items) item.label_terms = [];
+    await visit((request) => (request.path === API_PULSE ? json(pulse) : undefined));
+    const row = await screen.findByTestId("perspective-301");
+    const terms = within(row).getByLabelText("Perspective");
+    expect(within(terms).getByText("Perspective")).toBeTruthy();
+    expect(within(terms).getByText("System label · not written by a person")).toBeTruthy();
+    expect(within(row).getByRole("link", { name: "Open Perspective" })).toBeTruthy();
+  });
+
   it("never shows representation counts, recency, ranking wording or summary-row controls", async () => {
     await visit();
     await screen.findByTestId("perspective-301");
