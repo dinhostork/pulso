@@ -12,6 +12,10 @@ from opinions.application.erasure import (
     preview_discussion_erasure,
 )
 from reading.application.account_counts import AccountReadingCounts, account_reading_counts
+from recommendation.application.account_counts import (
+    AccountRecommendationCounts,
+    account_recommendation_counts,
+)
 
 
 class AccountDeletionFailed(RuntimeError):
@@ -26,6 +30,7 @@ class AccountDeletionRefused(Exception):
 class AccountDeletionSummary:
     discussion: ErasureSummary
     reading: AccountReadingCounts
+    recommendation: AccountRecommendationCounts
 
 
 def _lock_target(user: User, *, allow_superuser: bool) -> User:
@@ -43,7 +48,9 @@ def preview_account_deletion(
 ) -> AccountDeletionSummary:
     locked = _lock_target(user, allow_superuser=allow_superuser)
     return AccountDeletionSummary(
-        discussion=preview_discussion_erasure(locked), reading=account_reading_counts(locked.pk)
+        discussion=preview_discussion_erasure(locked),
+        reading=account_reading_counts(locked.pk),
+        recommendation=account_recommendation_counts(locked.pk),
     )
 
 
@@ -51,10 +58,13 @@ def preview_account_deletion(
 def delete_account(user: User, *, allow_superuser: bool = False) -> AccountDeletionSummary:
     locked = _lock_target(user, allow_superuser=allow_superuser)
     reading = account_reading_counts(locked.pk)
+    recommendation = account_recommendation_counts(locked.pk)
     try:
         discussion = erase_discussion_participation(locked)
     except DiscussionErasureError as exc:
         raise AccountDeletionFailed("Discussion state needs repair.") from exc
     # FK policies remove private state and null references only after erasure.
     locked.delete()
-    return AccountDeletionSummary(discussion=discussion, reading=reading)
+    return AccountDeletionSummary(
+        discussion=discussion, reading=reading, recommendation=recommendation
+    )

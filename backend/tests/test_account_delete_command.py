@@ -13,6 +13,7 @@ from accounts.models import User
 from config.logging import JsonLinesFormatter
 from opinions.models import Opinion, Position, PositionEvent
 from reading.models import Bookmark, FeedImpression
+from recommendation.models import InterestSelection
 from tests.opinions import conftest as opinion_fixtures
 from tests.opinions.test_participation_api import make_client, publish
 
@@ -43,7 +44,16 @@ def test_account_delete_preview_and_apply(make_story, caplog):
         occurred_at=now,
         received_at=now,
     )
-    models = (User, Opinion, Position, PositionEvent, Bookmark, FeedImpression)
+    InterestSelection.objects.create(user=account, area="HEALTH")
+    models = (
+        User,
+        Opinion,
+        Position,
+        PositionEvent,
+        Bookmark,
+        FeedImpression,
+        InterestSelection,
+    )
     before = snapshot(*models)
     output = StringIO()
 
@@ -52,11 +62,13 @@ def test_account_delete_preview_and_apply(make_story, caplog):
     assert "Dry run:" in output.getvalue()
     assert "opinions=1" in output.getvalue() and "positions=1" in output.getvalue()
     assert "bookmarks=1" in output.getvalue() and "impressions=1" in output.getvalue()
+    assert "interest_areas=1" in output.getvalue() and "HEALTH" not in output.getvalue()
     assert "Private account text." not in output.getvalue()
     call_command("account_delete", "--user", account.username, "--apply", stdout=output)
     assert "Applied:" in output.getvalue()
     assert not User.objects.filter(pk=account.pk).exists()
     assert not Bookmark.objects.exists() and not FeedImpression.objects.exists()
+    assert not InterestSelection.objects.exists()
     assert Opinion.objects.get().body == ""
     call_command("opinion_integrity", stdout=StringIO())
     log = [
@@ -66,6 +78,7 @@ def test_account_delete_preview_and_apply(make_story, caplog):
     payload = json.loads(JsonLinesFormatter().format(log[-1]))
     assert payload["operation"] == "account_delete"
     assert payload["opinions_count"] == payload["bookmarks_count"] == 1
+    assert payload["interest_areas_count"] == 1
     assert "private-account" not in str(payload) and "Private account text." not in str(payload)
 
 

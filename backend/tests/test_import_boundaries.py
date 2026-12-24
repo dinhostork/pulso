@@ -3,9 +3,12 @@
 - `semantic` is shared infrastructure: it imports no Django and no product module.
 - `opinions` and `semantic` never import News internals (`news.application`,
   `news.adapters`); Opinions reaches News only through its declared interfaces.
+- `recommendation` depends on read interfaces of News, Reading and Opinions, and
+  none of them, nor `semantic`, imports it. Accounts uses only its deletion counts.
 """
 
 import ast
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -20,14 +23,32 @@ PRODUCT_MODULES = (
     "news",
     "opinions",
     "reading",
+    "recommendation",
 )
 NEWS_INTERNALS = ("news.application", "news.adapters")
 # Declared News read interfaces Opinions may use (module-boundaries.md, opinion-core.md).
 NEWS_INTERFACES = ("news.application.story_read", "news.application.story_cursors")
 
+# Declared interfaces Recommendation may use (recommendation.md, "Ownership").
+# None exists yet: #132 adds the read-only signal interfaces here.
+RECOMMENDATION_INTERFACES = ()
+
+
+@dataclass(frozen=True)
+class Boundary:
+    forbidden: tuple[str, ...]
+    allowed: tuple[str, ...] = ()
+
+
 RULES = {
-    "semantic": ("django", *PRODUCT_MODULES),
-    "opinions": NEWS_INTERNALS,
+    "semantic": Boundary(("django", *PRODUCT_MODULES)),
+    "news": Boundary(("recommendation",)),
+    "reading": Boundary(("recommendation",)),
+    "opinions": Boundary((*NEWS_INTERNALS, "recommendation"), NEWS_INTERFACES),
+    "accounts": Boundary(("recommendation",), ("recommendation.application.account_counts",)),
+    "recommendation": Boundary(
+        ("accounts", "diagnostics", "news", "opinions", "reading"), RECOMMENDATION_INTERFACES
+    ),
 }
 
 
@@ -42,14 +63,17 @@ def imported_modules(source: str) -> set[str]:
     return names
 
 
-def violations(source: str, forbidden: tuple[str, ...]) -> list[str]:
-    found = []
-    for name in sorted(imported_modules(source)):
-        if any(name == allowed or name.startswith(f"{allowed}.") for allowed in NEWS_INTERFACES):
-            continue
-        if any(name == prefix or name.startswith(f"{prefix}.") for prefix in forbidden):
-            found.append(name)
-    return found
+def _within(name: str, prefixes: tuple[str, ...]) -> bool:
+    return any(name == prefix or name.startswith(f"{prefix}.") for prefix in prefixes)
+
+
+def violations(source: str, package: str) -> list[str]:
+    boundary = RULES[package]
+    return [
+        name
+        for name in sorted(imported_modules(source))
+        if _within(name, boundary.forbidden) and not _within(name, boundary.allowed)
+    ]
 
 
 @pytest.mark.parametrize("package", sorted(RULES))
@@ -57,7 +81,7 @@ def test_package_respects_its_import_boundary(package):
     problems = {
         str(path.relative_to(BACKEND)): found
         for path in sorted((BACKEND / package).rglob("*.py"))
-        if (found := violations(path.read_text(encoding="utf-8"), RULES[package]))
+        if (found := violations(path.read_text(encoding="utf-8"), package))
     }
     assert problems == {}
 
@@ -69,12 +93,27 @@ def test_package_respects_its_import_boundary(package):
         ("import news.adapters.rss\n", "opinions"),
         ("from django.conf import settings\n", "semantic"),
         ("from news.models import Story\n", "semantic"),
+        ("from news.application.story_read import story_participation_state\n", "semantic"),
+        ("import recommendation\n", "semantic"),
+        ("from recommendation.models import InterestProfile\n", "news"),
+        ("from recommendation import models\n", "reading"),
+        ("import recommendation.domain.areas\n", "opinions"),
+        ("from recommendation.models import InterestProfile\n", "accounts"),
+        ("from news.models import Story\n", "recommendation"),
+        ("from reading.models import Bookmark\n", "recommendation"),
+        ("from opinions.models import Position\n", "recommendation"),
+        ("from opinions.domain.lifecycle import PositionValue\n", "recommendation"),
     ],
 )
 def test_checker_detects_an_injected_forbidden_import(source, package):
-    assert violations(source, RULES[package])
+    assert violations(source, package)
 
 
 def test_declared_news_interface_is_allowed_for_opinions():
     source = "from news.application.story_read import story_participation_state\n"
-    assert violations(source, RULES["opinions"]) == []
+    assert violations(source, "opinions") == []
+
+
+def test_deletion_counts_are_allowed_for_accounts():
+    source = "from recommendation.application.account_counts import account_recommendation_counts\n"
+    assert violations(source, "accounts") == []
