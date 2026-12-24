@@ -1,7 +1,8 @@
 # Opinion Engine (Phase 5)
 
-Status: **proposed** (#85). Each section names the issue that implements it
-and becomes "implemented" when that issue lands. This document is the single
+Status: **implemented** (#85–#100; see the
+[acceptance record](../acceptance/phase-5-opinion-engine.md)). Each section
+names the issue that implemented it. This document is the single
 source of truth for Phase 5 behaviour. Decisions are recorded in
 [ADR-0016](../adr/0016-perspectives-are-rebuildable-generations.md),
 [ADR-0017](../adr/0017-pulse-is-a-live-count.md) and
