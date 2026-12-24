@@ -200,7 +200,8 @@ Beat's schedule file (`/tmp/celerybeat-schedule` in the container) is
 disposable, and losing it on restart is harmless: `poll_due_endpoints` decides
 what is due from persisted PostgreSQL state, and re-running ingestion for an
 endpoint is idempotent (identical payloads produce no new revision and no new
-Article). Nothing depends on Beat's own bookkeeping surviving.
+Article). Nothing depends on Beat's own bookkeeping surviving. Losing it does
+restart every interval, which is why reading retention runs hourly and not daily.
 
 ### Operator commands
 
@@ -1809,7 +1810,7 @@ and the corpus-backed loop in `tests/reading/test_reading_loop.py`.
 ## Feed impressions
 
 `POST /api/feed-impressions` accepts a client-reported qualified exposure of a
-Story card on HOME_FEED ([ADR-0012](../docs/adr/0012-qualified-feed-impressions.md)).
+Story card on `HOME_FEED` (Latest) or `FOR_YOU_FEED` ([ADR-0012](../docs/adr/0012-qualified-feed-impressions.md)).
 It is not a view count, click, vote or proof of attention. The request/result
 contract, validated limits and client-telemetry limits are in the
 [Mobile Feed architecture](../docs/architecture/mobile-feed.md#feedimpression-server-policy-43).
@@ -1832,9 +1833,10 @@ is advisory; it is an operational limit, not fraud protection.
 ### Retention runbook
 
 Rows are kept for `READING_IMPRESSION_RETENTION_DAYS` (30) days by
-`received_at`. **Nothing deletes them automatically**: retention holds only if an
-operator runs the prune command regularly (for example daily from the host's
-own scheduler). Deleting an account removes its impressions immediately.
+`received_at`. Beat deletes expired rows every hour (`reading-prune-impressions`)
+and no setting turns that off, but it needs a running Beat **and** worker. A
+deployment without them must run the command below regularly. Deleting an
+account removes its impressions immediately.
 
 ```bash
 # Dry run (the default): counts eligible rows and prints the fixed cutoff.
@@ -1852,6 +1854,24 @@ bounds one run; re-running with the same `--before` resumes where it stopped.
 `--before` may never be later than the `--days` cutoff, so the command cannot
 delete rows still inside retention. Logs record only counts, the cutoff and
 duration.
+
+## Reading events
+
+`POST /api/reading-events` accepts what a reader opened and for about how long
+([ADR-0019](../docs/adr/0019-recommendation-signals-and-privacy.md)). Fields,
+limits and outcomes are in the
+[Recommendation design](../docs/architecture/recommendation.md#reading-events-128-137).
+The account must have seen the current notice and must not be paused; otherwise
+the answer is 409 `notice_required` or `personalization_paused` and nothing is
+stored. No endpoint can acknowledge the notice before #131, so for now every
+batch is refused.
+
+Beat deletes events 30 days after `received_at`, every hour
+(`reading-prune-events`), as for impressions. To check that it works, look for
+`"operation": "reading_event_prune"` in the worker log: `eligible_count` minus
+`deleted` is what the next run still has to delete, normally 0. If no such line
+appears for over an hour, Beat or the worker is not running, and the 30 days
+promised to readers do not hold.
 
 ## Bookmarks
 
@@ -2160,7 +2180,7 @@ python manage.py account_delete --user USERNAME --apply
 ```
 
 The preview prints only counts of affected Opinions, replies, positions,
-Representations, Bookmarks, feed impressions, reports filed and Recommendation
+Representations, Bookmarks, feed impressions, reading events, reports filed and Recommendation
 rows (preference, chosen areas, "Not interested" choices, profile and its
 entries). It never prints which areas or Stories. The
 Representation count includes the user's marks and marks on their Opinions

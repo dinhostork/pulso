@@ -8,4 +8,5 @@ urlpatterns = [
     path("", include("reading.urls")),
     path("", include("news.urls")),
     path("", include("opinions.urls")),
+    path("", include("recommendation.urls")),
 ]

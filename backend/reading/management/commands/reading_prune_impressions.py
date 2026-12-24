@@ -1,17 +1,15 @@
 """Delete FeedImpressions received before a fixed retention cutoff (#43).
 
-Nothing schedules this command: retention holds only while an operator runs it.
+Beat applies the same retention hourly (#128); this command covers a deployment
+without Beat and lets an operator preview or repair it.
 """
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils.dateparse import parse_datetime
 
-from reading.application.impressions import (
-    MAX_PRUNE_BATCH,
-    prune_feed_impressions,
-    retention_cutoff,
-)
+from reading.application.event_batches import MAX_PRUNE_BATCH
+from reading.application.impressions import prune_feed_impressions, retention_cutoff
 
 DEFAULT_BATCH_SIZE = 1000
 

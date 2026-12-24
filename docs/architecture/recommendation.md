@@ -1,7 +1,7 @@
 # Recommendation (Phase 6)
 
-Status: **in progress**. #125 defined the contracts and #127 the module and its
-schema; nothing is served yet. Each section names the issue that implements it. This document is the single source of truth
+Status: **in progress**. #125 defined the contracts, #127 the module and its
+schema, and #128 the intake of reading events. Each section names the issue that implements it. This document is the single source of truth
 for Phase 6 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
 [ADR-0020](../adr/0020-ranking-composition.md) and
@@ -53,8 +53,9 @@ flowchart LR
 ```
 
 `news`, `reading`, `opinions` and `semantic` never import `recommendation`, and
-`accounts` imports only its deletion counts. `recommendation` imports nothing
-from the product modules until #132 declares the read interfaces.
+`accounts` imports only its deletion counts. `recommendation` imports one
+product interface, `reading.application.reading_events`, until #132 declares
+the read interfaces.
 `backend/tests/test_import_boundaries.py` enforces both directions (#127). The
 event endpoint lives in `recommendation` because the preference that allows
 collection lives there. Reading owns the rows it stores.
@@ -119,10 +120,15 @@ position cannot refresh the signal.
   so.
 
 Pause, resume, reset and event intake take the lock on the preference row
-first, and create the row when it is missing. An event in flight therefore
-cannot be stored after a pause or reset commits.
+first. An event in flight therefore cannot be stored after a pause or reset
+commits. Controls create the row when it is missing. Event intake does not: an
+account without a row never saw the notice, so its batch is refused and nothing
+is written.
 
 ## Reading events (#128, #137)
+
+The server side is **implemented** (#128). The app sends nothing before #137,
+and until #131 no account can acknowledge the notice, so every batch is refused.
 
 | Field | Rule |
 | --- | --- |
@@ -138,7 +144,11 @@ and 5 minutes ahead, 60 batches a minute for each account. All fields are
 required and unknown ones are rejected, so a batch with seconds, a URL or a user
 ID fails as a whole. Accepted batches return one result for each event, in
 order: `accepted`, `duplicate`, or `rejected` with `event_conflict`,
-`story_not_found` or `article_not_found`.
+`story_not_found` or `article_not_found`. An invalid batch is a 400 whatever the
+preference says; a valid one is then checked against the preference.
+
+An Article only has to exist. It may have moved to another Story between the
+reader opening it and the delivery, so its membership is not checked.
 
 A reading session has at most one open, one read and one source open for each
 Article. The app converts time to a range on the device and counts only while
@@ -255,7 +265,7 @@ silently.
 ## Database (#127, #128)
 
 Status: the five Recommendation tables are **implemented** (#127); the Reading
-rows are #128.
+rows are too (#128).
 
 | Table | Owner | Kept |
 | --- | --- | --- |
@@ -283,8 +293,13 @@ The database rejects:
 
 ## Retention and erasure
 
-A daily task deletes expired rows in bounded batches; for impressions it
-replaces reliance on the operator command, which stays. Reads apply the same
+Beat runs `reading.prune_reading_events` and `reading.prune_feed_impressions`
+every hour. Each run deletes at most 100,000 rows of its table, 1,000 for each
+transaction, and the next run continues. The interval is an hour and not a day
+because Beat counts it from its own start when its schedule file is lost: on a
+host that restarts daily, a daily entry might never run. It also keeps an
+expired row for at most about an hour. Both tasks need a running Beat and
+worker. The operator command for impressions stays. Reads apply the same
 limits, so an expired row stops counting even before the task deletes it.
 Pruning is not optional: the notice promises it. Deleting an account removes
 all rows in the same transaction, and the preview shows their counts.
@@ -293,8 +308,9 @@ all rows in the same transaction, and the preview shows their counts.
 
 | Setting | Planned default | Issue |
 | --- | --- | --- |
-| Current notice version | 1 | #131 |
-| Reading event and impression retention | 30 days | #128 |
+| `RECOMMENDATION_NOTICE_VERSION` | 1 | #128 |
+| `READING_EVENT_RETENTION_DAYS`, `READING_IMPRESSION_RETENTION_DAYS` | 30 days | #128 |
+| `READING_PRUNE_INTERVAL_SECONDS` | 3600 | #128 |
 | Dismissal retention; paused profile retention | 90 days; 30 days | #138 |
 | Candidates; frozen order | 300; 200 | #135, #140 |
 | Mix for 20 cards | 12 / 4 / 4 | #135 |
@@ -309,6 +325,9 @@ Every endpoint uses a fixed number of SQL statements. A For you page uses the
 same number for 1 and 50 cards, for the first page and separately for later
 pages, and does not grow with the number of signals. As in Phase 5, each issue
 records the measured count and tests a ceiling of measured + 2.
+
+A batch of reading events takes four reads (preference, Stories, Articles and
+earlier events) and one insert, inside its own savepoint, for each new event.
 
 A local measurement took 9 ms to compare 250 Stories with 50 signals, and a
 cursor with 200 IDs took 650 to 960 characters of a 4,096 limit.

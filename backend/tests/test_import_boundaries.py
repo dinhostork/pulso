@@ -30,8 +30,8 @@ NEWS_INTERNALS = ("news.application", "news.adapters")
 NEWS_INTERFACES = ("news.application.story_read", "news.application.story_cursors")
 
 # Declared interfaces Recommendation may use (recommendation.md, "Ownership").
-# None exists yet: #132 adds the read-only signal interfaces here.
-RECOMMENDATION_INTERFACES = ()
+# #132 adds the read-only signal interfaces here.
+RECOMMENDATION_INTERFACES = ("reading.application.reading_events",)
 
 
 @dataclass(frozen=True)
@@ -101,6 +101,7 @@ def test_package_respects_its_import_boundary(package):
         ("from recommendation.models import InterestProfile\n", "accounts"),
         ("from news.models import Story\n", "recommendation"),
         ("from reading.models import Bookmark\n", "recommendation"),
+        ("from reading.application.event_batches import store_events\n", "recommendation"),
         ("from opinions.models import Position\n", "recommendation"),
         ("from opinions.domain.lifecycle import PositionValue\n", "recommendation"),
     ],
@@ -112,6 +113,11 @@ def test_checker_detects_an_injected_forbidden_import(source, package):
 def test_declared_news_interface_is_allowed_for_opinions():
     source = "from news.application.story_read import story_participation_state\n"
     assert violations(source, "opinions") == []
+
+
+def test_reading_event_interface_is_allowed_for_recommendation():
+    source = "from reading.application.reading_events import store_reading_events\n"
+    assert violations(source, "recommendation") == []
 
 
 def test_deletion_counts_are_allowed_for_accounts():

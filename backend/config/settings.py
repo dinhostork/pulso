@@ -61,7 +61,16 @@ NEWS_STORY_PROCESSING_ENABLED = boolean("NEWS_STORY_PROCESSING_ENABLED")
 # reconciliation sweep.
 OPINIONS_DISCUSSION_REFRESH_ENABLED = boolean("OPINIONS_DISCUSSION_REFRESH_ENABLED")
 
-CELERY_BEAT_SCHEDULE = {}
+# Retention is a promise of the personalization notice, so no flag gates it. An
+# entry nobody consumed expires instead of piling up behind an absent worker.
+CELERY_BEAT_SCHEDULE = {
+    f"reading-prune-{name}": {
+        "task": f"reading.prune_{task}",
+        "schedule": float(READING_PRUNE_INTERVAL_SECONDS),  # noqa: F405
+        "options": {"expires": READING_PRUNE_INTERVAL_SECONDS},  # noqa: F405
+    }
+    for name, task in (("impressions", "feed_impressions"), ("events", "reading_events"))
+}
 if CELERY_DIAGNOSTIC_BEAT_ENABLED:
     CELERY_BEAT_SCHEDULE["diagnostic-ping"] = {
         "task": "diagnostics.tasks.diagnostic_ping",

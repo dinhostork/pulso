@@ -24,10 +24,9 @@ from reading.application.bookmarks import (
     remove_bookmark,
     save_bookmark,
 )
+from reading.application.event_batches import MAX_BODY_BYTES, EventBatchInvalid
 from reading.application.feed import feed_for_viewer, story_detail_for_viewer
 from reading.application.impressions import (
-    MAX_BODY_BYTES,
-    ImpressionBatchInvalid,
     accept_feed_impressions,
     log_rejected_request,
 )
@@ -164,7 +163,7 @@ class FeedImpressionBatchView(PrivateAPIView):
             return _malformed_body("Malformed request body.")
         try:
             outcomes = accept_feed_impressions(user=request.user, data=data, started=started)
-        except ImpressionBatchInvalid as error:
+        except EventBatchInvalid as error:
             return validation_error(error.fields)
         return Response(
             {

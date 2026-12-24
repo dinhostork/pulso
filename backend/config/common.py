@@ -52,6 +52,7 @@ REST_FRAMEWORK = {
     # bound, not a distributed fraud or DoS guarantee (#43).
     "DEFAULT_THROTTLE_RATES": {
         "feed_impressions": "60/min",
+        "reading_events": "60/min",
         "profile_writes": "10/hour",
         "opinion_writes": "30/hour",
         "reply_writes": "60/hour",
@@ -255,9 +256,20 @@ NEWS_STALE_RUNNING_SECONDS = 180
 # `news_prune_runs` and the optional weekly prune task (#20).
 NEWS_RUN_RETENTION_DAYS = 30
 
-# FeedImpression retention (#43), measured from server `received_at` and
-# applied only when an operator runs `reading_prune_impressions --apply`.
+# Retention of FeedImpressions (#43) and ReadingEvents (#128), measured from
+# server `received_at`. The personalization notice promises these 30 days, so
+# they are constants and Beat always applies them, every
+# READING_PRUNE_INTERVAL_SECONDS. The interval is short because Beat counts it
+# from its own start when its schedule file is lost: a daily entry might never
+# run on a host that restarts daily.
 READING_IMPRESSION_RETENTION_DAYS = 30
+READING_EVENT_RETENTION_DAYS = 30
+READING_PRUNE_INTERVAL_SECONDS = 3600
+
+# The personalization notice a reader must have seen before reading events are
+# accepted (#128). Raise it whenever the notice text in docs/ux/README.md
+# changes because of what is stored.
+RECOMMENDATION_NOTICE_VERSION = 1
 
 # Opinion Engine (#88; docs/architecture/opinion-engine.md "Settings"). Fixed
 # application constants, not environment variables. Changing a grouping,

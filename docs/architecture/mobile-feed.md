@@ -333,7 +333,8 @@ event's originally reported identity. Bookmarks independently use `PROTECT`.
 ### FeedImpression server policy (#43)
 
 Issue #43 implements acceptance in `reading/application/impressions.py` and
-retention in the `reading_prune_impressions` command. It evaluated each initial
+retention in the `reading_prune_impressions` command. The limits below are in
+`reading/application/event_batches.py`, shared with reading events (#128). It evaluated each initial
 server-side proposal against bounded PostgreSQL work, data minimization,
 delayed client delivery and the #51 queue, and retained all of them:
 
@@ -351,7 +352,7 @@ be `application/json` UTF-8 without `NaN`/`Infinity`; the object has only
 `events`; each event has exactly the seven fields; UUIDs are hyphenated
 strings; `story_id` is a positive decimal string within `bigint`; `position`
 and `policy_version` are JSON integers (booleans and strings are rejected);
-`surface` is `HOME_FEED`; `occurred_at` carries a zone. Any failure returns 400
+`surface` is a known surface; `occurred_at` carries a zone. Any failure returns 400
 `validation_error` with bounded per-field messages (`events[i].field`); an
 oversized body returns 413 `request_too_large`. `user_id`, `received_at` and
 any other field are rejected, never ignored.
@@ -401,10 +402,16 @@ operation, outcome, duration and per-outcome counts only—never event, session
 or Story identifiers, positions or payloads. Access logs of the web server are
 outside this policy and are not application-level anonymization.
 
-Retention is not automatic. Operators run `reading_prune_impressions`
-(dry run by default) on a regular schedule of their choosing; see the
-[backend runbook](../../backend/README.md#feed-impressions). Deleting an account
+Retention is automatic since #128: Beat runs `reading.prune_feed_impressions`
+every hour, and no setting turns it off. It needs a running Beat and worker.
+`reading_prune_impressions` (dry run by default) stays for operators; see the
+[backend runbook](../../backend/README.md#retention-runbook). Deleting an account
 cascades its impressions.
+
+Since #128 `surface` is `HOME_FEED` (Latest) or `FOR_YOU_FEED`, with the same
+meaning and the same `policy_version`. The exposure key does not include the
+surface, so each mode needs its own `feed_session_id`; sharing one makes the
+second report of a Story an `event_conflict`.
 
 ## Mobile boundary and retry ownership
 
@@ -512,8 +519,8 @@ Phase 6 adds a second feed at `GET /api/feed/for-you`, owned by the
 Recommendation module. This contract does not change: `GET /api/feed` is the
 **Latest** mode and keeps `story_created_desc_v1`, its cursor and its cards. A
 For you card is the StoryCard above plus a `recommendation` object. Impressions
-gain the surface `FOR_YOU_FEED`; `HOME_FEED` keeps meaning Latest, and the
-30-day retention becomes automatic (#128). See the
+have the surface `FOR_YOU_FEED`; `HOME_FEED` keeps meaning Latest, and the
+30-day retention is automatic (#128). See the
 [Recommendation design](recommendation.md).
 
 ## Contract fixtures and consumers
