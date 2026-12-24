@@ -20,7 +20,9 @@ time range. On the 26-Article corpus it measured 1.000 / 1.000 with 12 Stories.
 2 then measured precision 0.870, recall 0.952 (20/21), false merges 3, false
 splits 1 (korvel-delegation-drone-threat), unassigned 0, 15 Stories: it merged
 both hard negatives through the secondary verifier. Revision 3 (#38) judges the
-nearest member by its own 0.22 bound; the figures below are revision 3's.
+nearest member by its own 0.22 bound and measured 1.000 / 1.000 there. #39 added
+the event-scope cases (40 Articles) and kept revision 3: the figures below are
+its measurements on that corpus, with one known false merge (#121).
 """
 
 import dataclasses
@@ -62,21 +64,25 @@ from tests.news.recorded_embeddings import (
 from tests.news.story_corpus import load_corpus
 from tests.news.story_metrics import evaluate, primary_assignments
 
-# Measured on corpus schema_version 1 (32 Articles, 16 events, 21 same-event
+# Measured on corpus schema_version 1 (40 Articles, 21 events, 24 same-event
 # pairs) with matcher_key
 # story-match-v3;max_distance=0.18;max_time_gap_hours=48.0;
 # secondary_max_distance=0.25;secondary_max_member_distance=0.22;min_anchors=1;
 # max_members=20 and embedding model fastembed:BAAI/bge-small-en-v1.5@52398278842e:
-# precision 1.000, recall 1.000 (21/21), false merges 0, false splits 0,
-# unassigned 0; 16 Stories for 16 events. The inputs are recorded and the order
-# fixed, so the bounds carry no margin: any new merge or split is a behavior
-# change to re-measure deliberately.
-EXPECTED_MIN_PRECISION = 1.0
-EXPECTED_MIN_RECALL = 1.0
-EXPECTED_MAX_FALSE_MERGES = 0
-EXPECTED_MAX_FALSE_SPLITS = 0
+# precision 0.923 (24/26), recall 1.000 (24/24), false merges 2 (one event
+# pair), false splits 0, unassigned 0; 20 Stories for 21 events. The inputs are
+# recorded and the order fixed, so the figures are exact: any other merge or
+# split, or the known merge disappearing, is a behavior change to re-measure
+# deliberately.
+EXPECTED_PRECISION = 24 / 26
+EXPECTED_RECALL = 1.0
+EXPECTED_FALSE_MERGES = 2
+EXPECTED_FALSE_SPLITS = 0
 KNOWN_SPLIT_EVENTS: set[str] = set()
-EXPECTED_STORIES = 16
+# #39: a landslide and the regional situation report around it. The pair is
+# closer than two reports of the landslide, so no bound separates them (#121).
+KNOWN_FALSE_MERGES = {("corrin-pass-landslide", "dovrane-severe-weather")}
+EXPECTED_STORIES = 20
 
 
 def publication_order(loaded):
@@ -134,17 +140,17 @@ def report(loaded):
 
 
 @pytest.mark.django_db
-def test_corpus_quality_stays_within_the_recorded_bounds(matched):
+def test_corpus_quality_is_exactly_the_recorded_one(matched):
     result = report(matched)
     diagnostics = result.describe()
 
-    assert result.precision >= EXPECTED_MIN_PRECISION, diagnostics
-    assert result.recall >= EXPECTED_MIN_RECALL, diagnostics
-    assert result.false_merge_count <= EXPECTED_MAX_FALSE_MERGES, diagnostics
-    assert result.false_split_count <= EXPECTED_MAX_FALSE_SPLITS, diagnostics
+    assert result.precision == EXPECTED_PRECISION, diagnostics
+    assert result.recall == EXPECTED_RECALL, diagnostics
+    assert result.false_merge_count == EXPECTED_FALSE_MERGES, diagnostics
+    assert result.false_split_count == EXPECTED_FALSE_SPLITS, diagnostics
     assert result.unassigned_count == 0, diagnostics
     assert {split.event for split in result.false_splits} == KNOWN_SPLIT_EVENTS, diagnostics
-    assert not result.false_merges, diagnostics
+    assert {merge.events for merge in result.false_merges} == KNOWN_FALSE_MERGES, diagnostics
     assert Story.objects.count() == EXPECTED_STORIES, diagnostics
 
 
@@ -322,6 +328,58 @@ def test_known_secondary_matches_stay_within_the_member_bound(matched):
     story_distance, member_distance, anchors = joined["almen-flood-03"]
     assert member_distance <= 0.22 < story_distance <= 0.25 and anchors == 2
     assert max(member for _, member, _ in joined.values()) <= 0.22
+
+
+@pytest.mark.django_db
+def test_a_regional_roundup_stays_out_of_the_flood_it_mentions(matched):
+    """#39: the shared town is not enough; the round-up is too far from any report."""
+
+    flood = ["tarnbrook-flood-01", "tarnbrook-flood-02"]
+    assert same_story(matched, *flood)
+    assert separate(matched, flood, ["harrowmere-roundup-01"])
+    row = StoryArticle.objects.get(article_id=matched.article_ids["harrowmere-roundup-01"])
+    (check,) = row.evidence["verification"]
+    assert check["distance"] == pytest.approx(0.234699, abs=1e-5)
+    assert check["shared_anchors"] == 1
+    assert check["result"] == VerificationResult.MEMBER_TOO_FAR
+
+
+@pytest.mark.django_db
+def test_broader_framing_of_the_same_flood_joins_by_the_primary_rule(matched):
+    """#39 positive control: what a stricter primary rule must not lose."""
+
+    assert same_story(matched, "arven-flood-01", "arven-flood-02")
+    row = StoryArticle.objects.get(article_id=matched.article_ids["arven-flood-02"])
+    assert row.evidence["rule"] == MatchRule.PRIMARY_DISTANCE
+    assert row.evidence["distance"] == pytest.approx(0.144852, abs=1e-5)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("max_distance", [0.18, 0.14])
+def test_known_false_merge_survives_a_lower_primary_threshold(monkeypatch, max_distance):
+    """#39: why 0.18 was kept. The situation report is closer to the landslide
+    than the landslide's own second report; below that distance the secondary
+    verifier accepts it. Delete this test when #121 separates the pair."""
+
+    policy = dataclasses.replace(REAL_POLICY, max_distance=max_distance)
+    monkeypatch.setattr(matching_module, "MATCH_POLICY", policy)
+    loaded = load_corpus()
+    embed_articles(list(loaded.article_ids.values()), RecordedEmbeddingProvider())
+    match_corpus(loaded)
+
+    assert same_story(loaded, "corrin-landslide-01", "dovrane-weather-01", "corrin-landslide-02")
+    situation, second = (
+        StoryArticle.objects.get(article_id=loaded.article_ids[fixture_id]).evidence
+        for fixture_id in ("dovrane-weather-01", "corrin-landslide-02")
+    )
+    assert situation["distance"] == pytest.approx(0.140033, abs=1e-5)
+    assert situation["distance"] < second["distance"]
+    if max_distance == 0.18:
+        assert situation["rule"] == MatchRule.PRIMARY_DISTANCE
+    else:
+        assert situation["rule"] == MatchRule.SECONDARY_EVENT_VERIFY
+        (check,) = situation["verification"]
+        assert check["shared_anchors"] == 3
 
 
 @pytest.mark.django_db

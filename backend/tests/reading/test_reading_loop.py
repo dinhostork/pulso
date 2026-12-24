@@ -6,7 +6,7 @@ with the recorded local-model vectors: no live feed, no model download and no
 worker. Everything after that goes through the authenticated HTTP API on the
 real PostgreSQL test database, with real JWT validation.
 
-The corpus counts (32 Articles, 16 active Stories) are the current regression
+The corpus counts (40 Articles, 20 active Stories) are the current regression
 expectation of that fixture and matcher revision, not a production property;
 `test_story_engine_end_to_end.py` owns them and explains their history.
 
@@ -51,7 +51,7 @@ from tests.news.test_story_engine_end_to_end import EXPECTED_STORIES, EXPECTED_S
 FIXTURE = (
     Path(__file__).resolve().parents[3] / "docs" / "contracts" / "mobile-feed" / "reading-loop.json"
 )
-EXPECTED_ARTICLES = 32
+EXPECTED_ARTICLES = 40
 PINNED_TIME = "2026-09-20T12:00:00Z"
 HARBOR = "harbor-storm-01"
 SECOND_HARBOR = "harbor-second-storm-01"
