@@ -104,7 +104,12 @@ export const queryKeys = {
 
 type OpinionMutationKey = ReturnType<
   (typeof queryKeys)[
-    "opinionWrite" | "replyWrite" | "representsMeWrite" | "reportWrite" | "profileWrite"]
+    | "opinionWrite"
+    | "replyWrite"
+    | "representsMeWrite"
+    | "reportWrite"
+    | "profileWrite"
+    | "recommendationWrite"]
 >;
 
 /** The same resource/account writes run serially; failed writes never queue for later replay. */

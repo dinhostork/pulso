@@ -6,6 +6,13 @@ import { POSITION_VALUES, type PositionValue } from "@/api/types";
 export const FEED_HREF = "/" as Href;
 export const DISPLAY_NAME_HREF = "/account/display-name" as Href;
 export const SAVED_HREF = "/saved" as Href;
+export const PERSONALIZATION_HREF = "/personalization" as Href;
+export const PERSONALIZATION_NOTICE_HREF = "/personalization/notice" as Href;
+
+/** `first-use` continues the notice: the screen then leads to the Feed, not back. */
+export function personalizationAreasHref(from?: "first-use"): Href {
+  return `/personalization/areas${from ? `?from=${from}` : ""}` as Href;
+}
 
 /** Route params arrive as strings (or arrays for repeated keys); anything else is invalid. */
 export function parseStoryId(value: unknown): string | null {

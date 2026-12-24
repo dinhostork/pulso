@@ -13,6 +13,9 @@ import { ImpressionQueueProvider } from "@/features/impressions/FeedImpressions"
 
 import DisplayNameRoute from "@/app/(app)/account/display-name";
 import OpinionThreadRoute from "@/app/(app)/opinions/[opinionId]";
+import PersonalizationAreasRoute from "@/app/(app)/personalization/areas";
+import PersonalizationRoute from "@/app/(app)/personalization/index";
+import PersonalizationNoticeRoute from "@/app/(app)/personalization/notice";
 import PerspectiveRoute from "@/app/(app)/perspectives/[perspectiveId]";
 import OpinionComposerRoute from "@/app/(app)/stories/[storyId]/opinions/compose";
 import TabsLayout from "@/app/(app)/(tabs)/_layout";
@@ -183,6 +186,9 @@ export function readingRoutes(
     "(app)/account/display-name": DisplayNameRoute,
     "(app)/opinions/[opinionId]": OpinionThreadRoute,
     "(app)/perspectives/[perspectiveId]": PerspectiveRoute,
+    "(app)/personalization/index": PersonalizationRoute,
+    "(app)/personalization/notice": PersonalizationNoticeRoute,
+    "(app)/personalization/areas": PersonalizationAreasRoute,
     ...overrides,
   };
 }

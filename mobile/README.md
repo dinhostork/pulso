@@ -155,6 +155,7 @@ src/
     bookmarks/        shared bookmark mutation, Saved list query and screen (#50)
     impressions/      FeedImpression policy, qualifier, session adapter and queue (#51)
     opinions/         Opinion list, composer, threads, marks and reports (Phase 4)
+    recommendation/   notice, areas and Personalization screens, their copy and writes (#134)
     perspectives/     the Pulse and Perspective screens and queries, Opinion Engine cache helpers (#89, #93, #99)
   navigation/         tab bar, stack, route parsing/hrefs and the external publisher seam
   server-state/       TanStack Query client, account-scoped keys and retry policy
@@ -890,8 +891,9 @@ drift from the docs.
 
 ## Recommendation API boundary
 
-The client reads and writes the Phase 6 contracts (#130). No screen uses them
-yet: `FOR_YOU_ENABLED` in `src/config/features.ts` is `false`, and while it is
+The client reads and writes the Phase 6 contracts (#130). Only the
+[personalization screens](#personalization) use them, and they stay hidden:
+`FOR_YOU_ENABLED` in `src/config/features.ts` is `false`, and while it is
 off the app must not call any of these endpoints. #142 deletes the flag.
 
 | Function                                                            | Request                                                            |
@@ -923,6 +925,41 @@ The keys `forYou`, `recommendationPreferences`, `recommendationWrite` and
 `dismissalWrite` are account-prefixed, so a sign-out or account switch clears
 them. The tests import the wire examples straight from
 `docs/contracts/recommendation/`.
+
+## Personalization
+
+`src/features/recommendation/` holds the notice, the choice of areas and the
+Personalization screen (#134). The routes and the button in the Feed header exist
+only while `FOR_YOU_ENABLED` is `true`; with it off, a link to them opens the
+Feed. The server side of the controls comes with #131.
+
+| Route                     | What the reader can do                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/personalization/notice` | Read the notice. **Continue** acknowledges it and offers areas; **Not now** opens the Feed and stores nothing      |
+| `/personalization/areas`  | Choose zero to eight areas. `?from=first-use` shows Continue and Skip with equal weight; otherwise Save and Cancel |
+| `/personalization`        | See the areas, pause or resume, reset after a confirmation, and read the notice again                              |
+
+Rules:
+
+- **The server decides.** Preferences are read once for each session. The screens
+  show a new state only after the server confirmed it. After a failed write they
+  read it again, because the write may still have arrived. The reader's draft of
+  areas is kept.
+- **Writes run one at a time** for each account, never retry by themselves and are
+  dropped when the session changes. A confirmed write invalidates `forYou`.
+- **Areas need the notice.** Opening `/personalization/areas` before it was
+  acknowledged leads to the notice.
+- **`NOTICE_VERSION` in `copy.ts` is the version whose text the app has.** The app
+  sends that number, never the one the server asks for. When the server requires
+  another version, the app asks the reader to update and offers the Feed.
+  Otherwise an old app would record that someone read a text it never showed.
+
+A test compares the notice and the control texts with `docs/ux/README.md`. When a
+change in what is stored changes the notice, update that file, `copy.ts`,
+`NOTICE_VERSION` and the server's `RECOMMENDATION_NOTICE_VERSION` together.
+
+The data licence section arrives with the ranking model (#139). The Feed opens
+the notice, and "Not now" selects Latest, with the modes of #136.
 
 ## Pulse
 

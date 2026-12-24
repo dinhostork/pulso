@@ -16,8 +16,9 @@ import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StatusState";
+import { FOR_YOU_ENABLED } from "@/config/features";
 import { useFeedExposure } from "@/features/impressions/FeedImpressions";
-import { storyHref, storySourcesHref } from "@/navigation/routes";
+import { PERSONALIZATION_HREF, storyHref, storySourcesHref } from "@/navigation/routes";
 import { AccountActions } from "@/session/components/AccountActions";
 import { useAccountId } from "@/session/SessionProvider";
 import { spacing, useTheme } from "@/theme";
@@ -124,6 +125,22 @@ function Footer({ feed, onRestart }: { feed: FeedController; onRestart: () => vo
   }
 }
 
+function FeedHeaderActions() {
+  const router = useRouter();
+  return (
+    <>
+      {FOR_YOU_ENABLED ? (
+        <Button
+          label="Personalization"
+          onPress={() => router.push(PERSONALIZATION_HREF)}
+          variant="secondary"
+        />
+      ) : null}
+      <AccountActions />
+    </>
+  );
+}
+
 /**
  * The paginated Story Feed. It renders the server's immutable chronological
  * order for the signed-in account and keeps its scroll position while Story
@@ -137,7 +154,7 @@ export function FeedScreen({
 }) {
   const accountId = useAccountId();
   return (
-    <Screen headerAction={<AccountActions />} scroll={false} title="Feed">
+    <Screen headerAction={<FeedHeaderActions />} scroll={false} title="Feed">
       {accountId === null ? null : (
         <FeedContent
           key={accountId}
