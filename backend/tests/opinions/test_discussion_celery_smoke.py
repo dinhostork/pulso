@@ -57,3 +57,10 @@ def test_three_published_paraphrases_become_one_perspective(make_story, settings
     members = OpinionPerspective.objects.filter(perspective=perspective)
     assert set(members.values_list("opinion_id", flat=True)) == published
     assert DiscussionState.objects.get(story_id=story.pk).refresh_state == "CURRENT"
+
+    # What the worker stored is what an author reads (#100).
+    perspectives = client.get(f"/api/stories/{story.pk}/pulse").json()["perspectives"]
+    (item,) = perspectives["by_position"][0]["items"]
+    assert (perspectives["state"], item["member_count"]) == ("CURRENT", 3)
+    page = client.get(f"/api/perspectives/{item['id']}/opinions").json()
+    assert {int(row["id"]) for row in page["results"]} == published

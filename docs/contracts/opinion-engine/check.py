@@ -27,6 +27,7 @@ EXPECTED = {
     "perspective-viewer-b",
     "perspective-members",
     "errors",
+    "engine-loop",
 }
 
 
@@ -129,6 +130,10 @@ def main():
         item["state"] == "PUBLISHED" and item["position"] == files["perspective"]["position"]
         for item in members["results"]
     )
+    for live in files["engine-loop"].values():
+        check_pulse(live["pulse"])
+        for name in live.keys() & {"perspective", "counterpoint"}:
+            check_perspective(live[name])
     codes = {error["code"] for error in files["errors"]}
     assert codes == {"perspective_not_found", "perspective_changed", "generation_changed"}
     print(f"{len(files)} valid examples; shared payloads identical and Pulse arithmetic checked.")

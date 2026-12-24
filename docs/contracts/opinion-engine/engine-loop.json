@@ -1,0 +1,758 @@
+{
+  "corpus": {
+    "pulse": {
+      "story_id": "45",
+      "participant_count": 45,
+      "percentages_shown": true,
+      "distribution": [
+        {
+          "position": "SUPPORT",
+          "count": 14,
+          "percent": 31
+        },
+        {
+          "position": "OPPOSE",
+          "count": 16,
+          "percent": 36
+        },
+        {
+          "position": "PARTIAL",
+          "count": 10,
+          "percent": 22
+        },
+        {
+          "position": "UNDECIDED",
+          "count": 5,
+          "percent": 11
+        }
+      ],
+      "perspectives": {
+        "state": "CURRENT",
+        "generated_at": "2026-12-12T10:05:00Z",
+        "by_position": [
+          {
+            "position": "SUPPORT",
+            "items": [
+              {
+                "id": "301",
+                "position": "SUPPORT",
+                "label_terms": [
+                  "teachers",
+                  "day"
+                ],
+                "label_kind": "SYSTEM_KEY_TERMS",
+                "member_count": 3,
+                "has_counterpoint": false,
+                "representative": {
+                  "id": "1",
+                  "story_id": "45",
+                  "state": "PUBLISHED",
+                  "author": {
+                    "display_name": "Reader 5"
+                  },
+                  "position": "SUPPORT",
+                  "body": "Burned-out teachers would get time to rest and plan, so fewer of them would quit.",
+                  "created_at": "2026-12-12T10:05:00Z",
+                  "edited_at": null,
+                  "revision": 1,
+                  "reply_count": 0,
+                  "represents_count": 0,
+                  "viewer": {
+                    "is_author": false,
+                    "represents_me": false,
+                    "represents_me_outdated": false,
+                    "reported": false
+                  }
+                }
+              }
+            ],
+            "more_count": 0,
+            "unassigned_count": 11
+          },
+          {
+            "position": "OPPOSE",
+            "items": [
+              {
+                "id": "302",
+                "position": "OPPOSE",
+                "label_terms": [
+                  "behind",
+                  "cutting",
+                  "fall",
+                  "struggling pupils"
+                ],
+                "label_kind": "SYSTEM_KEY_TERMS",
+                "member_count": 5,
+                "has_counterpoint": false,
+                "representative": {
+                  "id": "2",
+                  "story_id": "45",
+                  "state": "PUBLISHED",
+                  "author": {
+                    "display_name": "Reader 23"
+                  },
+                  "position": "OPPOSE",
+                  "body": "Cutting a school day means less teaching, and struggling pupils will fall further behind.",
+                  "created_at": "2026-12-12T10:05:00Z",
+                  "edited_at": null,
+                  "revision": 1,
+                  "reply_count": 0,
+                  "represents_count": 0,
+                  "viewer": {
+                    "is_author": false,
+                    "represents_me": false,
+                    "represents_me_outdated": false,
+                    "reported": false
+                  }
+                }
+              }
+            ],
+            "more_count": 0,
+            "unassigned_count": 11
+          },
+          {
+            "position": "PARTIAL",
+            "items": [],
+            "more_count": 0,
+            "unassigned_count": 10
+          },
+          {
+            "position": "UNDECIDED",
+            "items": [],
+            "more_count": 0,
+            "unassigned_count": 5
+          }
+        ]
+      },
+      "viewer": {
+        "position": "OPPOSE",
+        "perspective_id": "302"
+      }
+    },
+    "perspective": {
+      "id": "302",
+      "position": "OPPOSE",
+      "label_terms": [
+        "behind",
+        "cutting",
+        "fall",
+        "struggling pupils"
+      ],
+      "label_kind": "SYSTEM_KEY_TERMS",
+      "member_count": 5,
+      "story_id": "45",
+      "representatives": [
+        {
+          "id": "2",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 23"
+          },
+          "position": "OPPOSE",
+          "body": "Cutting a school day means less teaching, and struggling pupils will fall further behind.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "3",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 24"
+          },
+          "position": "OPPOSE",
+          "body": "Cutting a school day means less teaching, so struggling pupils fall further behind.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "4",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 25"
+          },
+          "position": "OPPOSE",
+          "body": "Kids learn less when they spend fewer days in a classroom.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        }
+      ],
+      "counterpoint": null,
+      "counterpoint_of": [],
+      "state": "CURRENT",
+      "generated_at": "2026-12-12T10:05:00Z",
+      "viewer": {
+        "is_member": true
+      }
+    },
+    "members": {
+      "results": [
+        {
+          "id": "2",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 23"
+          },
+          "position": "OPPOSE",
+          "body": "Cutting a school day means less teaching, and struggling pupils will fall further behind.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "3",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 24"
+          },
+          "position": "OPPOSE",
+          "body": "Cutting a school day means less teaching, so struggling pupils fall further behind.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "4",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 25"
+          },
+          "position": "OPPOSE",
+          "body": "Kids learn less when they spend fewer days in a classroom.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "5",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 21"
+          },
+          "position": "OPPOSE",
+          "body": "Less time in class will hurt learning, especially for students who are already behind.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "6",
+          "story_id": "45",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 22"
+          },
+          "position": "OPPOSE",
+          "body": "Students lose instruction time, and test scores will drop.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": true,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        }
+      ],
+      "next_cursor": null,
+      "ordering": "perspective_similarity_desc_v1"
+    }
+  },
+  "harbor": {
+    "pulse": {
+      "story_id": "46",
+      "participant_count": 9,
+      "percentages_shown": false,
+      "distribution": [
+        {
+          "position": "SUPPORT",
+          "count": 3,
+          "percent": null
+        },
+        {
+          "position": "OPPOSE",
+          "count": 6,
+          "percent": null
+        },
+        {
+          "position": "PARTIAL",
+          "count": 0,
+          "percent": null
+        },
+        {
+          "position": "UNDECIDED",
+          "count": 0,
+          "percent": null
+        }
+      ],
+      "perspectives": {
+        "state": "CURRENT",
+        "generated_at": "2026-12-12T10:05:00Z",
+        "by_position": [
+          {
+            "position": "SUPPORT",
+            "items": [
+              {
+                "id": "303",
+                "position": "SUPPORT",
+                "label_terms": [
+                  "dry",
+                  "covered shelter",
+                  "ferry passengers",
+                  "winter"
+                ],
+                "label_kind": "SYSTEM_KEY_TERMS",
+                "member_count": 3,
+                "has_counterpoint": true,
+                "representative": {
+                  "id": "7",
+                  "story_id": "46",
+                  "state": "PUBLISHED",
+                  "author": {
+                    "display_name": "Reader 1"
+                  },
+                  "position": "SUPPORT",
+                  "body": "The covered shelter will keep ferry passengers dry in winter.",
+                  "created_at": "2026-12-12T10:05:00Z",
+                  "edited_at": null,
+                  "revision": 1,
+                  "reply_count": 0,
+                  "represents_count": 0,
+                  "viewer": {
+                    "is_author": true,
+                    "represents_me": false,
+                    "represents_me_outdated": false,
+                    "reported": false
+                  }
+                }
+              }
+            ],
+            "more_count": 0,
+            "unassigned_count": 0
+          },
+          {
+            "position": "OPPOSE",
+            "items": [
+              {
+                "id": "304",
+                "position": "OPPOSE",
+                "label_terms": [
+                  "covered shelter",
+                  "ferry passengers",
+                  "winter",
+                  "passengers dry"
+                ],
+                "label_kind": "SYSTEM_KEY_TERMS",
+                "member_count": 3,
+                "has_counterpoint": true,
+                "representative": {
+                  "id": "8",
+                  "story_id": "46",
+                  "state": "PUBLISHED",
+                  "author": {
+                    "display_name": "Reader 4"
+                  },
+                  "position": "OPPOSE",
+                  "body": "The covered shelter will not keep ferry passengers dry in winter.",
+                  "created_at": "2026-12-12T10:05:00Z",
+                  "edited_at": null,
+                  "revision": 1,
+                  "reply_count": 0,
+                  "represents_count": 0,
+                  "viewer": {
+                    "is_author": false,
+                    "represents_me": false,
+                    "represents_me_outdated": false,
+                    "reported": false
+                  }
+                }
+              },
+              {
+                "id": "305",
+                "position": "OPPOSE",
+                "label_terms": [
+                  "dredging",
+                  "harbor budget",
+                  "first"
+                ],
+                "label_kind": "SYSTEM_KEY_TERMS",
+                "member_count": 3,
+                "has_counterpoint": false,
+                "representative": {
+                  "id": "9",
+                  "story_id": "46",
+                  "state": "PUBLISHED",
+                  "author": {
+                    "display_name": "Reader 7"
+                  },
+                  "position": "OPPOSE",
+                  "body": "The harbor budget should pay for dredging first.",
+                  "created_at": "2026-12-12T10:05:00Z",
+                  "edited_at": null,
+                  "revision": 1,
+                  "reply_count": 0,
+                  "represents_count": 0,
+                  "viewer": {
+                    "is_author": false,
+                    "represents_me": false,
+                    "represents_me_outdated": false,
+                    "reported": false
+                  }
+                }
+              }
+            ],
+            "more_count": 0,
+            "unassigned_count": 0
+          },
+          {
+            "position": "PARTIAL",
+            "items": [],
+            "more_count": 0,
+            "unassigned_count": 0
+          },
+          {
+            "position": "UNDECIDED",
+            "items": [],
+            "more_count": 0,
+            "unassigned_count": 0
+          }
+        ]
+      },
+      "viewer": {
+        "position": "SUPPORT",
+        "perspective_id": "303"
+      }
+    },
+    "perspective": {
+      "id": "303",
+      "position": "SUPPORT",
+      "label_terms": [
+        "dry",
+        "covered shelter",
+        "ferry passengers",
+        "winter"
+      ],
+      "label_kind": "SYSTEM_KEY_TERMS",
+      "member_count": 3,
+      "story_id": "46",
+      "representatives": [
+        {
+          "id": "7",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 1"
+          },
+          "position": "SUPPORT",
+          "body": "The covered shelter will keep ferry passengers dry in winter.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": true,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "10",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 2"
+          },
+          "position": "SUPPORT",
+          "body": "A covered shelter keeps ferry passengers dry during winter storms.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "11",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 3"
+          },
+          "position": "SUPPORT",
+          "body": "Ferry passengers need a covered shelter to stay dry in winter.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        }
+      ],
+      "counterpoint": {
+        "id": "304",
+        "position": "OPPOSE",
+        "label_terms": [
+          "covered shelter",
+          "ferry passengers",
+          "winter",
+          "passengers dry"
+        ],
+        "label_kind": "SYSTEM_KEY_TERMS",
+        "member_count": 3,
+        "has_counterpoint": true
+      },
+      "counterpoint_of": [],
+      "state": "CURRENT",
+      "generated_at": "2026-12-12T10:05:00Z",
+      "viewer": {
+        "is_member": true
+      }
+    },
+    "members": {
+      "results": [
+        {
+          "id": "7",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 1"
+          },
+          "position": "SUPPORT",
+          "body": "The covered shelter will keep ferry passengers dry in winter.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": true,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "10",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 2"
+          },
+          "position": "SUPPORT",
+          "body": "A covered shelter keeps ferry passengers dry during winter storms.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "11",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 3"
+          },
+          "position": "SUPPORT",
+          "body": "Ferry passengers need a covered shelter to stay dry in winter.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        }
+      ],
+      "next_cursor": null,
+      "ordering": "perspective_similarity_desc_v1"
+    },
+    "counterpoint": {
+      "id": "304",
+      "position": "OPPOSE",
+      "label_terms": [
+        "covered shelter",
+        "ferry passengers",
+        "winter",
+        "passengers dry"
+      ],
+      "label_kind": "SYSTEM_KEY_TERMS",
+      "member_count": 3,
+      "story_id": "46",
+      "representatives": [
+        {
+          "id": "8",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 4"
+          },
+          "position": "OPPOSE",
+          "body": "The covered shelter will not keep ferry passengers dry in winter.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "12",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 5"
+          },
+          "position": "OPPOSE",
+          "body": "A covered shelter cannot keep ferry passengers dry during winter storms.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        },
+        {
+          "id": "13",
+          "story_id": "46",
+          "state": "PUBLISHED",
+          "author": {
+            "display_name": "Reader 6"
+          },
+          "position": "OPPOSE",
+          "body": "Ferry passengers will still get wet in winter under a covered shelter.",
+          "created_at": "2026-12-12T10:05:00Z",
+          "edited_at": null,
+          "revision": 1,
+          "reply_count": 0,
+          "represents_count": 0,
+          "viewer": {
+            "is_author": false,
+            "represents_me": false,
+            "represents_me_outdated": false,
+            "reported": false
+          }
+        }
+      ],
+      "counterpoint": {
+        "id": "303",
+        "position": "SUPPORT",
+        "label_terms": [
+          "dry",
+          "covered shelter",
+          "ferry passengers",
+          "winter"
+        ],
+        "label_kind": "SYSTEM_KEY_TERMS",
+        "member_count": 3,
+        "has_counterpoint": true
+      },
+      "counterpoint_of": [],
+      "state": "CURRENT",
+      "generated_at": "2026-12-12T10:05:00Z",
+      "viewer": {
+        "is_member": false
+      }
+    }
+  }
+}
