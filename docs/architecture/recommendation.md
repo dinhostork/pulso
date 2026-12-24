@@ -317,6 +317,14 @@ cursor with 200 IDs took 650 to 960 characters of a 4,096 limit.
 | CI&T Deskdrop, split by time and by reader; the held-out part is used once | Model, rule, recency and random on real past behaviour | Exposure, reading time, dismissals, or Pulso readers |
 | Manual review of real public Stories (#142) | Visible defects | Satisfaction |
 
+The synthetic corpus is **implemented** (#129) in
+[`backend/tests/recommendation/corpus`](../../backend/tests/recommendation/corpus/README.md):
+120 Stories, 15 for each area, of which 88 are ranked and 32 are older and only
+serve as signals. Eight personas are split into four for calibration and four
+held out. Its README holds the baseline figures of Latest, a random order and a
+single mean vector. Stories a persona already signalled are left out before
+scoring.
+
 These block a release: position independence, equal Story facts, the mix,
 determinism, erasure, and no signals giving Latest. The comparison between
 model and rule is published but does not block.

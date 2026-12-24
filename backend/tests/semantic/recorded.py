@@ -11,6 +11,7 @@ not recorded fails instead of inventing a vector.
 import base64
 import hashlib
 import json
+import math
 import struct
 from collections.abc import Sequence
 from functools import cache
@@ -45,6 +46,31 @@ def recording_document(identity: EmbeddingModel, texts: Sequence[str], vectors) 
         "dimension": identity.dimension,
         "vectors": {text_key(text): encode(vector) for text, vector in zip(texts, vectors)},
     }
+
+
+def recording_problems(
+    document: dict, texts: Sequence[str], identity: EmbeddingModel, *, noun: str
+) -> list[str]:
+    """Why `document` is not a complete, finite recording of `texts`; empty when it is."""
+
+    problems = []
+    if document.get("model_key") != identity.model_key:
+        problems.append(f"model_key is {document.get('model_key')!r}, not {identity.model_key!r}")
+    if document.get("dimension") != identity.dimension:
+        problems.append(f"dimension is {document.get('dimension')!r}, not {identity.dimension}")
+    vectors = document.get("vectors", {})
+    keys = {text_key(text) for text in texts}
+    if missing := len(keys - set(vectors)):
+        problems.append(f"{missing} corpus texts ({noun}) have no vector")
+    if extra := len(set(vectors) - keys):
+        problems.append(f"{extra} vectors belong to no corpus {noun}")
+    for key in sorted(keys & set(vectors)):
+        vector = decode(vectors[key])
+        if len(vector) != identity.dimension:
+            problems.append(f"vector {key[:12]} has {len(vector)} values")
+        elif not all(math.isfinite(value) for value in vector):
+            problems.append(f"vector {key[:12]} is not finite")
+    return problems
 
 
 class RecordedEmbeddingProvider:

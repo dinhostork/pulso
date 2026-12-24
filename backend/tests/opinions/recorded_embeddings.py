@@ -26,7 +26,6 @@ The opt-in `local_embedding` test runs the same comparison.
 """
 
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -75,25 +74,9 @@ def record() -> dict:
 def recording_problems(document: dict, texts: list[str]) -> list[str]:
     """Why `document` is not a complete, finite recording of `texts`; empty when it is."""
 
-    identity = LocalEmbeddingProvider.identity
-    problems = []
-    if document.get("model_key") != identity.model_key:
-        problems.append(f"model_key is {document.get('model_key')!r}, not {identity.model_key!r}")
-    if document.get("dimension") != identity.dimension:
-        problems.append(f"dimension is {document.get('dimension')!r}, not {identity.dimension}")
-    vectors = document.get("vectors", {})
-    keys = {text_key(text) for text in texts}
-    if missing := len(keys - set(vectors)):
-        problems.append(f"{missing} corpus Opinions have no vector")
-    if extra := len(set(vectors) - keys):
-        problems.append(f"{extra} vectors belong to no corpus Opinion")
-    for key in sorted(keys & set(vectors)):
-        vector = decode(vectors[key])
-        if len(vector) != identity.dimension:
-            problems.append(f"vector {key[:12]} has {len(vector)} values")
-        elif not all(math.isfinite(value) for value in vector):
-            problems.append(f"vector {key[:12]} is not finite")
-    return problems
+    return recorded.recording_problems(
+        document, texts, LocalEmbeddingProvider.identity, noun="Opinion"
+    )
 
 
 def _serialize(document: dict) -> str:
