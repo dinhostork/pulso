@@ -105,6 +105,29 @@
         "tarvia-delegation-drones-01",
         "tarvia-delegation-drones-02"
       ]
+    },
+    "specific_event_vs_regional_roundup": {
+      "description": "One town's flash flood and a regional weather round-up that lists the town.",
+      "article_ids": [
+        "tarnbrook-flood-01",
+        "harrowmere-roundup-01",
+        "tarnbrook-flood-02"
+      ]
+    },
+    "specific_incident_vs_ongoing_situation": {
+      "description": "One landslide on one road and a regional severe-weather report on landslide risk.",
+      "article_ids": [
+        "corrin-landslide-01",
+        "dovrane-weather-01",
+        "corrin-landslide-02"
+      ]
+    },
+    "same_event_broader_framing": {
+      "description": "One river flood, reported directly and under a broader storm-damage headline.",
+      "article_ids": [
+        "arven-flood-01",
+        "arven-flood-02"
+      ]
     }
   },
   "articles": [
@@ -448,6 +471,94 @@
       "expected_event": "korvel-delegation-drone-threat",
       "note": "Same delegation incident from another Source, reworded.",
       "rationale": "Groups with tarvia-delegation-drones-01, not with the readiness warning."
+    },
+    {
+      "id": "tarnbrook-flood-01",
+      "source_slug": "varrow-herald",
+      "title": "Flash flooding closes roads and forces evacuations in Tarnbrook",
+      "body": "Flash floods swept through Tarnbrook early on Monday after an overnight storm, closing four roads and forcing about sixty residents from their homes. Emergency crews opened a shelter in the town hall.",
+      "language": "en",
+      "published_offset_minutes": 20160,
+      "expected_event": "tarnbrook-flash-flood",
+      "note": "One town's flash flood, evacuation and road closures.",
+      "rationale": "Event-scope hard negative: the regional round-up three hours later shares the storm, the hazard and the town's name, but this is one concrete flood."
+    },
+    {
+      "id": "harrowmere-roundup-01",
+      "source_slug": "meridian-daily",
+      "title": "Heavy rain, wind and flood warnings across Harrowmere",
+      "body": "Heavy rain and strong winds swept across the Harrowmere region on Monday, with flood warnings in force in six districts. Roads were closed in Tarnbrook, Ashwell and Pellam, and forecasters expect more storms this week.",
+      "language": "en",
+      "published_offset_minutes": 20340,
+      "expected_event": "harrowmere-weather-roundup",
+      "note": "Regional weather round-up over six districts; Tarnbrook is one of three towns listed.",
+      "rationale": "Event-scope hard negative: it summarizes the weather of a whole region and reports no evacuation. Absorbing it into the Tarnbrook flood is a false merge."
+    },
+    {
+      "id": "tarnbrook-flood-02",
+      "source_slug": "kestrel-post",
+      "title": "Tarnbrook residents evacuated as flash flood swamps town centre",
+      "body": "Dozens of people left their homes in Tarnbrook on Monday when a flash flood inundated the town centre before dawn. Firefighters said no one was missing.",
+      "language": "en",
+      "published_offset_minutes": 20460,
+      "expected_event": "tarnbrook-flash-flood",
+      "note": "The same flash flood from another Source, reworded.",
+      "rationale": "Groups with tarnbrook-flood-01, not with the regional round-up published between them."
+    },
+    {
+      "id": "corrin-landslide-01",
+      "source_slug": "northwind-wire",
+      "title": "Landslide blocks Corrin Pass road and traps vehicles",
+      "body": "A landslide blocked the mountain road over Corrin Pass on Thursday after heavy rainfall, trapping several vehicles. Rescuers in Dovrane said all eleven motorists were brought out unhurt.",
+      "language": "en",
+      "published_offset_minutes": 24480,
+      "expected_event": "corrin-pass-landslide",
+      "note": "One landslide on one mountain road.",
+      "rationale": "Event-scope hard negative: the regional report four hours later shares the hazard, the region and the pass, but this is one concrete incident."
+    },
+    {
+      "id": "dovrane-weather-01",
+      "source_slug": "lowland-review",
+      "title": "Dovrane highlands face landslide risk after days of heavy rain",
+      "body": "Heavy rainfall has raised the risk of landslides across the Dovrane highlands, the regional weather service said on Thursday. Up to 140 millimetres fell in two days, and roads and rail lines, including the Corrin Pass route, were disrupted.",
+      "language": "en",
+      "published_offset_minutes": 24720,
+      "expected_event": "dovrane-severe-weather",
+      "note": "Regional severe-weather report: risk, rainfall totals and transport disruption.",
+      "rationale": "Event-scope hard negative: an ongoing regional situation, not the Corrin Pass landslide. Joining them is a false merge."
+    },
+    {
+      "id": "corrin-landslide-02",
+      "source_slug": "varrow-herald",
+      "title": "Drivers rescued after slide buries road at Corrin Pass",
+      "body": "Eleven motorists were led to safety on Thursday after mud and rock came down on the road at Corrin Pass. Engineers said clearing the route could take a week.",
+      "language": "en",
+      "published_offset_minutes": 24840,
+      "expected_event": "corrin-pass-landslide",
+      "note": "The same landslide from another Source, reworded.",
+      "rationale": "Groups with corrin-landslide-01, not with the regional report published between them."
+    },
+    {
+      "id": "arven-flood-01",
+      "source_slug": "lowland-review",
+      "title": "Flooding forces evacuations after River Arven bursts its banks",
+      "body": "The River Arven burst its banks on Sunday, flooding streets in Stennard and forcing about two hundred people from their homes. Emergency services set up two shelters.",
+      "language": "en",
+      "published_offset_minutes": 28800,
+      "expected_event": "arven-river-flood",
+      "note": "The River Arven flood and evacuation in Stennard.",
+      "rationale": "Positive control for event scope: arven-flood-02 frames the same flood more broadly and must still join it."
+    },
+    {
+      "id": "arven-flood-02",
+      "source_slug": "meridian-daily",
+      "title": "Storm damage spreads across North Varen as River Arven flooding forces residents from their homes",
+      "body": "A storm left a trail of damage across North Varen on Sunday, bringing down trees and power lines. In Stennard, flooding from the River Arven drove residents out of their homes and into temporary shelters.",
+      "language": "en",
+      "published_offset_minutes": 28950,
+      "expected_event": "arven-river-flood",
+      "note": "The same flood and evacuation under a broader storm-damage headline.",
+      "rationale": "Broader framing, same concrete event: the River Arven flood and the Stennard evacuation lead both reports. Splitting them is a false split."
     }
   ]
 }

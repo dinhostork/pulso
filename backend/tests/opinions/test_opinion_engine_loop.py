@@ -231,7 +231,7 @@ def test_every_change_shows_at_once_and_survives_the_refresh(corpus_discussion, 
     removed = d.ids["school-22"]
     moderate("remove", removed)
     assert size() == 3 and "school-22" not in d.member_names(learning)
-    assert removed not in json.dumps(d.perspective(learning)["representatives"])
+    assert removed not in {row["id"] for row in d.perspective(learning)["representatives"]}
     moderate("restore", removed)
     assert size() == 4
     # After a refresh without it, a restored Opinion waits for the next one.

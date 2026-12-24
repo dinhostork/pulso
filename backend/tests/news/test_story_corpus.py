@@ -33,6 +33,9 @@ ADVERSARIAL = (
     "story_drift_boundary",
     "same_conflict_different_event",
     "same_war_technology_different_event",
+    "specific_event_vs_regional_roundup",
+    "specific_incident_vs_ongoing_situation",
+    "same_event_broader_framing",
 )
 
 
@@ -154,8 +157,14 @@ def test_scenarios_have_the_shape_they_claim(corpus):
         "almen-dam-inquiry",
     }
     assert len(scenario_events(corpus, "clearly_unrelated_events")) >= 3
-    # One war, two events, each with a second report of its own (#38).
-    for name in ("same_conflict_different_event", "same_war_technology_different_event"):
+    # One war, two events (#38), or one incident and its wider situation (#39),
+    # each with a second report of one event and too close for time to separate.
+    for name in (
+        "same_conflict_different_event",
+        "same_war_technology_different_event",
+        "specific_event_vs_regional_roundup",
+        "specific_incident_vs_ongoing_situation",
+    ):
         members = corpus.scenarios[name].article_ids
         assert len(scenario_events(corpus, name)) == 2, name
         assert len(members) > len(scenario_events(corpus, name)), name
@@ -164,6 +173,10 @@ def test_scenarios_have_the_shape_they_claim(corpus):
     assert "Sarran" in a("dunmar-collapse-01").title and "Sarran" in a("sarran-strikes-01").body
     assert "drone" in a("tarvia-drone-warning-01").title
     assert "drones" in a("tarvia-delegation-drones-01").title
+    # The wider report names the incident's place without being about it (#39).
+    assert "Tarnbrook" in a("harrowmere-roundup-01").body
+    assert "Corrin Pass" in a("dovrane-weather-01").body
+    assert scenario_events(corpus, "same_event_broader_framing") == {"arven-river-flood"}
 
 
 def test_syndicated_copy_is_a_duplicate_but_not_the_whole_event(corpus):

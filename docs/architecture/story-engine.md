@@ -305,7 +305,7 @@ Every threshold is calibrated on the [synthetic regression corpus](../../backend
 
 | Threshold | Corpus evidence |
 | --- | --- |
-| Primary 0.18 | Largest distance with zero false merges and a margin below the nearest different-event pair within the time gap: the templated Kestrel and Almen earthquake bulletins, 15 minutes apart, at 0.192. 0.19 leaves a 0.002 margin; 0.20 merges the earthquakes. Same-event reports above it (Varrow budget pair at 0.188946, reworded harbor report at 0.199 against an unrefreshed Story) are recovered by the secondary rule, not by raising 0.18. |
+| Primary 0.18 | Largest distance with zero false merges and a margin below the nearest different-event pair within the time gap: the templated Kestrel and Almen earthquake bulletins, 15 minutes apart, at 0.192. 0.19 leaves a 0.002 margin; 0.20 merges the earthquakes. #39 added one different-event pair below it, at 0.140, that no lower value separates ([details](#primary-rule-near-018-39)). Same-event reports above it (Varrow budget pair at 0.188946, reworded harbor report at 0.199 against an unrefreshed Story) are recovered by the secondary rule, not by raising 0.18. |
 | Secondary candidate 0.25 | One cosine threshold cannot separate the events: same-event reports reach 0.215 (Almen flood), while different-event reports sit at 0.192 (the earthquakes) and 0.217–0.230 (the dam inquiry against the merged flood Story). Kept at 0.25 by #38: lowering it to 0.22 splits `almen-flood-03`, whose Story vector is 0.238 away while its nearest member is 0.211. |
 | Member bound 0.22 (#38) | Measured over every secondary verification of the 32-Article corpus, matcher alone and with refresh. Same event: the farthest accepted nearest member is 0.2152 (`almen-flood-02`). Different events sharing a name: 0.2267 (the Tarvia drone pair), 0.2360 (the Veldora conflict pair), 0.2675 (the dam inquiry). Every bound in [0.2153, 0.2266] scores 1.000 / 1.000; 0.2152 splits the flood; 0.2267, and so the initial 0.23 hypothesis, keeps the drone merge. 0.22 is the two-decimal value in that interval: margins 0.0048 above the farthest same-event member and 0.0067 below the nearest hard negative. Revision 2 used 0.25 here. |
 | 20 recent members | Work cap on secondary evidence (10 × 20 × 2000 characters); every corpus Story is smaller. |
@@ -502,7 +502,7 @@ The concurrent-first-Article duplicate is an accepted v0.3 limitation, not a hid
 
 An Article revision alone does not re-embed or re-match that Article: its `ArticleEmbedding` and association from the earlier revision remain until reprocessing or a pipeline change. The revision does mark its Stories `STALE`, and refresh embeds every member from the current text.
 
-`test_operator_reprocessing_of_every_article_keeps_the_grouping_and_provenance` reprocesses all 32 corpus Articles in publication order: the 16 active groups are preserved, all five News Core provenance tables are unchanged, and **4 archived empty historical Stories** remain (the four single-Article events leave their original Story when reprocessed). Archived ids are diagnostics, not active event clusters; retrieval excludes them. `test_rebuilding_all_derived_state_reproduces_the_grouping_and_keeps_provenance` deletes every Story-side row and rebuilds identical derived state.
+`test_operator_reprocessing_of_every_article_keeps_the_grouping_and_provenance` reprocesses all 40 corpus Articles in publication order: the 20 active groups are preserved, all five News Core provenance tables are unchanged, and **5 archived empty historical Stories** remain (the five single-Article Stories leave their original Story when reprocessed). Archived ids are diagnostics, not active event clusters; retrieval excludes them. `test_rebuilding_all_derived_state_reproduces_the_grouping_and_keeps_provenance` deletes every Story-side row and rebuilds identical derived state.
 
 ## Testing and evaluation
 
@@ -513,12 +513,12 @@ The default suite runs offline against real PostgreSQL/pgvector with a DNS guard
 | Pure rules | `test_story_matching_decision.py`, `test_story_models.py` |
 | Services | `test_story_candidates.py`, `test_story_matching.py`, `test_story_matching_concurrency.py`, `test_story_processing.py`, `test_story_refresh.py`, `test_story_enrichment.py`, `test_story_synthesis.py`, `test_story_logging.py`, `test_story_operator_commands.py` |
 | Corpus and metrics | `test_story_corpus.py`, `test_story_metrics.py`, `story_corpus.py`, `story_metrics.py`, `recorded_embeddings.py` |
-| Matcher alone on the corpus (#28, #36, #38) | `test_story_matching_corpus.py` |
+| Matcher alone on the corpus (#28, #36, #38, #39) | `test_story_matching_corpus.py` |
 | Full pipeline (#34) | `test_story_engine_end_to_end.py`, `test_story_quality.py`, driven by `story_pipeline.py` |
 | Real worker (opt-in `celery_smoke`) | `test_story_celery_smoke.py` |
 | Live local model (opt-in `local_embedding`) | recording check in `test_story_matching_corpus.py` |
 
-The [evaluation corpus](../../backend/tests/fixtures/news/stories/README.md) is repository-owned and synthetic: **32 Articles, 16 expected events, 21 same-event pairs**, fictional places and publishers, fixed publication offsets from an anchor date. Twelve scenarios cover different Sources, different wording, same topic, same entities, later reporting, a months-later lookalike, a syndicated copy, templated lookalikes, unrelated events, story drift and, since #38, two events of one war sharing its actors (`same_conflict_different_event`) or its weapon and geography (`same_war_technology_different_event`). The #38 records are synthetic equivalents of two false merges found in a real-world smoke test; no publication text is copied. The default suite replays the local model's recorded vectors (`RecordedEmbeddingProvider`), because the hashing double cannot express corpus semantics; the opt-in `local_embedding` run checks the recording against the live model.
+The [evaluation corpus](../../backend/tests/fixtures/news/stories/README.md) is repository-owned and synthetic: **40 Articles, 21 expected events, 24 same-event pairs**, fictional places and publishers, fixed publication offsets from an anchor date. Fifteen scenarios cover different Sources, different wording, same topic, same entities, later reporting, a months-later lookalike, a syndicated copy, templated lookalikes, unrelated events, story drift and, since #38, two events of one war sharing its actors (`same_conflict_different_event`) or its weapon and geography (`same_war_technology_different_event`). #39 added event scope: a flood against a regional round-up, a landslide against a regional situation report, and one flood under broader framing. The #38 records are synthetic equivalents of two false merges found in a real-world smoke test; no publication text is copied. The default suite replays the local model's recorded vectors (`RecordedEmbeddingProvider`), because the hashing double cannot express corpus semantics; the opt-in `local_embedding` run checks the recording against the live model.
 
 ### Quality history
 
@@ -535,18 +535,38 @@ All figures are pairwise measurements on the **synthetic regression corpus, not 
 | **Matcher v3 (#38), matcher alone** | 32 | 1.000 | 1.000 (21/21) | 0 | 0 | 0 | 16 |
 | **Full pipeline, matcher v3** | 32 | 1.000 | 1.000 (21/21) | 0 | 0 | 0 | 16 |
 | Full pipeline v3, then every Article reprocessed | 32 | 1.000 | 1.000 | 0 | 0 | 0 | 16 active, 4 archived |
+| **Matcher v3 (#39 corpus), matcher alone** | 40 | 0.923 (24/26) | 1.000 (24/24) | 2 | 0 | 0 | 20 |
+| **Full pipeline, matcher v3 (#39 corpus)** | 40 | 0.923 (24/26) | 1.000 (24/24) | 2 | 0 | 0 | 20 |
+| Full pipeline v3, then every Article reprocessed (#39 corpus) | 40 | 0.923 | 1.000 | 2 | 0 | 0 | 20 active, 5 archived |
 
-Every row except the v3 ones is historical, recorded in test docstrings and the corpus README. The two matcher v2 rows on the 32-Article corpus were measured with the #38 hard negatives added and v2 unchanged: v2 merged both, reproducing the smoke-test failure before the matcher changed. `test_story_matching_corpus.py` enforces the v3 matcher-alone row and `test_story_quality.py` the full-pipeline row, both with no tolerance: any new merge or split fails with fixture ids, labels and Story ids.
+Every row except the 40-Article ones is historical, recorded in test docstrings and the corpus README. The two matcher v2 rows on the 32-Article corpus were measured with the #38 hard negatives added and v2 unchanged: v2 merged both, reproducing the smoke-test failure before the matcher changed. `test_story_matching_corpus.py` enforces the 40-Article matcher-alone row and `test_story_quality.py` the full-pipeline row, both exactly, with the known #39 false merge pinned by event: any other merge or split fails with fixture ids, labels and Story ids.
 
 Revision 1 deliberately preferred false splits to false merges: the Varrow pair, a reworded harbor report and the daily Almen flood reports each started their own Story. Revision 2 added the bounded secondary verifier, which joins them while the earthquake lookalike, the dam inquiry and the months-later storm stay separate. Revision 3 keeps all of that and rejects the two same-war hard negatives by member evidence (`MEMBER_TOO_FAR`, one shared name each). Its only other effect on the corpus is the reason recorded for `lowmere-budget-01`, which is still rejected, now `MEMBER_TOO_FAR` (0.2206) instead of `NO_SHARED_ANCHOR`, because the member check runs first.
 
 **Real-world check (#38).** A local smoke dataset of BBC World, Guardian and Al Jazeera English Articles, matched by v2, was cloned and reconciled under v3 (the dataset is not committed). The Canada/EU proposal coverage stayed one Story (the Guardian report kept its Story; three more BBC reports of the proposal joined it). The Yemen collapse-inquiry / strike-accusation pair and the Latvia drone-readiness / Kyiv-bound officials pair each became two Stories, both rejected as `MEMBER_TOO_FAR` at 0.243111 and 0.245669.
 
+### Primary rule near 0.18 (#39)
+
+#39 asked whether the primary rule is precise enough near its threshold. The new texts were fixed before they were embedded and were measured under unchanged matcher v3. **The matcher and `matcher_key` did not change**, so no assignment becomes stale.
+
+| Pair | Expected | Distance | Shared names | Matcher v3 |
+| --- | --- | --- | --- | --- |
+| Tarnbrook flood / Harrowmere round-up | separate | 0.2347 | 1 | separate (`MEMBER_TOO_FAR`) |
+| Corrin landslide / Dovrane situation report | separate | 0.1400 | 3 | **merged** (`PRIMARY_DISTANCE`) |
+| Corrin landslide, two Sources | same | 0.1462 | 2 | same |
+| Arven flood, direct and broader framing | same | 0.1449 | 3 | same |
+
+- **No bound separates the merged pair.** It is closer than both correct pairs and shares at least as many names. Twelve thresholds from 0.14 to 0.18 were measured, matcher alone and full pipeline, and all keep the merge. At 0.14 the pair leaves the primary rule and the secondary verifier accepts it, so a verification band using the same evidence would not help either.
+- **Lowering 0.18 has a cost.** At 0.15 and below, the Lowmere budget pair (0.1508, no shared name) splits.
+- **The real-world 0.1785 match is correct.** Read by hand, both reports cover the same storm in eastern Spain, although one is a weather column. The #38 controls in that dataset were unchanged.
+
+The merge is one synthetic case, so it is pinned as a known failure instead of being tuned away. #121 investigates an event-scope signal, starting with more evidence.
+
 ### Known limitations of revision 3
 
 - **Thin, synthetic margins.** The member bound sits 0.0048 above the farthest same-event member and 0.0067 below the nearest hard negative in the corpus. Real same-event coverage between 0.22 and 0.25 whose nearest member is also above 0.22 will now start its own Story; v0.3 prefers that split to a merge, and it converges only if a later report bridges the two.
 - **Distance still carries the decision.** Anchors are a necessary condition, not evidence of the same event: one war's different events share its country, actors and weapons. Two events of one war that are reported in closer wording than the corpus's hard negatives (member below 0.22) will still merge. Separating them needs a signal the matcher does not have (event type, action or date expressions), not another threshold.
-- **Primary rule unchanged.** Below 0.18 no member or name is checked. In the smoke dataset a flash-flood report and a regional weather round-up joined at 0.1785 by the primary rule; #38 does not address primary-rule precision.
+- **Event scope is not modeled.** A report of one incident and a report of the wider situation around it can merge, at distances where real same-event pairs also sit ([#39](#primary-rule-near-018-39), #121). Below 0.18 no member or name is checked, and checking them would not separate the known case.
 - **Anchors are English-only** and capitalization-based, as in revision 2.
 - **Reconciliation is one Article at a time.** The keep rule prevents stranding a report between two Stories of one event, but reconciliation is still greedy; it is tested on the corpus transitions, not proven for every membership shape.
 

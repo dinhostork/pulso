@@ -37,6 +37,9 @@ REQUIRED_SCENARIOS = (
     "story_drift_boundary",
     "same_conflict_different_event",
     "same_war_technology_different_event",
+    "specific_event_vs_regional_roundup",
+    "specific_incident_vs_ongoing_situation",
+    "same_event_broader_framing",
 )
 REQUIRED_FIELDS = frozenset(
     {
