@@ -209,7 +209,7 @@ The application sees only `EmbeddingProvider` (`semantic/ports.py`): an `identit
 | `deterministic` (`DeterministicEmbeddingProvider`) | `deterministic:sha256-token-hash@1` | 64 | Test settings default; SHA-256 word hashing, no model file. |
 | `RecordedEmbeddingProvider` (tests only) | same as `local` | 384 | Replays the local model's recorded corpus vectors offline for matching and quality gates. The replay format and base class are in `tests/semantic/recorded.py`, reusable by other corpora. |
 
-`fastembed` lives in the optional `embeddings` dependency group, which `uv sync --locked`, CI and the Docker image do not install. Without it, or without downloaded weights, the local provider fails with a permanent `PROVIDER_FAILED`; it never downloads during embedding. The explicit one-off download is `python -m semantic.local_embeddings`; the old `python -m news.adapters.local_embeddings` path is a deprecated alias kept for v0.6.0 and removed in v0.7.0.
+`fastembed` lives in the optional `embeddings` dependency group, which `uv sync --locked`, CI and the Docker image do not install. Without it, or without downloaded weights, the local provider fails with a permanent `PROVIDER_FAILED`; it never downloads during embedding. The explicit one-off download is `python -m semantic.local_embeddings`.
 
 **Article input** (`article_embedding_input`): title, description and body text, each whitespace-collapsed, blank parts omitted, joined by a blank line, cut to `NEWS_EMBEDDING_MAX_INPUT_CHARS = 2000` code points. Provider calls receive at most `NEWS_EMBEDDING_MAX_BATCH = 32` texts. Every returned vector is checked for count, length and finiteness, and against dimensions already stored for its `model_key`; nothing is truncated or padded.
 

@@ -1,12 +1,10 @@
-"""Provider selection, pinned identities and the News compatibility surface."""
+"""Provider selection, pinned identities and the News registry."""
 
 import sys
 
 import pytest
 
-import news.adapters.local_embeddings as legacy_local
 from news.application import registry
-from semantic import local_embeddings
 from semantic.deterministic_embeddings import DeterministicEmbeddingProvider
 from semantic.local_embeddings import LocalEmbeddingProvider
 from semantic.ports import EmbeddingError, EmbeddingErrorKind
@@ -34,11 +32,9 @@ def test_model_keys_are_unchanged_so_stored_vectors_stay_comparable():
     assert DeterministicEmbeddingProvider.identity.dimension == 64
 
 
-def test_news_registry_and_legacy_module_delegate_to_semantic():
+def test_news_registry_delegates_to_semantic():
     assert registry.embedding_provider_for is embedding_provider_for
     assert registry.UnknownEmbeddingProvider is UnknownEmbeddingProvider
-    assert legacy_local.LocalEmbeddingProvider is LocalEmbeddingProvider
-    assert legacy_local.download is local_embeddings.download
 
 
 def test_local_provider_without_the_optional_group_fails_permanently(monkeypatch):
