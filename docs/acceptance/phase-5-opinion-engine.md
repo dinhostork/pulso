@@ -88,10 +88,15 @@ real discussions.
   it was not load tested.
 - Going back from a counterpoint can show the cached Perspective until it is
   refreshed.
-- A Perspective without label terms shows a blank heading on the Pulse, also for
-  screen readers ([#118](https://github.com/dinhostork/pulso/issues/118)). It did
-  not occur in the native run; it was found in the code and reproduced in a test.
 - iOS was not validated.
+
+## Defects found
+
+- [#118](https://github.com/dinhostork/pulso/issues/118), **fixed after the run**
+  ([#120](https://github.com/dinhostork/pulso/pull/120)): a Perspective without
+  label terms had a blank heading on the Pulse, also for screen readers. It did
+  not occur in the native run; it was found in the code and reproduced in a test.
+  The fix is covered by an automated test and was not run on the device.
 
 ## Quality gates
 
