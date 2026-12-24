@@ -70,7 +70,7 @@ safe. These limitations must remain visible in any future analysis.
   interface and may not reinterpret them as positions or verified attention.
 
 Phase 6 adds the surface `FOR_YOU_FEED` with this same meaning and
-qualification, and makes the 30-day retention automatic. `HOME_FEED` keeps
+qualification, and the 30-day retention is automatic since #128. `HOME_FEED` keeps
 meaning Latest and never influences ranking; see
 [ADR-0019](0019-recommendation-signals-and-privacy.md).
 

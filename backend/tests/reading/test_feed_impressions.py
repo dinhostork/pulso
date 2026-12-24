@@ -18,7 +18,7 @@ from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from news.models import Story
-from reading.application import impressions
+from reading.application import event_batches, impressions
 from reading.application.impressions import accept_feed_impressions, prune_feed_impressions
 from reading.models import Bookmark, FeedImpression
 from reading.views import FeedImpressionThrottle
@@ -361,6 +361,26 @@ def test_parallel_different_events_for_one_exposure_keep_only_the_first(users, m
 
 
 @pytest.mark.django_db(transaction=True)
+def test_for_you_cards_are_a_surface_of_their_own_with_the_same_exposure_rule(users, make_story):
+    user, _ = users
+    story, _ = make_story(91)
+    client = authenticated(user)
+    other_session = str(uuid.uuid4())
+
+    first = post(client, event(story.pk, session=other_session, surface="FOR_YOU_FEED"))
+    latest = post(client, event(story.pk))
+    # The exposure key has no surface, so each mode needs its own feed session.
+    shared = post(client, event(story.pk, session=other_session))
+
+    assert outcomes(first) == outcomes(latest) == [("accepted", None)]
+    assert outcomes(shared) == [("rejected", "event_conflict")]
+    assert sorted(FeedImpression.objects.values_list("surface", flat=True)) == [
+        "FOR_YOU_FEED",
+        "HOME_FEED",
+    ]
+
+
+@pytest.mark.django_db(transaction=True)
 def test_archived_story_records_delayed_exposure_and_unknown_story_is_rejected(users, make_story):
     user, _ = users
     archived, _ = make_story(82, status=Story.Status.ARCHIVED)
@@ -501,7 +521,7 @@ def test_body_media_type_and_json_limits_fail_before_parsing_or_writes(users, ma
     story, _ = make_story(87)
     client = authenticated(user)
     payload = json.dumps({"events": [event(story.pk)]})
-    padded = payload + " " * (impressions.MAX_BODY_BYTES - len(payload))
+    padded = payload + " " * (event_batches.MAX_BODY_BYTES - len(payload))
 
     at_limit = client.post(URL, padded, content_type="application/json")
     FeedImpression.objects.all().delete()
@@ -639,7 +659,7 @@ def test_retention_dry_run_then_bounded_repeatable_apply(users, make_story):
     [
         ["--days=0"],
         ["--batch-size=0"],
-        [f"--batch-size={impressions.MAX_PRUNE_BATCH + 1}"],
+        [f"--batch-size={event_batches.MAX_PRUNE_BATCH + 1}"],
         ["--max-batches=0"],
         ["--before=not-a-time"],
         ["--before=2026-08-20T10:06:30"],

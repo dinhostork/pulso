@@ -557,7 +557,7 @@ Publish
 
 ## Project status
 
-> **Current stage: Opinion Engine implemented; Recommendation designed, implementation next.**
+> **Current stage: Opinion Engine implemented; Recommendation in progress.**
 
 The Foundation, News Core, Story Engine, Mobile Feed, Opinion Core and Opinion
 Engine are implemented and tested. Story and Perspective grouping quality is
@@ -644,7 +644,7 @@ will be scheduled in a later phase.
 
 ### Phase 6 — Recommendation
 
-Designed, not implemented yet: [Recommendation design](docs/architecture/recommendation.md) · [contracts](docs/contracts/recommendation/README.md).
+In progress, not visible in the app yet: [Recommendation design](docs/architecture/recommendation.md) · [contracts](docs/contracts/recommendation/README.md).
 
 - "For you" as the default order, with "Latest" one tap away;
 - interest areas, "Not interested", pause and reset;

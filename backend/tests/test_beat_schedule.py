@@ -16,6 +16,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from news import tasks
 from opinions import tasks as opinion_tasks
+from reading import tasks as reading_tasks
 
 SETTINGS_PATH = pathlib.Path(__file__).resolve().parents[1] / "config" / "settings.py"
 
@@ -31,6 +32,21 @@ BASE_ENV = {
     "POSTGRES_PORT": "55432",
     "REDIS_HOST": "127.0.0.1",
     "REDIS_PORT": "6399",
+}
+
+
+# Always scheduled: the personalization notice promises automatic deletion (#128).
+RETENTION = {
+    "reading-prune-impressions": {
+        "task": reading_tasks.prune_feed_impressions.name,
+        "schedule": 3600.0,
+        "options": {"expires": 3600},
+    },
+    "reading-prune-events": {
+        "task": reading_tasks.prune_reading_events.name,
+        "schedule": 3600.0,
+        "options": {"expires": 3600},
+    },
 }
 
 
@@ -51,6 +67,7 @@ def test_defaults_schedule_both_news_entries_and_no_diagnostic():
     assert loaded.NEWS_INGESTION_ENABLED is True
     assert loaded.NEWS_POLL_DISPATCH_INTERVAL_SECONDS == 300
     assert set(loaded.CELERY_BEAT_SCHEDULE) == {
+        *RETENTION,
         "news-poll-due-endpoints",
         "news-reconcile-pending",
         "news-prune-runs",
@@ -64,7 +81,7 @@ def test_disabling_news_ingestion_removes_every_news_entry():
 
     assert loaded.NEWS_INGESTION_ENABLED is False
     assert [name for name in loaded.CELERY_BEAT_SCHEDULE if name.startswith("news-")] == []
-    assert loaded.CELERY_BEAT_SCHEDULE == {}
+    assert loaded.CELERY_BEAT_SCHEDULE == RETENTION
 
 
 def test_poll_interval_is_configurable():
@@ -111,7 +128,7 @@ def test_invalid_news_ingestion_flag_is_a_configuration_error(value):
 def test_the_two_schedule_flags_are_independent(diagnostic, news, expected):
     loaded = load_settings(CELERY_DIAGNOSTIC_BEAT_ENABLED=diagnostic, NEWS_INGESTION_ENABLED=news)
 
-    assert set(loaded.CELERY_BEAT_SCHEDULE) == expected
+    assert set(loaded.CELERY_BEAT_SCHEDULE) == expected | set(RETENTION)
 
 
 def test_scheduled_task_names_exist():
@@ -123,6 +140,8 @@ def test_scheduled_task_names_exist():
         tasks.poll_due_endpoints.name,
         tasks.reconcile_pending_raw_articles.name,
         tasks.prune_ingestion_runs.name,
+        reading_tasks.prune_feed_impressions.name,
+        reading_tasks.prune_reading_events.name,
     }
 
 
@@ -133,7 +152,7 @@ def test_story_reconciliation_is_scheduled_only_when_story_processing_is_enabled
     loaded = load_settings(NEWS_STORY_PROCESSING_ENABLED="true", NEWS_INGESTION_ENABLED="false")
 
     assert loaded.NEWS_STORY_PROCESSING_ENABLED is True
-    assert loaded.CELERY_BEAT_SCHEDULE == {
+    assert loaded.CELERY_BEAT_SCHEDULE == RETENTION | {
         "news-story-reconcile": {
             "task": tasks.reconcile_article_stories.name,
             "schedule": float(loaded.NEWS_STORY_RECONCILE_INTERVAL_SECONDS),
@@ -151,7 +170,7 @@ def test_discussion_reconciliation_is_scheduled_only_when_refresh_is_enabled():
         OPINIONS_DISCUSSION_REFRESH_ENABLED="true", NEWS_INGESTION_ENABLED="false"
     )
 
-    assert loaded.CELERY_BEAT_SCHEDULE == {
+    assert loaded.CELERY_BEAT_SCHEDULE == RETENTION | {
         "opinions-discussion-reconcile": {
             "task": opinion_tasks.reconcile_discussions.name,
             "schedule": 300.0,

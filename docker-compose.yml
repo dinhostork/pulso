@@ -66,7 +66,8 @@ services:
         condition: service_healthy
 
   # Optional and disabled by default startup; runs the same image/settings as
-  # the worker, with no enabled product schedules (ADR-0005, issue #4). Only
+  # the worker. Reading retention is always scheduled (#128), so a deployment
+  # that stores reading data must run it (ADR-0005, issue #4). Only
   # one Beat instance must run against this file-based schedule at a time.
   beat:
     profiles: ["beat"]
