@@ -1,7 +1,8 @@
 # Phase 5 contract fixtures
 
 These examples are the wire contracts of the Opinion Engine (#85), served by
-#87 and #98 and read by #89, #93 and #99. They are not live data. Identifiers are decimal strings,
+#87 and #98 and read by #89, #93 and #99. Except for
+`engine-loop.json`, they are not live data. Identifiers are decimal strings,
 timestamps are RFC 3339 UTC, cursors are opaque or null, and errors use the
 shared private envelope. Embedded Opinions use the Phase 4 Opinion DTO
 unchanged (see [Opinion Core contracts](../opinion-core/README.md)). For the
@@ -17,6 +18,7 @@ rules behind each field, see the [Opinion Engine design](../../architecture/opin
 | `perspective.json` | Perspective detail with representatives and a mutual counterpoint, listed once |
 | `perspective-viewer-b.json` | The same Perspective for another account |
 | `perspective-members.json` | A member page ordered by similarity to the group |
+| `engine-loop.json` | Generated, unlike the others: responses of the real services for a synthetic corpus Story and for a short discussion with a mutual counterpoint (`test_opinion_engine_loop.py`, #100). IDs are renumbered and times pinned |
 | `errors.json` | `perspective_not_found`, `perspective_changed`, `generation_changed` |
 
 | Data | Origin |
