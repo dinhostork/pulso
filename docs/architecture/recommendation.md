@@ -212,6 +212,10 @@ A For you page is `{ordering, personalized, results, next_cursor}` with
 | `RECENT` | A card in a recent place |
 | `EXPLORATION` | A card in an exploration place |
 
+**Adding a reason or an area is a breaking change.** Installed apps reject
+values they do not know, so a new one needs a new ordering name and a new
+preferences contract. It is never added to `for_you_v1`.
+
 A response never carries a score, vector, position value, Opinion text or the
 Story that caused a reason.
 

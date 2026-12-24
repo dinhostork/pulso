@@ -284,3 +284,79 @@ export interface PerspectiveDetail {
 export interface PerspectiveMemberPage extends Page<PublishedOpinion> {
   ordering: "perspective_similarity_desc_v1";
 }
+
+// --- Recommendation (#130; docs/contracts/recommendation) -------------------
+
+/** The areas a reader may choose, in the fixed order every client shows. */
+export const INTEREST_AREAS = [
+  "WORLD_POLITICS",
+  "WAR_CONFLICT",
+  "CRIME_JUSTICE",
+  "BUSINESS_ECONOMY",
+  "TECHNOLOGY",
+  "SCIENCE_ENVIRONMENT",
+  "HEALTH",
+  "CULTURE_SPORT",
+] as const;
+export type InterestArea = (typeof INTEREST_AREAS)[number];
+
+/** Why a card is there. Only `INTEREST_AREA` names an area, and it is one the reader chose. */
+export type StoryRecommendation =
+  | { reason: "INTEREST_AREA"; area: InterestArea }
+  | {
+      reason:
+        "SIMILAR_TO_SAVED" | "SIMILAR_TO_DISCUSSED" | "SIMILAR_TO_READ" | "RECENT" | "EXPLORATION";
+      area: null;
+    };
+export type RecommendationReason = StoryRecommendation["reason"];
+
+export interface ForYouCard extends StoryCard {
+  /** Null exactly when the page is not personalized. */
+  recommendation: StoryRecommendation | null;
+}
+
+export interface ForYouPage extends Page<ForYouCard> {
+  ordering: "for_you_v1";
+  personalized: boolean;
+}
+
+export interface RecommendationPreferences {
+  state: "ACTIVE" | "PAUSED";
+  areas: InterestArea[];
+  /** The current notice, and whether this account acknowledged that version. */
+  notice_version: number;
+  notice_seen: boolean;
+  available_areas: InterestArea[];
+}
+
+/** Any subset; `areas` replaces the whole set and `notice_version` acknowledges the notice. */
+export type RecommendationPreferencesUpdate = Partial<
+  Pick<RecommendationPreferences, "state" | "areas" | "notice_version">
+>;
+
+export interface DismissalResult {
+  story_id: string;
+  dismissed: true;
+  dismissed_at: string;
+}
+
+export type ReadingDurationBucket =
+  "UNDER_10S" | "FROM_10_TO_30S" | "FROM_30_TO_120S" | "OVER_120S";
+
+interface ReadingEventBase {
+  event_id: string;
+  story_id: string;
+  reading_session_id: string;
+  policy_version: 1;
+  occurred_at: string;
+}
+
+/** Every field is always sent; the server rejects a missing or an extra one. */
+export type ReadingEvent = ReadingEventBase &
+  (
+    | { kind: "STORY_OPENED"; duration_bucket: null; article_id: null }
+    | { kind: "STORY_READ"; duration_bucket: ReadingDurationBucket; article_id: null }
+    | { kind: "SOURCE_OPENED"; duration_bucket: null; article_id: string }
+  );
+
+export type ReadingEventsResponse = FeedImpressionResponse;

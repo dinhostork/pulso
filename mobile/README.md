@@ -888,6 +888,42 @@ restarts from the first page. The tests import the wire examples straight from
 `docs/contracts/opinion-engine/`, as the Opinion Core ones do, so no copy can
 drift from the docs.
 
+## Recommendation API boundary
+
+The client reads and writes the Phase 6 contracts (#130). No screen uses them
+yet: `FOR_YOU_ENABLED` in `src/config/features.ts` is `false`, and while it is
+off the app must not call any of these endpoints. #142 deletes the flag.
+
+| Function                                                            | Request                                                            |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `forYou({ cursor, limit })`                                         | `GET /api/feed/for-you`                                            |
+| `recommendationPreferences()`                                       | `GET /api/recommendation/preferences`                              |
+| `updateRecommendationPreferences({ state, areas, notice_version })` | `PATCH /api/recommendation/preferences` with only the given fields |
+| `resetRecommendation()`                                             | `POST /api/recommendation/reset`                                   |
+| `dismissStory(storyId)`, `undoDismissal(storyId)`                   | `PUT` and `DELETE /api/recommendation/dismissals/{id}`             |
+| `reportReadingEvents(events)`                                       | `POST /api/reading-events`                                         |
+
+The decoders are strict:
+
+- an unknown ordering, reason, area or preference state is rejected, as is a
+  missing member;
+- `area` is present only with `INTEREST_AREA`;
+- every card of a personalized page has a reason, and no card has one otherwise;
+- chosen areas are distinct and part of `available_areas`.
+
+`decodeFeedPage` still accepts only `story_created_desc_v1`, so a For you page can
+never enter the Latest cache.
+
+`classifyRecommendationFailure` (in `src/features/recommendation/failures.ts`)
+maps errors to `notice_required`, `personalization_paused`, `invalid_cursor`,
+`story_not_found`, `session_changed`, or `unavailable` for anything else. The
+4xx outcomes are not retried automatically.
+
+The keys `forYou`, `recommendationPreferences`, `recommendationWrite` and
+`dismissalWrite` are account-prefixed, so a sign-out or account switch clears
+them. The tests import the wire examples straight from
+`docs/contracts/recommendation/`.
+
 ## Pulse
 
 From the factual Story, **Opinions from Pulso users** opens the Pulse at

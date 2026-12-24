@@ -22,6 +22,14 @@ function productId(value: string, name: string): string {
 export const queryKeys = {
   account: (accountId: string) => ["account", accountScope(accountId)] as const,
   feed: (accountId: string) => [...queryKeys.account(accountId), "feed"] as const,
+  forYou: (accountId: string) => [...queryKeys.account(accountId), "for-you"] as const,
+  recommendationPreferences: (accountId: string) =>
+    [...queryKeys.account(accountId), "recommendation-preferences"] as const,
+  /** Mutation key: preference updates and reset share it, so they run one at a time. */
+  recommendationWrite: (accountId: string) =>
+    [...queryKeys.account(accountId), "recommendation-write"] as const,
+  dismissalWrite: (accountId: string, storyId: string) =>
+    [...queryKeys.account(accountId), "dismissal-write", productId(storyId, "storyId")] as const,
   story: (accountId: string, storyId: string) =>
     [...queryKeys.account(accountId), "story", productId(storyId, "storyId")] as const,
   sources: (accountId: string, storyId: string, synthesisId: string | null) =>
