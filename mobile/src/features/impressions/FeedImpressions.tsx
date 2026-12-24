@@ -9,6 +9,7 @@ import {
 } from "react";
 import { AppState } from "react-native";
 
+import type { FeedSurface } from "@/api/types";
 import type { CardVisibility } from "@/features/feed/visibility";
 
 import { FeedExposureController } from "./exposure";
@@ -47,24 +48,33 @@ function useAppActive(): boolean {
 }
 
 /**
- * Wires the HOME_FEED exposure lifecycle: a feed session per Feed mount and
- * per successful explicit refresh (`refreshGeneration`), the focus/foreground
- * gate, and a best-effort flush when the gate closes. Returns the stable
- * visibility observer for the Feed list; the Feed never waits on delivery.
+ * Wires the exposure lifecycle of one Feed surface: a feed session per list
+ * mount and per successful explicit refresh (`refreshGeneration`), the gate
+ * (this list is `shown`, its route focused and the app in the foreground), and
+ * a best-effort flush when the gate closes. Returns the stable visibility
+ * observer for the list; the Feed never waits on delivery.
  */
-export function useFeedExposure(refreshGeneration: number): (cards: CardVisibility[]) => void {
+export function useFeedExposure({
+  surface,
+  shown,
+  refreshGeneration,
+}: {
+  surface: FeedSurface;
+  shown: boolean;
+  refreshGeneration: number;
+}): (cards: CardVisibility[]) => void {
   const queue = useImpressionQueue();
   const focused = useIsFocused();
   const active = useAppActive();
-  const [controller] = useState(() => new FeedExposureController({ queue }));
+  const [controller] = useState(() => new FeedExposureController({ queue, surface }));
 
   useEffect(() => () => controller.dispose(), [controller]);
   useEffect(() => controller.startSession(), [controller, refreshGeneration]);
   useEffect(() => {
-    const open = focused && active;
+    const open = shown && focused && active;
     controller.setGate(open);
     if (!open) queue.flushNow();
-  }, [controller, queue, focused, active]);
+  }, [controller, queue, shown, focused, active]);
 
   return controller.observe;
 }

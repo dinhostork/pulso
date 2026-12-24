@@ -66,6 +66,21 @@ export function feedPage(results: unknown[], nextCursor: string | null = null) {
   return { ordering: "story_created_desc_v1", results, next_cursor: nextCursor };
 }
 
+const RECENT = { reason: "RECENT", area: null };
+
+/** A For you card; `null` for a page without signals. */
+export function forYouCard(id: string, recommendation: unknown = RECENT, options?: StoryOptions) {
+  return { ...storyCard(id, options), recommendation };
+}
+
+export function forYouPage(
+  results: ReturnType<typeof forYouCard>[],
+  nextCursor: string | null = null,
+) {
+  const personalized = results.length > 0 && results[0].recommendation !== null;
+  return { ordering: "for_you_v1", personalized, results, next_cursor: nextCursor };
+}
+
 export interface Deferred<T> {
   promise: Promise<T>;
   resolve(value: T): void;

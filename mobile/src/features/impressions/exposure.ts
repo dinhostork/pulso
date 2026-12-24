@@ -1,3 +1,4 @@
+import type { FeedSurface } from "@/api/types";
 import type { CardVisibility } from "@/features/feed/visibility";
 
 import { secureUuid } from "./ids";
@@ -7,13 +8,14 @@ import type { ImpressionQueue } from "./queue";
 
 export interface FeedExposureDeps {
   queue: ImpressionQueue;
+  surface: FeedSurface;
   now?: () => number;
   uuid?: () => string;
   policy?: ExposurePolicy;
 }
 
 /**
- * The HOME_FEED adapter around the pure qualifier: it owns the feed session
+ * The adapter of one Feed surface around the pure qualifier: it owns the feed session
  * ID, the one dwell timer and the hand-off of qualified exposures to the
  * delivery queue. Rendering never waits on it, and any failure here (for
  * example no secure UUID source) drops the exposure instead of reaching the
@@ -106,7 +108,7 @@ export class FeedExposureController {
           story_id: exposure.storyId,
           feed_session_id: sessionId,
           position: exposure.position,
-          surface: "HOME_FEED",
+          surface: this.deps.surface,
           policy_version: POLICY_VERSION,
           occurred_at: new Date(exposure.occurredAt).toISOString(),
         },

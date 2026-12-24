@@ -7,6 +7,7 @@ import { useDiscussionAction } from "@/features/opinions/useDiscussionAction";
 import { queryKeys } from "@/server-state/query";
 
 import { NOTICE_VERSION } from "./copy";
+import { discardForYou } from "./forYouState";
 
 /** `app_outdated`: the server requires a notice whose text this app does not have. */
 export type NoticeStatus = "seen" | "required" | "app_outdated";
@@ -31,7 +32,8 @@ export function usePreferences(accountId: string) {
  * Preference updates and reset, one at a time for the account. Only a response
  * of the server changes what is shown. A failed write may still have reached
  * the server, so the preferences are read again. Resolves to whether the write
- * was confirmed; a write that outlives its session changes nothing.
+ * was confirmed; a write that outlives its session changes nothing. The For you
+ * order came from the earlier preferences, so a confirmed write discards it.
  */
 export function usePreferenceWrite(accountId: string) {
   const api = useMobileApi();
@@ -39,7 +41,10 @@ export function usePreferenceWrite(accountId: string) {
   const [failed, setFailed] = useState(false);
   const { run, pending } = useDiscussionAction<boolean>(queryKeys.recommendationWrite(accountId));
 
-  async function write(request: () => Promise<RecommendationPreferences>): Promise<boolean> {
+  async function write(
+    request: () => Promise<RecommendationPreferences>,
+    wasReset = false,
+  ): Promise<boolean> {
     const key = queryKeys.recommendationPreferences(accountId);
     const confirmed = await run(async (current) => {
       setFailed(false);
@@ -49,7 +54,7 @@ export function usePreferenceWrite(accountId: string) {
         const preferences = await request();
         if (!current()) return false;
         client.setQueryData(key, preferences);
-        void client.invalidateQueries({ queryKey: queryKeys.forYou(accountId) });
+        discardForYou(client, accountId, { forgetDismissals: wasReset });
         return true;
       } catch {
         if (current()) {
@@ -68,6 +73,6 @@ export function usePreferenceWrite(accountId: string) {
     clearFailure: () => setFailed(false),
     update: (changes: RecommendationPreferencesUpdate) =>
       write(() => api.updateRecommendationPreferences(changes)),
-    reset: () => write(() => api.resetRecommendation()),
+    reset: () => write(() => api.resetRecommendation(), true),
   };
 }

@@ -259,7 +259,42 @@ Only persisted factual fields are shown, as plain text, in this order:
 
 Pressing the card opens `/stories/{id}`; "View sources" opens
 `/stories/{id}/sources`. There is no media box, image placeholder, Pulse
-preview, like count, recommendation reason, "why it matters" or timeline.
+preview, like count, "why it matters" or timeline. Only a card in For you says
+why it is there.
+
+### For you and Latest
+
+While `FOR_YOU_ENABLED` is `false` the tab shows Latest alone, as described in
+the rest of this section. With it on (#136), a control at the top switches
+between **For you** (default) and **Latest**:
+
+|             | For you                            | Latest           |
+| ----------- | ---------------------------------- | ---------------- |
+| Request     | `GET /api/feed/for-you`            | `GET /api/feed`  |
+| Cache       | `queryKeys.forYou`                 | `queryKeys.feed` |
+| Impressions | `FOR_YOU_FEED`                     | `HOME_FEED`      |
+| Card        | Also a reason and "Not interested" | Facts only       |
+
+- **Nothing is shared between the modes** but the reader's confirmed bookmarks.
+  Each has its own cursor chain, scroll position and feed session. A mode is
+  requested when the reader first opens it. After that its list stays mounted and
+  covered, where it loads nothing and reports nothing.
+- **The last choice lasts for the session.** It lives in the account's cache
+  (`forYouState.ts`), so sign-out clears it.
+- **Preferences decide first.** An unseen notice opens `/personalization/notice`;
+  "Not now" and going back both lead to Latest. A paused account sees Latest and
+  "Resume". If the state changed on another device, the server answers 409 and
+  the app reads the preferences again.
+- **The app never switches modes by itself.** A failed For you says so and offers
+  "Try again" and "Show Latest".
+- **A new selection replaces the old one.** Every confirmed change of preferences
+  drops the loaded For you order and its cursor. The next list starts at the top
+  with a new feed session, once the reader is back on the Feed.
+- **"Not interested"** hides the card before the server answers and leaves "Undo"
+  in its place, so the other cards keep their positions. A failed write brings the
+  card back with a message. The Story stays hidden for the session even if a page
+  requested earlier still has it; the server leaves it out of later ones. Latest
+  does not change.
 
 ### Pagination, refresh and the page bound
 
@@ -326,7 +361,8 @@ Fetching, page receipt, mounting and rendering report nothing; the reports feed
 ## FeedImpressions
 
 A FeedImpression is a **client-reported qualified exposure of a Story card on
-HOME_FEED** ([ADR-0012](../docs/adr/0012-qualified-feed-impressions.md)). It is
+the Feed**, in Latest (`HOME_FEED`) or For you (`FOR_YOU_FEED`)
+([ADR-0012](../docs/adr/0012-qualified-feed-impressions.md)). It is
 not API delivery, fetch, mount, render, click, open, vote, agreement or
 verified attention. Saved and Story/source screens never produce one.
 `src/features/impressions/` holds the policy, the pure qualifier, the adapter
@@ -378,13 +414,13 @@ flowchart LR
 
 - **Feed session.** A cryptographically secure v4 UUID (`expo-crypto`; there
   is no `Math.random` fallback — without a secure generator no event is
-  produced) starts when the signed-in Feed mounts and after each
+  produced) starts when the list of a mode mounts and after each
   **successful** explicit refresh or restart. It survives pagination,
   rerenders, detail visits and automatic refetch; a failed refresh keeps it.
   Cold start and account change end it.
 - **Events** carry exactly `event_id`, `story_id`, `feed_session_id`,
   `position` (zero-based absolute rendered position when the Story first
-  qualified), `surface: "HOME_FEED"`, `policy_version: 1` and `occurred_at`
+  qualified), `surface`, `policy_version: 1` and `occurred_at`
   (the qualifying instant). The payload is frozen when queued, so every retry
   after a lost response resends the same UUIDs and timestamps.
 - **Acknowledgements.** `accepted` and `duplicate` are delivered; `rejected`
@@ -535,7 +571,7 @@ is no toggle request and no optimistic state.
   by a synchronous pending check, and the mutation scope queues anything that
   slips past it. Other Stories stay writable.
 - **Confirmed state only.** On a 2xx the confirmed state is written into the
-  account's Feed pages and Story detail cache (only the page that holds the
+  account's Feed pages, in both modes, and Story detail cache (only the page that holds the
   Story changes), the row is dropped from loaded Saved pages on removal, and
   Saved is invalidated so new rows and order come from the server. The Feed
   order never changes.
@@ -891,8 +927,9 @@ drift from the docs.
 
 ## Recommendation API boundary
 
-The client reads and writes the Phase 6 contracts (#130). Only the
-[personalization screens](#personalization) use them, and they stay hidden:
+The client reads and writes the Phase 6 contracts (#130). The
+[personalization screens](#personalization) and
+[For you](#for-you-and-latest) use them, and they stay hidden:
 `FOR_YOU_ENABLED` in `src/config/features.ts` is `false`, and while it is
 off the app must not call any of these endpoints. #142 deletes the flag.
 
@@ -946,7 +983,7 @@ Rules:
   read it again, because the write may still have arrived. The reader's draft of
   areas is kept.
 - **Writes run one at a time** for each account, never retry by themselves and are
-  dropped when the session changes. A confirmed write invalidates `forYou`.
+  dropped when the session changes. A confirmed write discards the For you order.
 - **Areas need the notice.** Opening `/personalization/areas` before it was
   acknowledged leads to the notice.
 - **`NOTICE_VERSION` in `copy.ts` is the version whose text the app has.** The app
@@ -958,8 +995,7 @@ A test compares the notice and the control texts with `docs/ux/README.md`. When 
 change in what is stored changes the notice, update that file, `copy.ts`,
 `NOTICE_VERSION` and the server's `RECOMMENDATION_NOTICE_VERSION` together.
 
-The data licence section arrives with the ranking model (#139). The Feed opens
-the notice, and "Not now" selects Latest, with the modes of #136.
+The data licence section arrives with the ranking model (#139).
 
 ## Pulse
 

@@ -3,14 +3,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ApiError } from "@/api/errors";
 import { useMobileApi } from "@/api/MobileApiProvider";
-import type { FeedPage } from "@/api/types";
 import { confirmationMark, withConfirmedBookmarks } from "@/features/bookmarks/confirmations";
+import { classifyRecommendationFailure } from "@/features/recommendation/failures";
+import type { FeedMode } from "@/features/recommendation/forYouState";
 import { queryKeys } from "@/server-state/query";
 
 import {
   atRetainedPageBound,
   feedItems,
   nextFeedCursor,
+  type AnyFeedPage,
   type FeedData,
   type FeedItem,
 } from "./feedPages";
@@ -28,6 +30,8 @@ export interface FeedController {
   nextPageStatus: NextPageStatus;
   /** Increments after each successful explicit refresh; automatic refetch never changes it. */
   refreshGeneration: number;
+  /** False when For you had no signals to use and answered in Latest order. */
+  personalized: boolean;
   retryFirstLoad(): void;
   /** Called by the list's end-reached event; repeated or concurrent calls start one request. */
   loadMore(): void;
@@ -37,26 +41,49 @@ export interface FeedController {
 }
 
 /**
- * The Feed's single server-state chain: one account-scoped infinite query
- * whose pages follow the server cursor exactly. Automatic refetch triggers are
+ * One mode's server-state chain: an account-scoped infinite query whose pages
+ * follow the server cursor exactly. The modes share no key, page or cursor. Automatic refetch triggers are
  * off because a new chain would reorder cards beneath the reader; freshness is
  * the reader's explicit pull-to-refresh (or restart at the page bound).
  */
-export function useFeed(accountId: string): FeedController {
+export function useFeed(accountId: string, mode: FeedMode = "latest"): FeedController {
   const api = useMobileApi();
   const queryClient = useQueryClient();
-  const queryKey = useMemo(() => queryKeys.feed(accountId), [accountId]);
+  const queryKey = useMemo(
+    () => (mode === "latest" ? queryKeys.feed(accountId) : queryKeys.forYou(accountId)),
+    [accountId, mode],
+  );
   // A page answered before a Bookmark write was confirmed must not undo that write's state.
   const readFeed = useCallback(
-    async (input: { cursor?: string; signal: AbortSignal }): Promise<FeedPage> => {
+    async (input: { cursor?: string; signal: AbortSignal }): Promise<AnyFeedPage> => {
       const mark = confirmationMark();
-      const page = await api.feed(input);
-      const results = withConfirmedBookmarks(queryClient, accountId, mark, page.results);
-      return results === page.results ? page : { ...page, results };
+      const confirmed = <Page extends AnyFeedPage>(page: Page): Page => ({
+        ...page,
+        results: withConfirmedBookmarks(queryClient, accountId, mark, page.results),
+      });
+      if (mode === "latest") return confirmed(await api.feed(input));
+      try {
+        return confirmed(await api.forYou(input));
+      } catch (error) {
+        const failure = classifyRecommendationFailure(error);
+        // Changed elsewhere, for example on another device: the Feed shows the state read again.
+        if (failure === "notice_required" || failure === "personalization_paused") {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.recommendationPreferences(accountId),
+          });
+        }
+        throw error;
+      }
     },
-    [api, queryClient, accountId],
+    [api, queryClient, accountId, mode],
   );
-  const query = useInfiniteQuery<FeedPage, DefaultError, FeedData, typeof queryKey, string | null>({
+  const query = useInfiniteQuery<
+    AnyFeedPage,
+    DefaultError,
+    FeedData,
+    typeof queryKey,
+    string | null
+  >({
     queryKey,
     queryFn: ({ pageParam, signal }) => readFeed({ cursor: pageParam ?? undefined, signal }),
     initialPageParam: null,
@@ -105,7 +132,7 @@ export function useFeed(accountId: string): FeedController {
     const attempt = new AbortController();
     refreshAttempt.current = attempt;
     setRefreshStatus("refreshing");
-    let page: FeedPage;
+    let page: AnyFeedPage;
     try {
       page = await readFeed({ signal: attempt.signal });
     } catch {
@@ -126,6 +153,7 @@ export function useFeed(accountId: string): FeedController {
     return true;
   }, [readFeed, queryClient, queryKey]);
 
+  const first = data?.pages[0];
   const items = useMemo(() => feedItems(data), [data]);
   const status: FeedStatus = data !== undefined ? "ready" : query.isError ? "error" : "loading";
   const nextPageStatus: NextPageStatus = atRetainedPageBound(data)
@@ -146,6 +174,7 @@ export function useFeed(accountId: string): FeedController {
     refreshStatus,
     nextPageStatus,
     refreshGeneration,
+    personalized: first !== undefined && "personalized" in first && first.personalized,
     retryFirstLoad: () => void refetch(),
     loadMore,
     retryNextPage,
