@@ -30,8 +30,10 @@ NEWS_INTERNALS = ("news.application", "news.adapters")
 NEWS_INTERFACES = ("news.application.story_read", "news.application.story_cursors")
 
 # Declared interfaces Recommendation may use (recommendation.md, "Ownership").
-# #132 adds the read-only signal interfaces here.
-RECOMMENDATION_INTERFACES = ("reading.application.reading_events",)
+RECOMMENDATION_INTERFACES = (
+    "news.application.story_read",
+    "reading.application.reading_events",
+)
 
 
 @dataclass(frozen=True)
@@ -100,6 +102,7 @@ def test_package_respects_its_import_boundary(package):
         ("import recommendation.domain.areas\n", "opinions"),
         ("from recommendation.models import InterestProfile\n", "accounts"),
         ("from news.models import Story\n", "recommendation"),
+        ("from news.application.story_refresh import refresh_story\n", "recommendation"),
         ("from reading.models import Bookmark\n", "recommendation"),
         ("from reading.application.event_batches import store_events\n", "recommendation"),
         ("from opinions.models import Position\n", "recommendation"),

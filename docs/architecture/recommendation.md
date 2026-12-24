@@ -1,7 +1,8 @@
 # Recommendation (Phase 6)
 
 Status: **in progress**. #125 defined the contracts, #127 the module and its
-schema, and #128 the intake of reading events. Each section names the issue that implements it. This document is the single source of truth
+schema, #128 the intake of reading events, and #131 the reader's controls. Each
+section names the issue that implements it. This document is the single source of truth
 for Phase 6 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
 [ADR-0020](../adr/0020-ranking-composition.md) and
@@ -53,9 +54,10 @@ flowchart LR
 ```
 
 `news`, `reading`, `opinions` and `semantic` never import `recommendation`, and
-`accounts` imports only its deletion counts. `recommendation` imports one
-product interface, `reading.application.reading_events`, until #132 declares
-the read interfaces.
+`accounts` imports only its deletion counts. `recommendation` imports
+`reading.application.reading_events` for the events and
+`news.application.story_read` to know whether a Story exists. The interfaces
+that ranking reads are listed under [Signals](#signals-132).
 `backend/tests/test_import_boundaries.py` enforces both directions (#127). The
 event endpoint lives in `recommendation` because the preference that allows
 collection lives there. Reading owns the rows it stores.
@@ -95,6 +97,10 @@ position cannot refresh the signal.
 
 ## Notice, pause and reset (#128, #131)
 
+**Implemented**, except for what the For you endpoint must respect when it
+exists (#140): refusing a paused account and ignoring signals older than
+`signals_since`.
+
 | State of the account | For you | Reading events | Stored data |
 | --- | --- | --- | --- |
 | Current notice not seen | 409 `notice_required` | 409 `notice_required` | Existing bookmarks and discussions are not used |
@@ -125,10 +131,23 @@ commits. Controls create the row when it is missing. Event intake does not: an
 account without a row never saw the notice, so its batch is refused and nothing
 is written.
 
+### Reader controls (#131)
+
+- `PATCH` changes state, areas and notice in one transaction, or nothing. An
+  empty body, an unknown field, and an unknown or repeated area are a
+  `validation_error`.
+- Repeating a write keeps its first time: pausing again keeps `paused_at`, the
+  same notice version keeps `notice_seen_at`, and the same Story keeps
+  `dismissed_at`. Repeating a reset only moves `signals_since`.
+- A dismissal counts for 90 days. Dismissing a Story again after that starts
+  the 90 days again, even when the expired row was not deleted yet.
+- Controls work before the notice was seen and while paused. They are explicit
+  choices, not collection.
+- An account may send 60 control writes a minute. Reads are not limited.
+
 ## Reading events (#128, #137)
 
-The server side is **implemented** (#128). The app sends nothing before #137,
-and until #131 no account can acknowledge the notice, so every batch is refused.
+The server side is **implemented** (#128). The app sends nothing before #137.
 
 | Field | Rule |
 | --- | --- |
@@ -346,7 +365,8 @@ all rows in the same transaction, and the preview shows their counts.
 | `RECOMMENDATION_NOTICE_VERSION` | 1 | #128 |
 | `READING_EVENT_RETENTION_DAYS`, `READING_IMPRESSION_RETENTION_DAYS` | 30 days | #128 |
 | `READING_PRUNE_INTERVAL_SECONDS` | 3600 | #128 |
-| Dismissal retention; paused profile retention | 90 days; 30 days | #138 |
+| `RECOMMENDATION_DISMISSAL_RETENTION_DAYS` | 90 days | #131 |
+| Paused profile retention | 30 days | #138 |
 | Candidates; frozen order | 300; 200 | #135, #140 |
 | Mix for 20 cards | 12 / 4 / 4 | #135 |
 | Story signals in a profile | 50 | #138 |
@@ -360,6 +380,9 @@ Every endpoint uses a fixed number of SQL statements. A For you page uses the
 same number for 1 and 50 cards, for the first page and separately for later
 pages, and does not grow with the number of signals. As in Phase 5, each issue
 records the measured count and tests a ceiling of measured + 2.
+
+The controls (#131), counting the transaction itself: reading preferences takes
+2 statements, changing all of them 7, dismissing 5, undoing 3 and reset 11.
 
 A batch of reading events takes four reads (preference, Stories, Articles and
 earlier events) and one insert, inside its own savepoint, for each new event.
