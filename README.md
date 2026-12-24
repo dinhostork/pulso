@@ -558,10 +558,12 @@ Publish
 
 The Foundation, News Core, Story Engine, Mobile Feed, Opinion Core and Opinion
 Engine are implemented and tested. Story and Perspective grouping quality is
-measured on repository-owned synthetic corpora, not on production data. Mobile Feed was accepted on a physical Android
-device; iOS was not validated and is recorded as a platform exception in the
-[Phase 3 acceptance record](docs/acceptance/phase-3-mobile-feed.md), together
-with its known limitations. See the [Phase 4 acceptance record](docs/acceptance/phase-4-opinion-core.md) for Opinion Core verification and open device checks,
+measured on repository-owned synthetic corpora, not on production data.
+
+Mobile Feed and the Opinion Engine were accepted on a physical Android device;
+iOS was not validated and is recorded as a platform exception. See the
+[Phase 3 acceptance record](docs/acceptance/phase-3-mobile-feed.md) for Mobile
+Feed, the [Phase 4 acceptance record](docs/acceptance/phase-4-opinion-core.md) for Opinion Core verification and open device checks,
 and the [Phase 5 acceptance record](docs/acceptance/phase-5-opinion-engine.md) for the Opinion Engine and its known limitations.
 
 The wireframes represent the current product hypothesis and are not final visual design.

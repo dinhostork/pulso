@@ -4,18 +4,23 @@
 > at [`docs/development.md`](../docs/development.md) instead; come back here
 > for mobile-specific depth.
 
-Pulso's Expo/TypeScript React Native app. Phase 3 (Mobile Feed) is
-implemented: the transport, DTO-decoding and server-state boundary, sign-in
+Pulso's Expo/TypeScript React Native app. Phases 3 to 5 are
+implemented. Mobile Feed (Phase 3): the transport, DTO-decoding and server-state boundary, sign-in
 with account-isolated sessions, the paginated Story Feed, Story details with
 citations and source lists, the OS-browser publisher hand-off, bookmarks and
-the Saved tab, and qualified FeedImpression reporting, all over the real
-backend API. There is no fake runtime dataset. See the
+the Saved tab, and qualified FeedImpression reporting. Opinion Core (Phase 4):
+publishing, editing and deleting Opinions, replies, `Represents me` and reports.
+Opinion Engine (Phase 5): the [Pulse](#pulse) and [Perspective](#perspective)
+screens. Everything reads the real backend API; there is no fake runtime
+dataset. See the
 [root README](../README.md) for the product, the
 [Mobile Feed architecture](../docs/architecture/mobile-feed.md) for the
 contract, [module boundaries](../docs/architecture/module-boundaries.md) for
 ownership, and the
-[Phase 3 acceptance record](../docs/acceptance/phase-3-mobile-feed.md) for
-native evidence and known limitations.
+acceptance records for [Phase 3](../docs/acceptance/phase-3-mobile-feed.md),
+[Phase 4](../docs/acceptance/phase-4-opinion-core.md) and
+[Phase 5](../docs/acceptance/phase-5-opinion-engine.md) for native evidence and
+known limitations.
 
 ## Runtime and dependencies
 
@@ -164,9 +169,9 @@ assets/               app icon and splash images
 Issue #46 establishes navigation and UI primitives; #48 fills the Feed (see
 [Story Feed](#story-feed)), #49 the Story and source screens (see
 [Story details and sources](#story-details-and-sources)) and #50 the Saved tab
-and bookmark actions (see [Saved and bookmarks](#saved-and-bookmarks)). No
-Story, source or bookmark content is fabricated, and there are no Pulse,
-Opinion, profile, explore, search, audio or sharing affordances.
+and bookmark actions (see [Saved and bookmarks](#saved-and-bookmarks)).
+Discussion opens from the Story (see [Pulse](#pulse)). No content is
+fabricated, and there are no explore, search, audio or sharing affordances.
 
 | Path                    | Screen                  | Access                   | Back                                  |
 | ----------------------- | ----------------------- | ------------------------ | ------------------------------------- |
@@ -430,8 +435,9 @@ own no synthesis logic and render only returned fields, as plain text.
    generation's counts), "Current sources: …" (current membership, stated
    separately), the link note, and "View current sources".
 
-There is no timeline, key-points section, "why it matters", media, Pulse,
-Opinion or recommendation explanation. Topics and Entities are labels, not
+There is no timeline, key-points section, "why it matters", media or
+recommendation explanation. Below the facts, **Opinions from Pulso users** opens
+the [Pulse](#pulse); the Story itself shows no Opinions or positions. Topics and Entities are labels, not
 positions or Perspectives.
 
 | `content_state` / status | Shown                                                                                                                                                                                                                             |
@@ -890,17 +896,17 @@ Back returns to the Story, and a cold deep link has Feed beneath it. The
 screen renders from one Pulse query (no per-Perspective requests) and reads
 the private participation only for the composer label.
 
-| State                             | What the reader sees                                                                                               |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Always                            | The disclosure, the participant count and the four position counts, announced as one summary.                      |
-| 10 or more participants           | Percentages beside the counts, from the server; never computed on the device.                                      |
-| Fewer than 10 participants        | Counts only and “Percentages appear once 10 people take part.”                                                     |
-| Perspectives                      | Key terms with “System label · not written by a person”, “N Opinions”, one representative quote, any counterpoint. |
-| Opinions outside a Perspective    | “N Opinions not in a Perspective” and a link to the Phase 4 list on that position (`?position=`).                  |
-| `UPDATING`                        | “Updating Perspectives…” above the previous Perspectives.                                                          |
-| No Perspectives / no participants | “No Perspectives yet. They appear when at least 3 Opinions make a similar point.” and “0 participants”.            |
-| Viewer                            | “Your Opinion is in this Perspective.” on the server-named Perspective; “Give my Opinion” or “Edit my Opinion”.    |
-| Failure, 404/410, invalid link    | Retry; the Story not found/unavailable screen; “This Story link is not valid.”                                     |
+| State                             | What the reader sees                                                                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Always                            | The disclosure, the participant count and the four position counts, announced as one summary.                                                                   |
+| 10 or more participants           | Percentages beside the counts, from the server; never computed on the device.                                                                                   |
+| Fewer than 10 participants        | Counts only and “Percentages appear once 10 people take part.”                                                                                                  |
+| Perspectives                      | Key terms with “System label · not written by a person”, “N Opinions”, one representative quote, any counterpoint. Without terms, the heading is “Perspective”. |
+| Opinions outside a Perspective    | “N Opinions not in a Perspective” and a link to the Phase 4 list on that position (`?position=`).                                                               |
+| `UPDATING`                        | “Updating Perspectives…” above the previous Perspectives.                                                                                                       |
+| No Perspectives / no participants | “No Perspectives yet. They appear when at least 3 Opinions make a similar point.” and “0 participants”.                                                         |
+| Viewer                            | “Your Opinion is in this Perspective.” on the server-named Perspective; “Give my Opinion” or “Edit my Opinion”.                                                 |
+| Failure, 404/410, invalid link    | Retry; the Story not found/unavailable screen; “This Story link is not valid.”                                                                                  |
 
 The representative quote is the Opinion row in its `quote` variant: author,
 position and argument only, without time, represents-me counts, replies,
