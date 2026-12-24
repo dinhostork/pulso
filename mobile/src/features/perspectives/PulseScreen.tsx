@@ -47,6 +47,15 @@ export const PULSE_POSITION_LABELS: Record<PositionValue, string> = {
   UNDECIDED: "Undecided",
 };
 
+/** A Perspective may have no label terms; it is then called just "Perspective". */
+export function termsText(terms: readonly string[]): string {
+  return terms.length ? terms.join(" · ") : "Perspective";
+}
+
+export function termsLabel(terms: readonly string[]): string {
+  return terms.length ? `${terms.join(", ")}, system label` : "Perspective";
+}
+
 function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
@@ -112,14 +121,14 @@ function Distribution({ pulse }: { pulse: Pulse }) {
 
 function PerspectiveRow({ item, mine }: { item: PerspectiveSummary; mine: boolean }) {
   const { colors } = useTheme();
-  const terms = item.label_terms.join(", ");
+  const terms = item.label_terms;
   return (
     <View
       style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
       testID={`perspective-${item.id}`}
     >
-      <View accessible accessibilityLabel={`${terms}, system label`} style={styles.terms}>
-        <AppText variant="label">{item.label_terms.join(" · ")}</AppText>
+      <View accessible accessibilityLabel={termsLabel(terms)} style={styles.terms}>
+        <AppText variant="label">{termsText(terms)}</AppText>
         <AppText tone="muted" variant="caption">
           {SYSTEM_LABEL}
         </AppText>
@@ -131,7 +140,9 @@ function PerspectiveRow({ item, mine }: { item: PerspectiveSummary; mine: boolea
       <Link
         href={perspectiveHref(item.id)}
         accessibilityRole="link"
-        accessibilityLabel={`Open Perspective: ${terms}`}
+        accessibilityLabel={
+          terms.length ? `Open Perspective: ${terms.join(", ")}` : "Open Perspective"
+        }
         style={[styles.link, { color: colors.accent }]}
       >
         Open Perspective

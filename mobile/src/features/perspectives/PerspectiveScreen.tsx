@@ -25,6 +25,8 @@ import {
   OWN_MEMBERSHIP,
   PULSE_POSITION_LABELS,
   SYSTEM_LABEL,
+  termsLabel,
+  termsText,
   UPDATING_PERSPECTIVES,
 } from "./PulseScreen";
 import { knownStoryId, usePerspective } from "./usePerspective";
@@ -52,14 +54,6 @@ export function counterpointLine(position: PositionValue): string {
 
 function opinionCount(count: number): string {
   return `${count} ${count === 1 ? "Opinion" : "Opinions"}`;
-}
-
-function termsText(terms: readonly string[]): string {
-  return terms.length ? terms.join(" · ") : "Perspective";
-}
-
-function termsLabel(terms: readonly string[]): string {
-  return terms.length ? `${terms.join(", ")}, system label` : "Perspective";
 }
 
 function SystemTerms({ terms, title = false }: { terms: readonly string[]; title?: boolean }) {
