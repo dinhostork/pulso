@@ -1,0 +1,1827 @@
+{
+  "schema_version": 1,
+  "language": "en",
+  "stories": [
+    {
+      "id": "coalition-talks-ostrelle",
+      "set": "HISTORY",
+      "title": "Ostrelle parties open coalition talks after a split vote",
+      "summary": "Three parties began negotiations after no list won a majority in Ostrelle's general election. The outgoing cabinet stays in office until an agreement is signed.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 240,
+      "cases": []
+    },
+    {
+      "id": "treaty-river-pellandra",
+      "set": "HISTORY",
+      "title": "Pellandra and Norvale sign a treaty on shared river use",
+      "summary": "The two governments agreed on yearly limits for water taken from the border river. A joint commission will settle disputes before they reach a court.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 768,
+      "cases": []
+    },
+    {
+      "id": "ballot-reform-marrowin",
+      "set": "HISTORY",
+      "title": "Marrowin parliament approves a new ballot design",
+      "summary": "Lawmakers voted for a single ballot paper that lists every candidate by district. The change applies from the next regional election.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 1536,
+      "cases": []
+    },
+    {
+      "id": "envoy-return-kestorin",
+      "set": "HISTORY",
+      "title": "Kestorin returns its ambassador after a year-long dispute",
+      "summary": "The foreign ministry said the envoy will resume work in Norvale next week. Relations cooled last year over a disagreement about visas.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 192,
+      "entity": "Kestorin",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "minister-resigns-norvale",
+      "set": "CANDIDATE",
+      "title": "Norvale interior minister resigns before a confidence vote",
+      "summary": "The minister stepped down hours before parliament was due to vote on the government's future. A deputy will run the ministry until a successor is named.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 67.0,
+      "cases": []
+    },
+    {
+      "id": "summit-tariff-quillhaven",
+      "set": "CANDIDATE",
+      "title": "Leaders meet in Quillhaven to discuss a regional tariff pact",
+      "summary": "Heads of government from six countries opened a two-day summit on common import duties. Smaller exporters asked for a longer transition.",
+      "areas": [
+        "WORLD_POLITICS",
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 47.5,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "recount-ostrelle",
+      "set": "CANDIDATE",
+      "title": "Ostrelle orders a recount in two districts",
+      "summary": "The electoral commission will count again after margins of fewer than fifty votes. Results in the other districts stand.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 91.0,
+      "cases": []
+    },
+    {
+      "id": "voting-age-marrowin",
+      "set": "CANDIDATE",
+      "title": "Marrowin debates lowering the voting age to sixteen",
+      "summary": "A bill presented on Monday would let sixteen-year-olds vote in local elections. The opposition wants a referendum first.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 101.5,
+      "cases": []
+    },
+    {
+      "id": "kestorin-constitution",
+      "set": "CANDIDATE",
+      "title": "Kestorin assembly begins work on a new constitution",
+      "summary": "Delegates elected in spring held their first session in the capital. They have a year to deliver a draft to voters.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 103.0,
+      "entity": "Kestorin",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "border-crossing-pellandra",
+      "set": "CANDIDATE",
+      "title": "Pellandra reopens a border crossing closed for three years",
+      "summary": "Travellers with a valid passport can cross again from Thursday. Both governments called the reopening a first step toward normal relations.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 124.0,
+      "cases": []
+    },
+    {
+      "id": "senate-speaker-norvale",
+      "set": "CANDIDATE",
+      "title": "Norvale senate elects a compromise speaker on the ninth ballot",
+      "summary": "Senators chose a retired judge after eight failed rounds. The speaker promised to bring the delayed budget to a vote.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 34.0,
+      "cases": []
+    },
+    {
+      "id": "climate-accord-vote",
+      "set": "CANDIDATE",
+      "title": "Parliament of Ostrelle ratifies a regional emissions accord",
+      "summary": "The chamber approved the accord by a wide margin after a long debate. Member states must publish yearly targets for power stations.",
+      "areas": [
+        "WORLD_POLITICS",
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 94.0,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "asylum-rules-quillhaven",
+      "set": "CANDIDATE",
+      "title": "Quillhaven bloc agrees common rules for asylum requests",
+      "summary": "Ministers settled on shared deadlines for deciding asylum requests. National parliaments still have to approve the text.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 55.0,
+      "cases": []
+    },
+    {
+      "id": "mayors-powers-marrowin",
+      "set": "CANDIDATE",
+      "title": "Marrowin cities ask for more power over their own taxes",
+      "summary": "Forty mayors signed a letter to the prime minister asking for control of property tax. The government said it would answer after the recess.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 2.5,
+      "cases": []
+    },
+    {
+      "id": "war-of-words-norvale",
+      "set": "CANDIDATE",
+      "title": "Norvale rivals trade blows in the last debate of the campaign",
+      "summary": "The two candidates attacked each other's record on pensions and roads. Polling stations open on Sunday.",
+      "areas": [
+        "WORLD_POLITICS"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 40.0,
+      "cases": [
+        "misleading_words"
+      ]
+    },
+    {
+      "id": "ceasefire-thessmoor",
+      "set": "HISTORY",
+      "title": "Ceasefire takes hold in the Thessmoor valley",
+      "summary": "Guns fell silent at midnight after eleven weeks of fighting between the army and northern militias. Observers will monitor the line from four posts.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 624,
+      "cases": []
+    },
+    {
+      "id": "shelling-dravik",
+      "set": "HISTORY",
+      "title": "Shelling cuts power to the besieged town of Dravik",
+      "summary": "Artillery hit the last working substation and left thousands without electricity. Aid convoys could not reach the town for a third day.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 816,
+      "cases": []
+    },
+    {
+      "id": "prisoner-exchange-kestorin",
+      "set": "HISTORY",
+      "title": "Kestorin and rebel commanders exchange two hundred prisoners",
+      "summary": "Buses crossed the front line under a white flag on Saturday. Both sides said further exchanges are possible.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 1632,
+      "entity": "Kestorin",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "minefield-clearance",
+      "set": "HISTORY",
+      "title": "Teams begin to clear minefields along the old front line",
+      "summary": "Specialists marked the first fields near farmland abandoned during the war. The work is expected to take six years.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 288,
+      "cases": []
+    },
+    {
+      "id": "offensive-dravik",
+      "set": "CANDIDATE",
+      "title": "Troops launch an offensive to break the siege of Dravik",
+      "summary": "Armoured units advanced from the south before dawn, the army said. Residents reported heavy fire on the edge of the town.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 13.0,
+      "topic": "dravik-siege",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "dravik-corridor",
+      "set": "CANDIDATE",
+      "title": "Fighters block the evacuation corridor out of Dravik",
+      "summary": "Civilians turned back after gunfire on the only open road. Mediators asked both sides for a six-hour pause.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 112.0,
+      "topic": "dravik-siege",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "drone-strike-depot",
+      "set": "CANDIDATE",
+      "title": "Drone strike destroys a fuel depot behind the front",
+      "summary": "The explosion was seen thirty kilometres away and burned until morning. The army said the depot supplied units in the east.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 82.0,
+      "cases": []
+    },
+    {
+      "id": "naval-blockade-sorrel",
+      "set": "CANDIDATE",
+      "title": "Warships enforce a blockade of the Sorrel strait",
+      "summary": "Three frigates turned back cargo vessels on the first day of the blockade. Shipping firms are sending freighters on a longer route.",
+      "areas": [
+        "WAR_CONFLICT",
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 125.5,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "kestorin-front-winter",
+      "set": "CANDIDATE",
+      "title": "Kestorin soldiers dig in for winter along the northern front",
+      "summary": "Units reinforced trenches as snow closed the mountain passes. Commanders expect fewer ground attacks until spring.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 37.0,
+      "entity": "Kestorin",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "peacekeepers-thessmoor",
+      "set": "CANDIDATE",
+      "title": "Peacekeepers deploy in Thessmoor after truce violations",
+      "summary": "Six hundred soldiers will patrol the valley from Friday. Both sides accuse each other of firing first.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 11.5,
+      "cases": []
+    },
+    {
+      "id": "air-raid-shelters",
+      "set": "CANDIDATE",
+      "title": "City prepares metro stations as air raid shelters",
+      "summary": "Workers stocked water and beds in twelve stations after two nights of missile alerts. Schools will close early this week.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "valley-post",
+      "published_hours_ago": 1.0,
+      "cases": []
+    },
+    {
+      "id": "militia-disarm-deal",
+      "set": "CANDIDATE",
+      "title": "Militia leaders sign a disarmament deal in the eastern hills",
+      "summary": "Fighters will hand in heavy weapons at three camps by the end of the month. An amnesty covers those who register.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 62.5,
+      "cases": []
+    },
+    {
+      "id": "field-hospital-attack",
+      "set": "CANDIDATE",
+      "title": "Field hospital hit during night fighting near the frontier",
+      "summary": "Doctors moved patients to a cellar as shells landed nearby. Four medical workers were injured.",
+      "areas": [
+        "WAR_CONFLICT",
+        "HEALTH"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 58.0,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "refugee-column",
+      "set": "CANDIDATE",
+      "title": "Thousands flee on foot as fighting reaches the river towns",
+      "summary": "Families walked through the night toward the southern plain. Relief agencies set up tents in two stadiums.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 127.0,
+      "cases": []
+    },
+    {
+      "id": "jets-intercept",
+      "set": "CANDIDATE",
+      "title": "Fighter jets intercept bombers near the disputed islands",
+      "summary": "The defence ministry said the aircraft turned away after a warning. It was the third interception this month.",
+      "areas": [
+        "WAR_CONFLICT"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 76.0,
+      "cases": []
+    },
+    {
+      "id": "bakery-arson-verdict",
+      "set": "HISTORY",
+      "title": "Jury convicts two men of setting fire to a bakery",
+      "summary": "The court heard that the pair wanted to force the owner to sell. Sentencing is set for next month.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 1488,
+      "cases": []
+    },
+    {
+      "id": "orvane-fraud-trial",
+      "set": "HISTORY",
+      "title": "Former Orvane manager goes on trial for invoice fraud",
+      "summary": "Prosecutors say the manager approved payments to companies that did not exist. The defence denies any personal gain.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 1344,
+      "entity": "Orvane",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "stolen-paintings-found",
+      "set": "HISTORY",
+      "title": "Police recover stolen paintings from a rented garage",
+      "summary": "Detectives found nine canvases wrapped in blankets after a tip. One suspect was arrested at the scene.",
+      "areas": [
+        "CRIME_JUSTICE",
+        "CULTURE_SPORT"
+      ],
+      "source": "valley-post",
+      "published_hours_ago": 864,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "prison-education-ruling",
+      "set": "HISTORY",
+      "title": "Court rules that prisoners must have access to classes",
+      "summary": "Judges said the prison service broke the law by closing its school. Lessons must start again within ninety days.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 1392,
+      "cases": []
+    },
+    {
+      "id": "bank-robbery-arrests",
+      "set": "CANDIDATE",
+      "title": "Police arrest four people over a series of bank robberies",
+      "summary": "Officers seized weapons and cash in raids at dawn. The suspects are accused of robbing five branches since March.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 68.5,
+      "cases": []
+    },
+    {
+      "id": "appeal-court-overturns",
+      "set": "CANDIDATE",
+      "title": "Appeal court overturns a murder conviction after thirteen years",
+      "summary": "New evidence showed the witness could not have seen the attack. The man was released the same afternoon.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 97.0,
+      "cases": []
+    },
+    {
+      "id": "hospital-records-theft",
+      "set": "CANDIDATE",
+      "title": "Suspect charged with stealing records from Dunmarrow Hospital",
+      "summary": "Investigators say files on two thousand patients were copied and offered for sale. The suspect worked for a cleaning contractor.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 7.0,
+      "entity": "Dunmarrow Hospital",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "smuggling-ring-port",
+      "set": "CANDIDATE",
+      "title": "Customs officers break up a smuggling ring at the port",
+      "summary": "Agents found undeclared cigarettes inside refrigerated containers. Eleven people were detained.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 128.5,
+      "cases": []
+    },
+    {
+      "id": "judge-bail-kidnap",
+      "set": "CANDIDATE",
+      "title": "Judge denies bail in the warehouse kidnapping case",
+      "summary": "The three defendants will stay in custody until the trial. Prosecutors described a plan prepared over several weeks.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 38.5,
+      "cases": []
+    },
+    {
+      "id": "phishing-gang-sentenced",
+      "set": "CANDIDATE",
+      "title": "Gang sentenced for emptying accounts with fake bank messages",
+      "summary": "The court gave prison terms of up to seven years to the five members. Victims lost their savings after opening a false login page.",
+      "areas": [
+        "CRIME_JUSTICE",
+        "TECHNOLOGY"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 116.5,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "burglary-wave-suburb",
+      "set": "CANDIDATE",
+      "title": "Burglaries double in a suburb and residents ask for patrols",
+      "summary": "Police recorded sixty break-ins in two months. Officers will visit streets most affected and advise on locks.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 118.0,
+      "cases": []
+    },
+    {
+      "id": "bribery-inspectors",
+      "set": "CANDIDATE",
+      "title": "Building inspectors accused of taking bribes face charges",
+      "summary": "Anti-corruption officers say the inspectors ignored missing fire exits. Seven people were charged on Tuesday.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 110.5,
+      "cases": []
+    },
+    {
+      "id": "cold-case-dna",
+      "set": "CANDIDATE",
+      "title": "Detectives reopen a cold case after a new DNA match",
+      "summary": "The match links a man already in prison to a killing from two decades ago. Relatives were told on Friday.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 115.0,
+      "cases": []
+    },
+    {
+      "id": "orvane-data-search",
+      "set": "CANDIDATE",
+      "title": "Officers search Orvane offices in a price-fixing inquiry",
+      "summary": "Investigators took computers and contracts from two floors. The company said it is cooperating.",
+      "areas": [
+        "CRIME_JUSTICE",
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 35.5,
+      "entity": "Orvane",
+      "cases": [
+        "same_entity",
+        "border_area"
+      ]
+    },
+    {
+      "id": "fair-cash-box",
+      "set": "CANDIDATE",
+      "title": "Thieves steal the spotlight at a village fair, then the cash box",
+      "summary": "Three men distracted the crowd with a magic act while another took the takings. Police are studying phone videos.",
+      "areas": [
+        "CRIME_JUSTICE"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 73.0,
+      "cases": [
+        "misleading_words"
+      ]
+    },
+    {
+      "id": "interest-rate-hold",
+      "set": "HISTORY",
+      "title": "Central bank keeps its interest rate unchanged",
+      "summary": "The bank said inflation is falling more slowly than expected. Economists now expect the first cut in the autumn.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 960,
+      "cases": []
+    },
+    {
+      "id": "shipyard-order",
+      "set": "HISTORY",
+      "title": "Shipyard wins its largest order in twenty years",
+      "summary": "The contract for six ferries secures work for nine hundred employees. Delivery starts in three years.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 1584,
+      "cases": []
+    },
+    {
+      "id": "orvane-shares-fall",
+      "set": "HISTORY",
+      "title": "Orvane shares fall after a weak sales forecast",
+      "summary": "The company expects revenue to shrink for the first time in a decade. Analysts blamed lower demand from retailers.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "valley-post",
+      "published_hours_ago": 1440,
+      "entity": "Orvane",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "small-shops-credit",
+      "set": "HISTORY",
+      "title": "Small shops struggle to renew their credit lines",
+      "summary": "A survey found that one in four shopkeepers was refused a loan this year. Banks point to rising defaults.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 432,
+      "cases": []
+    },
+    {
+      "id": "inflation-slows-food",
+      "set": "CANDIDATE",
+      "title": "Inflation slows as food prices ease",
+      "summary": "Consumer prices rose at the lowest yearly rate in two years. Rents and insurance are still climbing.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 32.5,
+      "cases": []
+    },
+    {
+      "id": "airline-merger",
+      "set": "CANDIDATE",
+      "title": "Two regional airlines agree to merge",
+      "summary": "The combined company will serve seventy routes under one brand. Regulators have four months to approve the deal.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 85.0,
+      "cases": []
+    },
+    {
+      "id": "steel-plant-closure",
+      "set": "CANDIDATE",
+      "title": "Steelmaker plans to close its oldest plant",
+      "summary": "The closure would end twelve hundred jobs by next summer. Unions called for talks with the owners.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 122.5,
+      "cases": []
+    },
+    {
+      "id": "wage-deal-retail",
+      "set": "CANDIDATE",
+      "title": "Supermarket workers accept a two-year wage deal",
+      "summary": "Pay will rise in three steps and Sunday bonuses stay. The agreement ends a series of short strikes.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 61.0,
+      "cases": []
+    },
+    {
+      "id": "orvane-buys-tillmark",
+      "set": "CANDIDATE",
+      "title": "Orvane buys payment company Tillmark",
+      "summary": "The purchase gives Orvane access to two million merchants. Shareholders vote on the offer in May.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 16.0,
+      "entity": "Orvane",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "housing-loans-drop",
+      "set": "CANDIDATE",
+      "title": "Demand for housing loans drops to a five-year low",
+      "summary": "Higher monthly payments kept buyers away, lenders said. Builders are delaying new projects.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 19.0,
+      "cases": []
+    },
+    {
+      "id": "coffee-prices-jump",
+      "set": "CANDIDATE",
+      "title": "Coffee prices jump after a poor harvest",
+      "summary": "Traders paid the highest price in eight years on Wednesday. Roasters warned that shop prices will follow.",
+      "areas": [
+        "BUSINESS_ECONOMY",
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 70.0,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "startup-funding",
+      "set": "CANDIDATE",
+      "title": "Funding for young companies recovers after two weak years",
+      "summary": "Investors put more money into early-stage firms than in the whole of last year. Most of it went to logistics and software.",
+      "areas": [
+        "BUSINESS_ECONOMY",
+        "TECHNOLOGY"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 65.5,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "pension-fund-loss",
+      "set": "CANDIDATE",
+      "title": "Pension fund reports a loss on office buildings",
+      "summary": "Empty offices cut the value of its property by a fifth. Payments to retired members are not affected.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 83.5,
+      "cases": []
+    },
+    {
+      "id": "factory-reopens-textile",
+      "set": "CANDIDATE",
+      "title": "Textile factory reopens with a four-day week",
+      "summary": "The owner hired back half of the former staff. Output will be tested for six months before a decision on the rest.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 79.0,
+      "cases": []
+    },
+    {
+      "id": "price-war-bakeries",
+      "set": "CANDIDATE",
+      "title": "Bakeries declare a truce in a price war over bread",
+      "summary": "Two chains stopped selling loaves below cost after months of losses. Customers can expect prices to rise slightly.",
+      "areas": [
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 49.0,
+      "cases": [
+        "misleading_words"
+      ]
+    },
+    {
+      "id": "chip-low-power",
+      "set": "HISTORY",
+      "title": "Engineers present a chip that runs on a fraction of the power",
+      "summary": "The processor switches off unused circuits thousands of times a second. The first devices with it are expected next year.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 480,
+      "cases": []
+    },
+    {
+      "id": "orvane-open-source",
+      "set": "HISTORY",
+      "title": "Orvane releases its database engine as open source",
+      "summary": "Developers can now read and change the code that runs its online stores. The company will keep selling support.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 1296,
+      "entity": "Orvane",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "browser-privacy-default",
+      "set": "HISTORY",
+      "title": "Browser blocks tracking scripts by default",
+      "summary": "The new version stops hidden scripts from following users across websites. Some publishers fear lower advertising income.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 1056,
+      "cases": []
+    },
+    {
+      "id": "robot-warehouse",
+      "set": "HISTORY",
+      "title": "Warehouse robots learn to share narrow aisles",
+      "summary": "New software lets the machines agree on who passes first. Tests cut waiting time by a third.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 1104,
+      "cases": []
+    },
+    {
+      "id": "phone-battery-solid",
+      "set": "CANDIDATE",
+      "title": "Phone maker shows a solid battery that charges in ten minutes",
+      "summary": "The prototype kept most of its capacity after a thousand cycles. Mass production still needs cheaper materials.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 80.5,
+      "topic": "solid-battery",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "car-battery-solid",
+      "set": "CANDIDATE",
+      "title": "Carmaker tests solid batteries on public roads",
+      "summary": "Twenty vehicles will drive for a year with the new cells. Engineers want to know how they behave in the cold.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 71.5,
+      "topic": "solid-battery",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "language-model-offline",
+      "set": "CANDIDATE",
+      "title": "Language model runs offline on an ordinary laptop",
+      "summary": "The team compressed the model without losing much accuracy. It can summarize documents with no connection.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 98.5,
+      "cases": []
+    },
+    {
+      "id": "satellite-internet-village",
+      "set": "CANDIDATE",
+      "title": "Satellite internet reaches mountain villages for the first time",
+      "summary": "Small dishes now connect schools that had no broadband. Monthly fees are shared by the households.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 31.0,
+      "cases": []
+    },
+    {
+      "id": "patch-router-flaw",
+      "set": "CANDIDATE",
+      "title": "Router maker releases an urgent patch for a security flaw",
+      "summary": "The flaw let attackers take control of devices from outside the home. Users should install the update today.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 28.0,
+      "cases": []
+    },
+    {
+      "id": "hospital-ai-scans",
+      "set": "CANDIDATE",
+      "title": "Dunmarrow Hospital tries software that reads scans",
+      "summary": "The program marks images that need a doctor's attention first. Specialists still make every diagnosis.",
+      "areas": [
+        "TECHNOLOGY",
+        "HEALTH"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 59.5,
+      "entity": "Dunmarrow Hospital",
+      "cases": [
+        "same_entity",
+        "border_area"
+      ]
+    },
+    {
+      "id": "programming-language-release",
+      "set": "CANDIDATE",
+      "title": "Popular programming language gets a faster compiler",
+      "summary": "The release halves the build time of large projects. Older code runs without changes.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 25.0,
+      "cases": []
+    },
+    {
+      "id": "smart-glasses-return",
+      "set": "CANDIDATE",
+      "title": "Smart glasses return with a smaller display",
+      "summary": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 5.5,
+      "cases": []
+    },
+    {
+      "id": "data-center-heat",
+      "set": "CANDIDATE",
+      "title": "Data center will heat two thousand homes with its servers",
+      "summary": "Pipes will carry warm water from the cooling system to the city network. The operator promises to share the savings.",
+      "areas": [
+        "TECHNOLOGY",
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 74.5,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "quantum-error",
+      "set": "CANDIDATE",
+      "title": "Laboratory halves the error rate of a quantum computer",
+      "summary": "The method spreads each unit of information over many circuits. Useful calculations remain years away.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 46.0,
+      "cases": []
+    },
+    {
+      "id": "bug-hunt-software",
+      "set": "CANDIDATE",
+      "title": "Developers go on a bug hunt that lasts a whole weekend",
+      "summary": "Volunteers fixed four hundred defects in a free photo editor. The prize for the most fixes was a rubber beetle.",
+      "areas": [
+        "TECHNOLOGY"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 104.5,
+      "cases": [
+        "misleading_words"
+      ]
+    },
+    {
+      "id": "glacier-retreat",
+      "set": "HISTORY",
+      "title": "Glacier retreats faster than in any recorded decade",
+      "summary": "Measurements show the ice lost forty metres in a single year. Streams below it will carry less water in summer.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 1248,
+      "cases": []
+    },
+    {
+      "id": "deep-sea-species",
+      "set": "HISTORY",
+      "title": "Expedition describes thirty new species from the deep sea",
+      "summary": "Researchers filmed transparent worms and a blind crab at four thousand metres. The samples will be studied for years.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 528,
+      "cases": []
+    },
+    {
+      "id": "wetland-restoration",
+      "set": "HISTORY",
+      "title": "Restored wetland brings back rare birds",
+      "summary": "Water returned to the marsh after old drainage canals were closed. Counts found six species not seen for twenty years.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 1152,
+      "cases": []
+    },
+    {
+      "id": "telescope-first-light",
+      "set": "HISTORY",
+      "title": "New telescope records its first image of a distant galaxy",
+      "summary": "Astronomers tested the main mirror on a cluster of young stars. Regular observations start in the spring.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 720,
+      "cases": []
+    },
+    {
+      "id": "wildfire-highland",
+      "set": "CANDIDATE",
+      "title": "Wildfire burns highland forest for a fifth day",
+      "summary": "Dry wind pushed the flames over a ridge on Tuesday. Biologists fear for a colony of rare squirrels.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 10.0,
+      "topic": "wildfire",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "wildfire-coast",
+      "set": "CANDIDATE",
+      "title": "Coastal wildfire is contained after heavy rain",
+      "summary": "Crews will watch the burned slopes for landslides. The fire destroyed four hundred hectares of pine.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "valley-post",
+      "published_hours_ago": 95.5,
+      "topic": "wildfire",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "coral-heat-tolerant",
+      "set": "CANDIDATE",
+      "title": "Scientists breed coral that survives warmer water",
+      "summary": "The young corals stayed healthy after three weeks of heat. A reef trial begins next season.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 56.5,
+      "cases": []
+    },
+    {
+      "id": "asteroid-sample",
+      "set": "CANDIDATE",
+      "title": "Probe returns with dust from an asteroid",
+      "summary": "The capsule landed in the desert shortly after sunrise. Laboratories hope the grains hold traces of early water.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 23.5,
+      "cases": []
+    },
+    {
+      "id": "air-quality-city",
+      "set": "CANDIDATE",
+      "title": "Air in the city is the cleanest in thirty years",
+      "summary": "Fewer old buses and new filters at the port explain most of the change. Two districts still exceed the limit.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT",
+        "HEALTH"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 4.0,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "river-plastic-barrier",
+      "set": "CANDIDATE",
+      "title": "Floating barrier collects plastic before it reaches the sea",
+      "summary": "The barrier caught nine tonnes of waste in its first month. Engineers will add a second one upstream.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 41.5,
+      "cases": []
+    },
+    {
+      "id": "earthquake-sensors",
+      "set": "CANDIDATE",
+      "title": "Sensors on the seabed detect earthquakes earlier",
+      "summary": "The network gives coastal towns twenty more seconds of warning. Geologists also found an unknown fault.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 86.5,
+      "cases": []
+    },
+    {
+      "id": "bees-pesticide-study",
+      "set": "CANDIDATE",
+      "title": "Study links a common pesticide to lost bee colonies",
+      "summary": "Hives near treated fields shrank by a third over one summer. The manufacturer questions the method.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 89.5,
+      "cases": []
+    },
+    {
+      "id": "wolf-return-valley",
+      "set": "CANDIDATE",
+      "title": "Wolves return to a valley after eighty years",
+      "summary": "Cameras recorded a pair with four pups. Farmers will receive fences and trained dogs.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 17.5,
+      "cases": []
+    },
+    {
+      "id": "fossil-forest",
+      "set": "CANDIDATE",
+      "title": "Quarry workers uncover a fossil forest",
+      "summary": "The trunks stood upright when mud covered them long ago. Scientists have a month to map the site.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 130.0,
+      "cases": []
+    },
+    {
+      "id": "star-player-comet",
+      "set": "CANDIDATE",
+      "title": "A comet steals the show as the star of the winter sky",
+      "summary": "The visitor will be visible without a telescope for ten nights. Its next pass is in six hundred years.",
+      "areas": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 14.5,
+      "cases": [
+        "misleading_words"
+      ]
+    },
+    {
+      "id": "flu-season-early",
+      "set": "HISTORY",
+      "title": "Flu season starts early and fills waiting rooms",
+      "summary": "Clinics reported twice as many cases as in the same week last year. Doctors advise older people to get vaccinated now.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 576,
+      "cases": []
+    },
+    {
+      "id": "dunmarrow-maternity",
+      "set": "HISTORY",
+      "title": "Dunmarrow Hospital opens a larger maternity ward",
+      "summary": "The new ward has twenty rooms where partners can stay overnight. Midwives helped to design it.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 1008,
+      "entity": "Dunmarrow Hospital",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "sleep-teenagers-study",
+      "set": "HISTORY",
+      "title": "Teenagers sleep an hour less than ten years ago",
+      "summary": "Researchers followed four thousand pupils for a term. Late lessons improved both rest and mood.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 384,
+      "cases": []
+    },
+    {
+      "id": "nurses-shortage",
+      "set": "HISTORY",
+      "title": "Nurse shortage delays planned operations",
+      "summary": "Hospitals postponed one in ten operations last month. Training places will grow next year.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 912,
+      "cases": []
+    },
+    {
+      "id": "malaria-vaccine-trial",
+      "set": "CANDIDATE",
+      "title": "Malaria vaccine protects most children in a large trial",
+      "summary": "Three doses prevented severe illness in eight of ten children. Health ministries will review the data.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 50.5,
+      "topic": "vaccine-trial",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "dengue-vaccine-trial",
+      "set": "CANDIDATE",
+      "title": "Dengue vaccine enters its final trial",
+      "summary": "Twelve thousand volunteers will receive one dose or a placebo. Results are expected in two years.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 20.5,
+      "topic": "vaccine-trial",
+      "cases": [
+        "near_duplicate"
+      ]
+    },
+    {
+      "id": "heart-surgery-robotic",
+      "set": "CANDIDATE",
+      "title": "Surgeons repair a heart valve through a small cut",
+      "summary": "The patient walked the next day, the clinic said. The method suits people too weak for open surgery.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "valley-post",
+      "published_hours_ago": 107.5,
+      "cases": []
+    },
+    {
+      "id": "dunmarrow-waiting-list",
+      "set": "CANDIDATE",
+      "title": "Dunmarrow Hospital cuts its waiting list by half",
+      "summary": "Evening appointments and shared operating rooms made the difference. The hospital wants to keep the new schedule.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 88.0,
+      "entity": "Dunmarrow Hospital",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "measles-outbreak-schools",
+      "set": "CANDIDATE",
+      "title": "Measles outbreak closes three schools",
+      "summary": "Nurses are checking vaccination records of every pupil. Parents should watch for fever and a rash.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "valley-post",
+      "published_hours_ago": 92.5,
+      "cases": []
+    },
+    {
+      "id": "mental-health-line",
+      "set": "CANDIDATE",
+      "title": "Mental health line answers calls through the night",
+      "summary": "Trained listeners took two thousand calls in the first week. Many callers were under twenty-five.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 131.5,
+      "cases": []
+    },
+    {
+      "id": "antibiotic-resistance",
+      "set": "CANDIDATE",
+      "title": "Resistant infections rise in long-term care homes",
+      "summary": "Doctors urge shorter antibiotic courses and better hand washing. A national register will track new cases.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 119.5,
+      "cases": []
+    },
+    {
+      "id": "walking-blood-pressure",
+      "set": "CANDIDATE",
+      "title": "Short walks after meals lower blood pressure",
+      "summary": "Volunteers who walked for ten minutes had better readings after a month. The effect was strongest in the evening.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 109.0,
+      "cases": []
+    },
+    {
+      "id": "sugar-tax-drinks",
+      "set": "CANDIDATE",
+      "title": "Children drink less soda after a sugar tax",
+      "summary": "Sales of the sweetest drinks fell by a quarter in one year. Dentists hope to see fewer cavities.",
+      "areas": [
+        "HEALTH",
+        "BUSINESS_ECONOMY"
+      ],
+      "source": "sundial-news",
+      "published_hours_ago": 53.5,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "air-ambulance-night",
+      "set": "CANDIDATE",
+      "title": "Air ambulance starts to fly at night",
+      "summary": "Pilots trained for a year with night-vision equipment. Remote farms will wait forty minutes less for a doctor.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 26.5,
+      "cases": []
+    },
+    {
+      "id": "back-pain-exercises",
+      "set": "CANDIDATE",
+      "title": "Winning the battle against back pain takes ten minutes a day",
+      "summary": "Physiotherapists tested simple exercises with office workers. Most reported less pain after eight weeks.",
+      "areas": [
+        "HEALTH"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 29.5,
+      "cases": [
+        "misleading_words"
+      ]
+    },
+    {
+      "id": "marathon-record",
+      "set": "HISTORY",
+      "title": "Runner breaks the course record at the harbour marathon",
+      "summary": "Cool weather helped the leaders to a fast start. The winner finished two minutes ahead of the field.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 1200,
+      "cases": []
+    },
+    {
+      "id": "film-festival-winner",
+      "set": "HISTORY",
+      "title": "Quiet family drama wins the main prize at a film festival",
+      "summary": "The jury praised its patient camera work and young cast. The film opens in cinemas in the autumn.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 336,
+      "cases": []
+    },
+    {
+      "id": "kestorin-football-cup",
+      "set": "HISTORY",
+      "title": "Kestorin reach the cup final after extra time",
+      "summary": "A late header settled a tense semi-final in front of fifty thousand people. They meet the holders on Sunday.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 144,
+      "entity": "Kestorin",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "orchestra-premiere",
+      "set": "HISTORY",
+      "title": "Orchestra premieres a symphony found in an attic",
+      "summary": "The score lay in a box of letters for ninety years. Critics called the slow movement a discovery.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "ridge-observer",
+      "published_hours_ago": 672,
+      "cases": []
+    },
+    {
+      "id": "tennis-final-teenager",
+      "set": "CANDIDATE",
+      "title": "Teenager wins her first major tennis title",
+      "summary": "She came back from a set down to beat the top seed. She is the youngest champion in fifteen years.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 106.0,
+      "cases": []
+    },
+    {
+      "id": "museum-textiles",
+      "set": "CANDIDATE",
+      "title": "Museum shows five centuries of woven textiles",
+      "summary": "The exhibition includes sails, wedding dresses and a royal tent. Visitors can try a wooden loom.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "harbour-courier",
+      "published_hours_ago": 22.0,
+      "cases": []
+    },
+    {
+      "id": "cycling-mountain-stage",
+      "set": "CANDIDATE",
+      "title": "Climber takes the race lead on the mountain stage",
+      "summary": "He attacked eight kilometres from the summit and won alone. The former leader lost four minutes.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 44.5,
+      "cases": []
+    },
+    {
+      "id": "novel-prize-translator",
+      "set": "CANDIDATE",
+      "title": "Prize for a novel goes to the author and her translator",
+      "summary": "The book follows three sisters who run a lighthouse. The two winners will share the money.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "coast-report",
+      "published_hours_ago": 64.0,
+      "cases": []
+    },
+    {
+      "id": "kestorin-stadium-music",
+      "set": "CANDIDATE",
+      "title": "Kestorin turns an old stadium into a concert hall",
+      "summary": "The first season mixes opera with electronic music. Seats from the football days were kept.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 43.0,
+      "entity": "Kestorin",
+      "cases": [
+        "same_entity"
+      ]
+    },
+    {
+      "id": "basketball-comeback",
+      "set": "CANDIDATE",
+      "title": "Basketball champions win after trailing by twenty points",
+      "summary": "The bench scored half of the points in the last quarter. The series is now level.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "quill-daily",
+      "published_hours_ago": 121.0,
+      "cases": []
+    },
+    {
+      "id": "theatre-free-tickets",
+      "set": "CANDIDATE",
+      "title": "Theatre offers free tickets to first-time visitors",
+      "summary": "Actors will meet the audience after each performance. The programme runs until June.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "northern-ledger",
+      "published_hours_ago": 77.5,
+      "cases": []
+    },
+    {
+      "id": "doping-ban-rower",
+      "set": "CANDIDATE",
+      "title": "Rower banned for two years after a failed drug test",
+      "summary": "The federation rejected an appeal based on a contaminated supplement. The crew keeps its medal.",
+      "areas": [
+        "CULTURE_SPORT",
+        "CRIME_JUSTICE"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 8.5,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "video-game-orchestra",
+      "set": "CANDIDATE",
+      "title": "Concert brings music from video games to a full hall",
+      "summary": "A choir sang themes from classic adventure games. Half of the audience had never been to a concert.",
+      "areas": [
+        "CULTURE_SPORT",
+        "TECHNOLOGY"
+      ],
+      "source": "the-lantern",
+      "published_hours_ago": 52.0,
+      "cases": [
+        "border_area"
+      ]
+    },
+    {
+      "id": "street-art-festival",
+      "set": "CANDIDATE",
+      "title": "Street artists paint forty walls in one weekend",
+      "summary": "Neighbours voted for the designs in advance. A map will guide visitors through the district.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "old-town-gazette",
+      "published_hours_ago": 100.0,
+      "cases": []
+    },
+    {
+      "id": "striker-cold-goals",
+      "set": "CANDIDATE",
+      "title": "Striker nurses a cold and still scores three goals",
+      "summary": "The forward trained alone all week to protect his teammates. The win lifts the club to third place.",
+      "areas": [
+        "CULTURE_SPORT"
+      ],
+      "source": "meridian-wire",
+      "published_hours_ago": 113.5,
+      "cases": [
+        "misleading_words"
+      ]
+    }
+  ],
+  "personas": [
+    {
+      "id": "gadget-reader",
+      "split": "CALIBRATION",
+      "kind": "one_interest",
+      "interests": [
+        "TECHNOLOGY"
+      ],
+      "areas": [],
+      "signals": [
+        {
+          "kind": "SAVED",
+          "story": "chip-low-power",
+          "days_ago": 6.6
+        },
+        {
+          "kind": "SAVED",
+          "story": "orvane-open-source",
+          "days_ago": 43.1
+        },
+        {
+          "kind": "READ",
+          "story": "browser-privacy-default",
+          "days_ago": 12.8,
+          "evidence": "READ_LONG"
+        },
+        {
+          "kind": "SAVED",
+          "story": "car-battery-solid",
+          "days_ago": 2.1
+        }
+      ],
+      "dismissed": [],
+      "exposures": {
+        "phone-battery-solid": 4,
+        "language-model-offline": 3,
+        "patch-router-flaw": 1
+      }
+    },
+    {
+      "id": "ward-and-front",
+      "split": "CALIBRATION",
+      "kind": "two_interests",
+      "interests": [
+        "WAR_CONFLICT",
+        "HEALTH"
+      ],
+      "areas": [],
+      "signals": [
+        {
+          "kind": "SAVED",
+          "story": "flu-season-early",
+          "days_ago": 8.4
+        },
+        {
+          "kind": "SAVED",
+          "story": "sleep-teenagers-study",
+          "days_ago": 5.8
+        },
+        {
+          "kind": "DISCUSSED",
+          "story": "ceasefire-thessmoor",
+          "days_ago": 20.3
+        },
+        {
+          "kind": "DISCUSSED",
+          "story": "shelling-dravik",
+          "days_ago": 24.4
+        }
+      ],
+      "dismissed": [],
+      "exposures": {}
+    },
+    {
+      "id": "quiet-chooser",
+      "split": "CALIBRATION",
+      "kind": "areas_only",
+      "interests": [
+        "BUSINESS_ECONOMY",
+        "CULTURE_SPORT"
+      ],
+      "areas": [
+        "BUSINESS_ECONOMY",
+        "CULTURE_SPORT"
+      ],
+      "signals": [],
+      "dismissed": [],
+      "exposures": {}
+    },
+    {
+      "id": "newcomer",
+      "split": "CALIBRATION",
+      "kind": "no_signals",
+      "interests": [],
+      "areas": [],
+      "signals": [],
+      "dismissed": [],
+      "exposures": {}
+    },
+    {
+      "id": "field-naturalist",
+      "split": "HELD_OUT",
+      "kind": "one_interest",
+      "interests": [
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "areas": [],
+      "signals": [
+        {
+          "kind": "READ",
+          "story": "glacier-retreat",
+          "days_ago": 24.4,
+          "evidence": "READ_LONG"
+        },
+        {
+          "kind": "READ",
+          "story": "deep-sea-species",
+          "days_ago": 12.1,
+          "evidence": "SOURCE_OPENED"
+        },
+        {
+          "kind": "READ",
+          "story": "wetland-restoration",
+          "days_ago": 23.1,
+          "evidence": "READ_LONG"
+        },
+        {
+          "kind": "READ",
+          "story": "telescope-first-light",
+          "days_ago": 16.0,
+          "evidence": "OPENED"
+        }
+      ],
+      "dismissed": [],
+      "exposures": {
+        "coral-heat-tolerant": 3
+      }
+    },
+    {
+      "id": "courts-and-cinema",
+      "split": "HELD_OUT",
+      "kind": "two_interests",
+      "interests": [
+        "CRIME_JUSTICE",
+        "CULTURE_SPORT"
+      ],
+      "areas": [],
+      "signals": [
+        {
+          "kind": "SAVED",
+          "story": "bakery-arson-verdict",
+          "days_ago": 48.2
+        },
+        {
+          "kind": "DISCUSSED",
+          "story": "prison-education-ruling",
+          "days_ago": 37.0
+        },
+        {
+          "kind": "SAVED",
+          "story": "film-festival-winner",
+          "days_ago": 5.8
+        },
+        {
+          "kind": "SAVED",
+          "story": "orchestra-premiere",
+          "days_ago": 15.0
+        }
+      ],
+      "dismissed": [],
+      "exposures": {}
+    },
+    {
+      "id": "civic-generalist",
+      "split": "HELD_OUT",
+      "kind": "three_interests",
+      "interests": [
+        "WORLD_POLITICS",
+        "BUSINESS_ECONOMY",
+        "HEALTH"
+      ],
+      "areas": [
+        "HEALTH"
+      ],
+      "signals": [
+        {
+          "kind": "DISCUSSED",
+          "story": "coalition-talks-ostrelle",
+          "days_ago": 8.7
+        },
+        {
+          "kind": "DISCUSSED",
+          "story": "treaty-river-pellandra",
+          "days_ago": 20.7
+        },
+        {
+          "kind": "SAVED",
+          "story": "interest-rate-hold",
+          "days_ago": 31.5
+        },
+        {
+          "kind": "SAVED",
+          "story": "shipyard-order",
+          "days_ago": 47.3
+        },
+        {
+          "kind": "SAVED",
+          "story": "dunmarrow-maternity",
+          "days_ago": 24.6
+        },
+        {
+          "kind": "READ",
+          "story": "nurses-shortage",
+          "days_ago": 13.1,
+          "evidence": "READ_LONG"
+        }
+      ],
+      "dismissed": [],
+      "exposures": {}
+    },
+    {
+      "id": "war-weary",
+      "split": "HELD_OUT",
+      "kind": "heavy_dismisser",
+      "interests": [
+        "TECHNOLOGY",
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "areas": [
+        "TECHNOLOGY",
+        "SCIENCE_ENVIRONMENT"
+      ],
+      "signals": [
+        {
+          "kind": "SAVED",
+          "story": "robot-warehouse",
+          "days_ago": 19.2
+        },
+        {
+          "kind": "SAVED",
+          "story": "chip-low-power",
+          "days_ago": 12.3
+        }
+      ],
+      "dismissed": [
+        "offensive-dravik",
+        "dravik-corridor",
+        "drone-strike-depot",
+        "air-raid-shelters",
+        "jets-intercept",
+        "bank-robbery-arrests"
+      ],
+      "exposures": {}
+    }
+  ]
+}
