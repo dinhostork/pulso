@@ -83,6 +83,48 @@ How to read them:
 
 `test_ranking_corpus.py` checks the counts and the figures against the files.
 
+## Ranking rule
+
+Precision at 10 of the rule of #135, next to the baselines. *Affinity* is the
+order of the rule's score before the mix: it shows what the rule believes about
+interest, so it is the column to compare with the single mean vector. *Affinity,
+raw* is the same without subtracting the mean candidate. *Page* is what a reader
+gets, as the mean of 30 refreshes. Only 6 of its first 10 places are chosen by
+affinity, so it cannot come close to 1.
+
+| Persona | Split | Latest | Random | Single mean | Affinity, raw | Affinity | Page |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gadget-reader` | calibration | 0.10 | 0.15 | 0.80 | 0.70 | 0.80 | 0.50 |
+| `ward-and-front` | calibration | 0.40 | 0.30 | 1.00 | 1.00 | 1.00 | 0.70 |
+| `quiet-chooser` | calibration | 0.10 | 0.28 | 0.10 | 1.00 | 1.00 | 0.61 |
+| **Mean** | calibration | 0.20 | 0.24 | 0.63 | 0.90 | 0.93 | 0.61 |
+| `field-naturalist` | held-out | 0.30 | 0.15 | 0.80 | 0.60 | 0.70 | 0.50 |
+| `courts-and-cinema` | held-out | 0.20 | 0.25 | 0.50 | 0.40 | 1.00 | 0.62 |
+| `civic-generalist` | held-out | 0.20 | 0.44 | 1.00 | 1.00 | 1.00 | 0.72 |
+| `war-weary` | held-out | 0.40 | 0.30 | 0.80 | 0.90 | 1.00 | 0.61 |
+| **Mean** | held-out | 0.28 | 0.29 | 0.78 | 0.72 | 0.93 | 0.61 |
+
+- On both splits the affinity order beats the three baselines on average, and
+  centring beats raw similarities. The page beats Latest and random, and no
+  persona gets a worse page than Latest.
+- The rule is not better for everyone: `field-naturalist` is served better by a
+  single mean vector, 0.80 against 0.70. It has one interest, where one mean is
+  enough.
+- The page is less precise than the single mean vector for most personas. That
+  is the price of 4 recent and 4 exploration cards in every 20.
+- In 100 refreshes of each persona, every interest of a reader appears in the
+  first 20 cards and no area takes more than 60% of them.
+
+**One rule was added after looking at held-out personas.** Weights and half-lives
+follow the issue or the calibration personas. Without a minimum for each
+interest, `civic-generalist` (held-out, three interests) saw all three in only
+43 of 200 refreshes; no calibration persona has three. The minimum of two
+affinity cards for each interest in a block fixes that, so the held-out result
+for this one criterion is not independent evidence. Precision did not decide
+the number, and a new corpus or real Stories (#142) should confirm it.
+
+`test_ranking_quality.py` checks these figures.
+
 ## Interest areas
 
 How well the reference vectors of #133 place all 120 Stories, centred on the
@@ -139,5 +181,6 @@ tolerance, because the quantized model is not bit-stable across environments.
 - `ranking_corpus.py` reads and validates the file.
 - `ranking_metrics.py` holds the pure metrics, defined in its docstring.
 - `area_evaluation.py` measures the interest areas.
+- `rule_evaluation.py` runs the ranking rule on the personas.
 - `ranking_baselines.py` holds the three baselines and the failure report, which
   prints the persona and its first ten titles.

@@ -24,6 +24,13 @@ group is filled by the others and reported. At most two consecutive cards share
 the same nearest area or the same single source, unless nothing else is
 available.
 
+**Limits inside a block (added with #135):** one nearest area holds at most 12
+of the 20 cards, which keeps the 60% limit even when recent Stories share the
+area the reader follows. Each interest gets at least two affinity cards, or
+fewer when there are more than six interests, so a strong interest cannot hide
+the others. The area limit wins over the mix, and the mix wins over the limit
+on consecutive cards.
+
 **The model scores the affinity cards; it cannot change the mix.** A
 deterministic rule with the same inputs is the baseline and the fallback. Every
 parameter is part of a versioned `ranking_key`.
@@ -41,7 +48,13 @@ the reader chose.
 ## Alternatives
 - **One list ordered by score:** the simplest, but nothing guarantees recent or
   unfamiliar Stories.
-- **A single mean vector per reader:** mixes unrelated interests.
+- **A single mean vector per reader:** mixes unrelated interests. The rule is
+  compared with it on the affinity order, before the mix, because a page that
+  reserves 8 of 20 places for other cards cannot match a list of closest
+  matches.
+- **No minimum for each interest:** a synthetic reader with three interests saw
+  all of them in the first 20 cards in 43 of 200 refreshes. That persona was
+  held out, so the corpus cannot confirm the minimum independently.
 - **Scoring each page:** needs no long cursor, but repeats and skips cards.
 - **Storing the frozen order in the database:** a write in a GET, and one more
   record of behaviour to erase.
