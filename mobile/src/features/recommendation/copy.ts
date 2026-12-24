@@ -1,0 +1,64 @@
+import type { InterestArea } from "@/api/types";
+
+/**
+ * The notice version this app has the text of. It must match the text below and
+ * the server's `RECOMMENDATION_NOTICE_VERSION`. When the server requires another
+ * version, the app cannot show that text, so it never acknowledges it.
+ */
+export const NOTICE_VERSION = 1;
+
+/** The notice of docs/ux/README.md, "Phase 6 notice". A change in it needs a new version. */
+export const NOTICE_INTRO =
+  "For you orders Stories by what seems to interest you. It never changes what a Story says.";
+
+export const NOTICE_SECTIONS: { title: string; items?: string[]; text?: string }[] = [
+  {
+    title: "What Pulso uses",
+    items: [
+      "the areas you choose;",
+      "the Stories you save and the discussions you join;",
+      'the Stories you mark "Not interested";',
+      "the Stories you open;",
+      "about how long you read them: under 10 seconds, 10 to 30 seconds, 30 seconds to 2 minutes, or longer;",
+      "the sources you open;",
+      "which For you cards appeared on your screen.",
+    ],
+  },
+  {
+    title: "What Pulso never uses to order your feed",
+    items: [
+      "your position or the text of your Opinions and replies;",
+      'what you mark as "Represents me";',
+      "how popular a Story is.",
+    ],
+  },
+  {
+    title: "How long it is kept",
+    text: 'What you open and read, and which cards appeared, is deleted automatically after 30 days. "Not interested" is kept for 90 days. Latest also records which cards appeared, for 30 days, but that never changes your feed.',
+  },
+  {
+    title: "You are in control",
+    text: 'In Personalization you can pause or reset at any time. Pausing stops the recording of what you open and read, and stops its use, but keeps what is stored until it expires. Reset deletes your areas, your "Not interested" choices, what you opened and read, and the record of For you cards right away.',
+  },
+];
+
+export const AREA_LABELS: Record<InterestArea, string> = {
+  WORLD_POLITICS: "World politics",
+  WAR_CONFLICT: "War and conflict",
+  CRIME_JUSTICE: "Crime and justice",
+  BUSINESS_ECONOMY: "Business and economy",
+  TECHNOLOGY: "Technology",
+  SCIENCE_ENVIRONMENT: "Science and environment",
+  HEALTH: "Health",
+  CULTURE_SPORT: "Culture and sport",
+};
+
+export const PAUSE_TEXT =
+  'Pulso stops recording what you open and read, and stops using it. Pausing does not delete: what is already stored about your reading is deleted after 30 days. Your areas and "Not interested" choices stay.';
+export const RESET_TEXT =
+  'Deletes your areas, your "Not interested" choices, what you opened and read, and the record of For you cards now. Your saved Stories and Opinions stay, but earlier ones no longer shape your feed.';
+export const RESET_WHILE_PAUSED_TEXT = "Personalization stays paused.";
+export const UPDATE_APP_TEXT =
+  "The notice about personalization has changed, and this version of the app cannot show it. Update Pulso to use For you. Until then, Pulso records nothing new about your reading.";
+export const WRITE_FAILED_TEXT =
+  "Pulso could not confirm the change. Check your connection and try again.";

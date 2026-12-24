@@ -988,6 +988,7 @@ nothing.
 | Pause | "Pulso stops recording what you open and read, and stops using it. Pausing does not delete: what is already stored about your reading is deleted after 30 days. Your areas and "Not interested" choices stay." |
 | Reset | "Deletes your areas, your "Not interested" choices, what you opened and read, and the record of For you cards now. Your saved Stories and Opinions stay, but earlier ones no longer shape your feed." |
 | Reset while paused | The same, plus "Personalization stays paused." |
+| Notice changed, app without its text | "The notice about personalization has changed, and this version of the app cannot show it. Update Pulso to use For you. Until then, Pulso records nothing new about your reading." with "Show Latest" |
 
 | Area | Label |
 | --- | --- |
