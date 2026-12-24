@@ -75,3 +75,7 @@ Story merge/split/redirect policy, user data export/erasure UX, and
 Recommendation consumption require their own explicit contracts. Persistent
 media or third-party media caching requires a dedicated media/object-storage
 ADR before implementation.
+
+[ADR-0019](0019-recommendation-signals-and-privacy.md) is the contract for
+Recommendation. It adds bounded reading events to Reading as a separate table;
+the relation policies for Bookmark and FeedImpression do not change.

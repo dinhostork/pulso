@@ -902,3 +902,111 @@ Still outside this phase:
 - Pulse evolution and position history;
 - "most relevant" sorting;
 - sharing, contributing factors and public profiles.
+
+## Phase 6 interaction boundary
+
+Phase 6 adds the For you order, its explanation and its controls. Wire
+contracts are in
+[`docs/contracts/recommendation`](../contracts/recommendation/README.md); the
+rules are in the [Recommendation design](../architecture/recommendation.md).
+Everything below stays hidden behind `FOR_YOU_ENABLED = false` until #142.
+
+### Phase 6 route map
+
+- `/` (#136): the Feed gains a control with **For you** (default) and
+  **Latest**. Each mode keeps its own list and scroll position.
+- `/personalization/notice` (#134): the notice, shown before For you is used for
+  the first time and again when it changes.
+- `/personalization/areas` (#134): choose zero to eight areas. Skip is as
+  visible as Continue.
+- `/personalization` (#134): areas, pause or resume, reset, the notice text and
+  data licences. Opened from the account area of the Feed header.
+
+```mermaid
+flowchart LR
+    Feed["Feed: For you"] -->|notice not seen| Notice["Notice"]
+    Notice -->|Continue| Areas["Choose areas"]
+    Notice -->|Not now| Latest["Feed: Latest"]
+    Areas -->|Continue or Skip| Feed
+    Feed <-->|one tap| Latest
+    Feed --> Settings["Personalization"]
+    Settings --> Areas
+```
+
+### Phase 6 notice
+
+> **How For you works**
+>
+> For you orders Stories by what seems to interest you. It never changes what a
+> Story says.
+>
+> **What Pulso uses**
+> - the areas you choose;
+> - the Stories you save and the discussions you join;
+> - the Stories you mark "Not interested";
+> - the Stories you open;
+> - about how long you read them: under 10 seconds, 10 to 30 seconds, 30 seconds
+>   to 2 minutes, or longer;
+> - the sources you open;
+> - which For you cards appeared on your screen.
+>
+> **What Pulso never uses to order your feed**
+> - your position or the text of your Opinions and replies;
+> - what you mark as "Represents me";
+> - how popular a Story is.
+>
+> **How long it is kept**
+> What you open and read, and which cards appeared, is deleted automatically
+> after 30 days. "Not interested" is kept for 90 days. Latest also records which
+> cards appeared, for 30 days, but that never changes your feed.
+>
+> **You are in control**
+> In Personalization you can pause or reset at any time. Pausing stops the
+> recording of what you open and read, and stops its use, but keeps what is
+> stored until it expires. Reset deletes your areas, your "Not interested"
+> choices, what you opened and read, and the record of For you cards right away.
+
+The text must match what is stored. A change in stored data changes this text
+and its version. "Continue" acknowledges it; "Not now" opens Latest and stores
+nothing.
+
+### Phase 6 copy
+
+| State | Shown to the reader |
+| --- | --- |
+| `INTEREST_AREA` | "Close to your interest in {area}" |
+| `SIMILAR_TO_SAVED` | "Similar to Stories you saved" |
+| `SIMILAR_TO_DISCUSSED` | "Similar to Stories you discussed" |
+| `SIMILAR_TO_READ` | "Similar to Stories you read" |
+| `RECENT` | "Recent" |
+| `EXPLORATION` | "Something different from your usual" |
+| Dismiss a card | "Not interested", then "You will see fewer Stories like this." with "Undo" |
+| No signals yet | Latest order, with "Choose areas or save Stories to make this feed yours." |
+| Paused | Latest only, with "Personalization is paused." and "Resume" |
+| For you failed | "For you could not be loaded." with "Try again" and "Show Latest" |
+| End of the order | "You have reached the end of this selection." with "Refresh" and "Show Latest" |
+| Pause | "Pulso stops recording what you open and read, and stops using it. Pausing does not delete: what is already stored about your reading is deleted after 30 days. Your areas and "Not interested" choices stay." |
+| Reset | "Deletes your areas, your "Not interested" choices, what you opened and read, and the record of For you cards now. Your saved Stories and Opinions stay, but earlier ones no longer shape your feed." |
+| Reset while paused | The same, plus "Personalization stays paused." |
+
+| Area | Label |
+| --- | --- |
+| `WORLD_POLITICS` | World politics |
+| `WAR_CONFLICT` | War and conflict |
+| `CRIME_JUSTICE` | Crime and justice |
+| `BUSINESS_ECONOMY` | Business and economy |
+| `TECHNOLOGY` | Technology |
+| `SCIENCE_ENVIRONMENT` | Science and environment |
+| `HEALTH` | Health |
+| `CULTURE_SPORT` | Culture and sport |
+
+A reason is general: it never names the saved Story, a position or an Opinion,
+because people nearby may see the screen. An area appears only as the reader's
+own choice, never as a label of the Story. Modes never switch silently, and the
+reset action is on the same screen as pause.
+
+Still outside this phase:
+- following topics, entities or sources;
+- choosing how much of the feed is exploration;
+- search and notifications;
+- content in Portuguese.

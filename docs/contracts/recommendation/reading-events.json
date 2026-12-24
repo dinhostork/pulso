@@ -1,0 +1,70 @@
+{
+  "request": {
+    "events": [
+      {
+        "event_id": "7d9f2c1e-5a46-4b0e-9a55-2f3f6b0f8a01",
+        "kind": "STORY_OPENED",
+        "story_id": "9007199254740993",
+        "reading_session_id": "b81f6f0a-3c7e-4e92-9d57-6a1c0e8f4d10",
+        "duration_bucket": null,
+        "article_id": null,
+        "policy_version": 1,
+        "occurred_at": "2026-12-22T20:05:00Z"
+      },
+      {
+        "event_id": "0c6d1b52-8a5e-4d3c-b1f4-6f0a7f9d2e02",
+        "kind": "SOURCE_OPENED",
+        "story_id": "9007199254740993",
+        "reading_session_id": "b81f6f0a-3c7e-4e92-9d57-6a1c0e8f4d10",
+        "duration_bucket": null,
+        "article_id": "9007199254745993",
+        "policy_version": 1,
+        "occurred_at": "2026-12-22T20:05:40Z"
+      },
+      {
+        "event_id": "e2b7a9d4-31c8-4f6b-8c0d-91a4c5d7ef03",
+        "kind": "STORY_READ",
+        "story_id": "9007199254740993",
+        "reading_session_id": "b81f6f0a-3c7e-4e92-9d57-6a1c0e8f4d10",
+        "duration_bucket": "FROM_30_TO_120S",
+        "article_id": null,
+        "policy_version": 1,
+        "occurred_at": "2026-12-22T20:06:10Z"
+      },
+      {
+        "event_id": "5f8e0a36-7b2d-4c19-a6e3-0d4b8c2f1a04",
+        "kind": "STORY_OPENED",
+        "story_id": "999",
+        "reading_session_id": "b81f6f0a-3c7e-4e92-9d57-6a1c0e8f4d10",
+        "duration_bucket": null,
+        "article_id": null,
+        "policy_version": 1,
+        "occurred_at": "2026-12-22T20:06:30Z"
+      }
+    ]
+  },
+  "response": {
+    "results": [
+      {
+        "event_id": "7d9f2c1e-5a46-4b0e-9a55-2f3f6b0f8a01",
+        "outcome": "accepted",
+        "code": null
+      },
+      {
+        "event_id": "0c6d1b52-8a5e-4d3c-b1f4-6f0a7f9d2e02",
+        "outcome": "accepted",
+        "code": null
+      },
+      {
+        "event_id": "e2b7a9d4-31c8-4f6b-8c0d-91a4c5d7ef03",
+        "outcome": "duplicate",
+        "code": null
+      },
+      {
+        "event_id": "5f8e0a36-7b2d-4c19-a6e3-0d4b8c2f1a04",
+        "outcome": "rejected",
+        "code": "story_not_found"
+      }
+    ]
+  }
+}
