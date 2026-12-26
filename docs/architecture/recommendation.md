@@ -1,7 +1,7 @@
 # Recommendation (Phase 6)
 
 Status: **in progress**. #125 defined the contracts, #127 the module and its
-schema, #128 the intake of reading events, #131 the reader's controls, and #138
+schema, #128 the intake of reading events, #131 the reader's controls, #138
 the stored profiles, and #139 the ranking model. Each section names the issue
 that implements it. This document is the single source of truth for Phase 6
 behaviour. Decisions are recorded in
