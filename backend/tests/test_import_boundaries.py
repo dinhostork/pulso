@@ -42,7 +42,7 @@ RECOMMENDATION_INTERFACES = (
     # A page of cards with the viewer state, and its wire form (#140).
     "reading.application.feed",
     "reading.serializers",
-    # Offline training only (#139); test_ranking_model.py keeps it out of the server.
+    # Offline training (#139) and evaluation only; test_ranking_model.py keeps it out of the server.
     "news.domain.embeddings",
 )
 

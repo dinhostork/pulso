@@ -1,6 +1,6 @@
 """Replay recorded local-model vectors for the ranking corpus, offline (#129).
 
-`corpus/recorded_local_embeddings.json` holds one vector per corpus Story,
+`recommendation/evaluation/corpus/recorded_local_embeddings.json` holds one vector per corpus Story,
 keyed by the SHA-256 of the exact text News would embed, in the format of
 `tests.semantic.recorded`. Replaying needs no model and no network. A text that
 was not recorded fails instead of inventing a vector, so neither the corpus nor
@@ -18,33 +18,18 @@ the comparison allows `TOLERANCE` for each value.
 
 import json
 import sys
-from pathlib import Path
 
+from recommendation.evaluation.personas import RECORDING_PATH
+from recommendation.evaluation.ranking_corpus import read_corpus
 from semantic.local_embeddings import LocalEmbeddingProvider
-from tests.recommendation.ranking_corpus import RankingCorpus, read_corpus
 from tests.semantic import recorded
 
 #: Far below any difference that could reorder Stories; drift of 0.0005 was seen (#129).
 TOLERANCE = 0.002
 
-RECORDING_PATH = Path(__file__).resolve().parent / "corpus" / "recorded_local_embeddings.json"
-
-
-class RecordedEmbeddingProvider(recorded.RecordedEmbeddingProvider):
-    identity = LocalEmbeddingProvider.identity
-    recording_path = RECORDING_PATH
-
 
 def corpus_inputs() -> list[str]:
     return [story.embedding_input for story in read_corpus().stories.values()]
-
-
-def corpus_vectors(corpus: RankingCorpus) -> dict[str, tuple[float, ...]]:
-    """Story id -> its recorded vector."""
-
-    stories = list(corpus.stories.values())
-    vectors = RecordedEmbeddingProvider().embed([story.embedding_input for story in stories])
-    return {story.id: vector for story, vector in zip(stories, vectors, strict=True)}
 
 
 def recording_problems(document: dict, texts: list[str]) -> list[str]:

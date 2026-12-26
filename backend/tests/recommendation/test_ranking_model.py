@@ -137,14 +137,15 @@ def test_an_unusable_file_means_the_rule_and_one_warning(
 # --- boundary ------------------------------------------------------------------------
 
 
-def test_only_training_imports_training_or_the_article_input_rule():
-    """The server must not depend on the offline command, nor embed a text."""
+def test_only_offline_code_imports_training_evaluation_or_the_article_input_rule():
+    """The server must not depend on the offline packages, nor embed a text."""
 
-    offline = ("recommendation.training", "news.domain.embeddings")
+    offline = ("recommendation.training", "recommendation.evaluation", "news.domain.embeddings")
+    command = BACKEND / "recommendation/management/commands/recommendation_compare.py"
     found = {}
     for package in ("accounts", "config", "news", "opinions", "reading", "recommendation"):
         for path in (BACKEND / package).rglob("*.py"):
-            if "training" in path.parts:
+            if {"training", "evaluation"} & set(path.parts) or path == command:
                 continue
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 names = [a.name for a in node.names] if isinstance(node, ast.Import) else []

@@ -1,7 +1,6 @@
 """Read the synthetic ranking corpus (#129).
 
-The corpus (`tests/recommendation/corpus/corpus.json`, catalogued in that
-directory's README) is ground truth for ranking: `areas` says what each
+The corpus (`corpus/corpus.json`, catalogued in that directory's README) is ground truth for ranking: `areas` says what each
 fictional Story is about, and `interests` which areas each persona should find
 relevant. It holds no vectors, similarities, weights or ranker output.
 
@@ -17,11 +16,11 @@ from pathlib import Path
 from types import MappingProxyType
 
 from news.domain.embeddings import article_embedding_input
+from recommendation.domain.areas import InterestArea
 
 CORPUS_PATH = Path(__file__).resolve().parent / "corpus" / "corpus.json"
-_CONTRACTS = Path(__file__).resolve().parents[3] / "docs" / "contracts" / "recommendation"
 
-AREAS = tuple(json.loads((_CONTRACTS / "preferences-default.json").read_text())["available_areas"])
+AREAS = tuple(area.value for area in InterestArea)
 SETS = ("HISTORY", "CANDIDATE")
 CASES = ("same_entity", "border_area", "near_duplicate", "misleading_words")
 SPLITS = ("CALIBRATION", "HELD_OUT")

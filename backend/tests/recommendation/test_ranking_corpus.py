@@ -6,6 +6,14 @@ import re
 
 import pytest
 
+from recommendation.evaluation.personas import corpus_vectors
+from recommendation.evaluation.ranking_corpus import (
+    AREAS,
+    CORPUS_PATH,
+    PERSONA_KINDS,
+    CorpusError,
+    read_corpus,
+)
 from tests.recommendation.ranking_baselines import (
     baseline_precision,
     describe,
@@ -14,19 +22,11 @@ from tests.recommendation.ranking_baselines import (
     shuffled,
     single_mean,
 )
-from tests.recommendation.ranking_corpus import (
-    AREAS,
-    CORPUS_PATH,
-    PERSONA_KINDS,
-    CorpusError,
-    read_corpus,
-)
 from tests.recommendation.ranking_metrics import interest_coverage
 from tests.recommendation.recorded_embeddings import (
     RECORDING_PATH,
     TOLERANCE,
     corpus_inputs,
-    corpus_vectors,
     largest_difference,
     record,
     recording_problems,

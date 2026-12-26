@@ -8,11 +8,11 @@ import pytest
 
 from recommendation.application.ranking_model import ranking_model
 from recommendation.domain.ranking import RULE_WEIGHTS
+from recommendation.evaluation.personas import corpus_vectors
+from recommendation.evaluation.ranking_corpus import CORPUS_PATH, read_corpus
 from semantic.local_embeddings import LocalEmbeddingProvider
 from tests.recommendation import ranking_metrics as metrics
 from tests.recommendation.ranking_baselines import describe
-from tests.recommendation.ranking_corpus import CORPUS_PATH, read_corpus
-from tests.recommendation.recorded_embeddings import corpus_vectors
 from tests.recommendation.rule_evaluation import CorpusRanker, mean_figures, readme_table
 
 README = (CORPUS_PATH.parent / "README.md").read_text(encoding="utf-8")

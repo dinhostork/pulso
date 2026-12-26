@@ -12,8 +12,8 @@ import numpy as np
 
 from recommendation.application.area_vectors import area_vectors
 from recommendation.domain.area_affinity import area_similarities, unit_mean
+from recommendation.evaluation.ranking_corpus import AREAS, RankingCorpus, RankingStory
 from semantic.local_embeddings import LocalEmbeddingProvider
-from tests.recommendation.ranking_corpus import AREAS, RankingCorpus, RankingStory
 
 MARGIN_QUANTILES = (0.1, 0.5, 0.9)
 

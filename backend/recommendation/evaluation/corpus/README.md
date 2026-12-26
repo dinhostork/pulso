@@ -184,7 +184,16 @@ tolerance, because the quantized model is not bit-stable across environments.
 
 ## Modules
 
+In `recommendation/evaluation/`, because `recommendation_compare` needs them in a
+deployment without the tests:
+
 - `ranking_corpus.py` reads and validates the file.
+- `personas.py` turns a persona into signals, with the recorded vectors.
+- `comparison.py` ranks local Stories for a persona.
+
+In `backend/tests/recommendation/`:
+
+- `recorded_embeddings.py` records the vectors again.
 - `ranking_metrics.py` holds the pure metrics, defined in its docstring.
 - `area_evaluation.py` measures the interest areas.
 - `rule_evaluation.py` runs the ranking rule on the personas.

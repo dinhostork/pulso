@@ -2,8 +2,8 @@
 
 Status: **in progress**. #125 defined the contracts, #127 the module and its
 schema, #128 the intake of reading events, #131 the reader's controls, #138
-the stored profiles, #139 the ranking model, and #140 the For you endpoint. The
-app does not show it before #142. Each section names the issue
+the stored profiles, #139 the ranking model, #140 the For you endpoint, and #141
+the operator commands. The app does not show it before #142. Each section names the issue
 that implements it. This document is the single source of truth for Phase 6
 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
@@ -238,7 +238,7 @@ shown as its label.
 
 On the synthetic corpus the nearest area is right for 117 of 120 Stories, and
 for at least 93% in every area. The
-[corpus README](../../backend/tests/recommendation/corpus/README.md#interest-areas)
+[corpus README](../../backend/recommendation/evaluation/corpus/README.md#interest-areas)
 has the confusion table and the margins. On 176 real Stories, an earlier check
 with one phrase for each area found 82%, so expect less on real news.
 
@@ -624,6 +624,55 @@ ms. A cursor with 200 IDs takes about 900 characters with IDs of today's size an
 Ranking 300 candidates against 50 signals and 20 dismissals took about 10 ms on
 a development machine (#135). The limit is 50 ms.
 
+## Operator runbook (#141)
+
+**Implemented.** The commands parse arguments and print. The rules live in
+`recommendation/application/integrity.py`, `inspection.py`, `profiles.py` and
+`recommendation/evaluation/comparison.py`.
+
+| Command | Purpose |
+| --- | --- |
+| `recommendation_integrity` | Audit profiles, retention and the ranking files; exits non-zero on errors |
+| `recommendation_explain --user USERNAME [--show-content]` | Explain the order one account gets now |
+| `recommendation_compare --persona NAME [--limit N] [--seed N]` | Latest, rule and model side by side on local Stories |
+| `recommendation_rebuild (--user USERNAME / --all) [--apply]` | Rebuild stored profiles; a dry run by default |
+
+No command shows a position, Opinion text, or when or for how long somebody read.
+
+Errors of `recommendation_integrity`:
+
+| Count | Meaning |
+| --- | --- |
+| `profile_entry_without_signal` | An entry outlived its bookmark, discussion, reading or chosen area |
+| `profile_entry_past_its_window` | An entry rests on a signal older than its window, such as an expired event |
+| `profile_entry_different_from_signal` | A profile claims to be current, and an entry is missing or has other values |
+| `profile_of_account_paused_too_long` | A pause of over 30 days did not delete the profile |
+| `profile_past_retention` | Nothing rebuilt the profile for 30 days and it still exists |
+| `dismissal_past_retention`, `reading_event_past_retention`, `feed_impression_past_retention` | Pruning did not delete these rows |
+| `unknown_area` | An area that is not one of the eight. The database refuses one, so a constraint is missing |
+| `ranking_model_unusable` | The model is configured but the rule ranks instead |
+| `area_vectors_missing` | No area vectors for the configured embedding model: chosen areas have no effect |
+
+- **A day of grace.** An undone signal leaves the stored profile stale until the
+  next sweep. That is normal and harmless, because a stale profile is never used.
+  Its entries count as errors only when it was built over a day ago. Rows past
+  their retention have the same grace. A profile that claims to be current is
+  checked at once.
+- `stale_profile` and `active_account_without_recent_profile` are informational.
+  The second stays above 0 while Beat or the worker is not running.
+- The profile of a paused account is only checked for its age, because nothing
+  reads or rebuilds it.
+- The audit reads 200 accounts for each snapshot and prints counts only.
+- **`explain`** ranks as a request would, with a fixed seed, so exploration cards
+  differ from what the reader saw. A paused account, or one that has not seen the
+  notice, shows only its state: no signal is read. `--show-content` adds Story IDs,
+  areas and reasons, which say what a person did. Treat that output as private.
+- **`compare`** reads News tables only, so it runs on a database without accounts.
+  The personas are fictional, and News must use the model their vectors were
+  recorded with.
+- **`rebuild`** does what the hourly sweep does. `superseded` means that the
+  signals changed meanwhile; the next sweep tries again.
+
 ## Evaluation (#129, #135, #139)
 
 | Source | Shows | Does not show |
@@ -633,7 +682,7 @@ a development machine (#135). The limit is 50 ms.
 | Manual review of real public Stories (#142) | Visible defects | Satisfaction |
 
 The synthetic corpus is **implemented** (#129) in
-[`backend/tests/recommendation/corpus`](../../backend/tests/recommendation/corpus/README.md):
+[`backend/recommendation/evaluation/corpus`](../../backend/recommendation/evaluation/corpus/README.md):
 120 Stories, 15 for each area, of which 88 are ranked and 32 are older and only
 serve as signals. Eight personas are split into four for calibration and four
 held out. Its README holds the baseline figures of Latest, a random order and a

@@ -16,7 +16,7 @@ from statistics import fmean
 
 import numpy as np
 
-from tests.recommendation.ranking_corpus import Persona, RankingCorpus
+from recommendation.evaluation.ranking_corpus import Persona, RankingCorpus
 from tests.recommendation.ranking_metrics import precision_at
 
 RANDOM_ORDERS = 200
