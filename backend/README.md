@@ -1903,6 +1903,33 @@ cursor shows what a reader is offered and why.
 model could not be used and the rule ranked. `RECOMMENDATION_RANKER=rule` chooses
 the rule on purpose.
 
+## Recommendation runbook
+
+Meaning of every count:
+[Recommendation — Operator runbook](../docs/architecture/recommendation.md#operator-runbook-141).
+
+```sh
+python manage.py recommendation_integrity
+
+# Why does this account get this order?
+python manage.py recommendation_explain --user USERNAME
+python manage.py recommendation_explain --user USERNAME --show-content   # private stdout
+
+# What would a fictional reader get from the local Stories?
+python manage.py recommendation_compare --persona gadget-reader
+
+# Count, then store
+python manage.py recommendation_rebuild --all
+python manage.py recommendation_rebuild --all --apply
+```
+
+| Symptom | Check | Action |
+| --- | --- | --- |
+| A `..._past_retention` or `profile_of_account_paused_too_long` count | Beat and the worker | Start them. Pruning runs every hour, and the notice promises these limits to readers |
+| `profile_entry_without_signal` or `profile_entry_past_its_window` | `recommendation_rebuild --all` counts the profiles that would change | Add `--apply`; for a lasting fix, start Beat and the worker |
+| `ranking_model_unusable` | `"operation": "ranking_model_load"` in the log names the reason | Train the model again for this embedding model, or set `RECOMMENDATION_RANKER=rule` |
+| `area_vectors_missing` | `NEWS_EMBEDDING_PROVIDER` changed | Record the vectors again (`recommendation/application/area_vectors.py`) |
+
 ## Recommendation controls
 
 A reader chooses areas, pauses, dismisses Stories and resets through

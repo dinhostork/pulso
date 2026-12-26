@@ -11,11 +11,12 @@ import json
 import logging
 import time
 from collections import Counter
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
+from itertools import takewhile
 
 from django.conf import settings
 from django.db import connection, transaction
@@ -61,6 +62,8 @@ logger = logging.getLogger("pulso.recommendation.profiles")
 LONG_READS = frozenset({"FROM_30_TO_120S", "OVER_120S"})
 #: More than a profile keeps, because an older long read outranks a recent open.
 MAX_READ_STORIES = 1000
+#: For the audit: more Stories than one account can have signals for.
+AUDIT_LIMIT = 1_000_000
 PRUNE_BATCH_SIZE = 1000
 PRUNE_MAX_BATCHES = 100
 
@@ -137,36 +140,38 @@ def input_signature(
     return hashlib.sha256(json.dumps(content).encode()).hexdigest()
 
 
+def _story_signals(
+    preference: RecommendationPreference, now: datetime, *, strong_limit: int, read_limit: int
+) -> list[StoryEntry]:
+    user_id, windows = preference.user_id, _Windows.of(preference, now)
+    saved = saved_stories(user_id=user_id, since=windows.strong, limit=strong_limit)
+    joined = participated_story_ids(user_id=user_id, since=windows.strong, limit=strong_limit)
+    read = reading_evidence(user_id=user_id, since=windows.reading, limit=read_limit)
+    kinds = ProfileEntryKind
+    return [
+        *(StoryEntry(kinds.SAVED, s.story_id, STRONG_WEIGHT, s.saved_at) for s in saved),
+        *(StoryEntry(kinds.DISCUSSED, j.story_id, STRONG_WEIGHT, j.declared_at) for j in joined),
+        *(
+            StoryEntry(
+                kinds.READ,
+                item.story_id,
+                reading_weight(
+                    long_read=item.longest_read in LONG_READS, source_opened=item.source_opened
+                ),
+                item.latest_at,
+            )
+            for item in read
+        ),
+    ]
+
+
 def _entries_from_signals(
     preference: RecommendationPreference, areas: Collection[InterestArea], now: datetime
 ) -> ProfileEntries:
-    user_id, windows = preference.user_id, _Windows.of(preference, now)
-    saved = saved_stories(user_id=user_id, since=windows.strong, limit=MAX_STORY_SIGNALS)
-    joined = participated_story_ids(user_id=user_id, since=windows.strong, limit=MAX_STORY_SIGNALS)
-    read = reading_evidence(user_id=user_id, since=windows.reading, limit=MAX_READ_STORIES)
-    kinds = ProfileEntryKind
-    return build_entries(
-        areas,
-        [
-            *(StoryEntry(kinds.SAVED, s.story_id, STRONG_WEIGHT, s.saved_at) for s in saved),
-            *(
-                StoryEntry(kinds.DISCUSSED, j.story_id, STRONG_WEIGHT, j.declared_at)
-                for j in joined
-            ),
-            *(
-                StoryEntry(
-                    kinds.READ,
-                    item.story_id,
-                    reading_weight(
-                        long_read=item.longest_read in LONG_READS,
-                        source_opened=item.source_opened,
-                    ),
-                    item.latest_at,
-                )
-                for item in read
-            ),
-        ],
+    signals = _story_signals(
+        preference, now, strong_limit=MAX_STORY_SIGNALS, read_limit=MAX_READ_STORIES
     )
+    return build_entries(areas, signals)
 
 
 def _stored_entries(profile: InterestProfile) -> ProfileEntries:
@@ -182,6 +187,10 @@ def _stored_entries(profile: InterestProfile) -> ProfileEntries:
     return build_entries(areas, stories)
 
 
+def _is_current(profile: InterestProfile, signature: str) -> bool:
+    return (profile.input_signature, profile.profile_key) == (signature, current_profile_key())
+
+
 def load_profile(preference: RecommendationPreference) -> Profile:
     """The profile of an active account for one request. Never writes.
 
@@ -193,17 +202,13 @@ def load_profile(preference: RecommendationPreference) -> Profile:
     now, areas = timezone.now(), _areas(preference.user_id)
     signature = input_signature(preference, areas, now)
     profile = InterestProfile.objects.filter(user_id=preference.user_id).first()
-    if (
-        profile is not None
-        and profile.input_signature == signature
-        and profile.profile_key == current_profile_key()
-    ):
+    if profile is not None and _is_current(profile, signature):
         return Profile(_stored_entries(profile), stored=True)
     return Profile(_entries_from_signals(preference, areas, now), stored=False)
 
 
 @contextmanager
-def _signal_snapshot():
+def signal_snapshot():
     """Every read inside sees the same rows.
 
     Read apart, a bookmark made and removed between two statements could leave
@@ -211,7 +216,7 @@ def _signal_snapshot():
     """
 
     if connection.in_atomic_block:
-        raise RuntimeError("A profile rebuild cannot run inside another transaction")
+        raise RuntimeError("Profile signals cannot be read inside another transaction")
     with transaction.atomic():
         with connection.cursor() as cursor:
             cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
@@ -220,6 +225,17 @@ def _signal_snapshot():
 
 def _before_storing() -> None:
     """Deterministic concurrency-test seam; intentionally does nothing."""
+
+
+def _signals_now(user_id: int, now: datetime) -> tuple[str, ProfileEntries]:
+    """The signature and the entries of one active account, or `PersonalizationRefused`."""
+
+    preference = require_active(RecommendationPreference.objects.filter(user_id=user_id).first())
+    areas = _areas(user_id)
+    return (
+        input_signature(preference, areas, now),
+        _entries_from_signals(preference, areas, now),
+    )
 
 
 def rebuild_profile(user_id: int) -> RebuildOutcome:
@@ -231,15 +247,11 @@ def rebuild_profile(user_id: int) -> RebuildOutcome:
     """
 
     now = timezone.now()
-    with _signal_snapshot():
-        preference = RecommendationPreference.objects.filter(user_id=user_id).first()
+    with signal_snapshot():
         try:
-            require_active(preference)
+            signature, entries = _signals_now(user_id, now)
         except PersonalizationRefused:
             return RebuildOutcome.INACTIVE
-        areas = _areas(user_id)
-        signature = input_signature(preference, areas, now)
-        entries = _entries_from_signals(preference, areas, now)
     _before_storing()
     with transaction.atomic():
         try:
@@ -252,14 +264,31 @@ def rebuild_profile(user_id: int) -> RebuildOutcome:
         return _store(user_id, signature, entries, now)
 
 
+def preview_rebuild(user_id: int) -> RebuildOutcome:
+    """What `rebuild_profile` would do now. Never writes."""
+
+    with signal_snapshot():
+        try:
+            signature, entries = _signals_now(user_id, timezone.now())
+        except PersonalizationRefused:
+            return RebuildOutcome.INACTIVE
+        profile = InterestProfile.objects.filter(user_id=user_id).first()
+        same = _holds(profile, signature, entries)
+        return RebuildOutcome.UNCHANGED if same else RebuildOutcome.REBUILT
+
+
+def _holds(profile: InterestProfile | None, signature: str, entries: ProfileEntries) -> bool:
+    return (
+        profile is not None
+        and _is_current(profile, signature)
+        and _stored_entries(profile) == entries
+    )
+
+
 def _store(user_id: int, signature: str, entries: ProfileEntries, now: datetime) -> RebuildOutcome:
     key = current_profile_key()
     profile = InterestProfile.objects.select_for_update().filter(user_id=user_id).first()
-    unchanged = (
-        profile is not None
-        and (profile.input_signature, profile.profile_key) == (signature, key)
-        and _stored_entries(profile) == entries
-    )
+    unchanged = _holds(profile, signature, entries)
     if profile is None:
         profile = InterestProfile(user_id=user_id)
     profile.input_signature, profile.profile_key, profile.computed_at = signature, key, now
@@ -293,7 +322,59 @@ def _store(user_id: int, signature: str, entries: ProfileEntries, now: datetime)
     return RebuildOutcome.REBUILT
 
 
-def _active_accounts():
+@dataclass(frozen=True)
+class ProfileCheck:
+    """How one stored profile differs from the account's signals. Counts only."""
+
+    #: Its signals changed and no sweep has stored them yet. Normal for a while.
+    stale: bool
+    #: Entries whose signal does not exist any more.
+    without_signal: int = 0
+    #: Entries whose signal is older than its window.
+    past_window: int = 0
+    #: Entries that are missing or hold other values although the profile claims to be current.
+    different: int = 0
+
+
+def check_profile(
+    preference: RecommendationPreference, profile: InterestProfile, *, stale_since: datetime
+) -> ProfileCheck:
+    """Compare the profile of an active account with its signals. Never writes.
+
+    A stale profile is never used and the next sweep replaces it, so its entries
+    count only when it was built before `stale_since`. The caller holds the snapshot.
+    """
+
+    now, areas = timezone.now(), _areas(preference.user_id)
+    stale = not _is_current(profile, input_signature(preference, areas, now))
+    if stale and profile.computed_at >= stale_since:
+        return ProfileCheck(stale)
+    stored, expected = _stored_entries(profile), _entries_from_signals(preference, areas, now)
+    known = {(item.kind, item.story_id) for item in expected.stories}
+    extra = [item for item in stored.stories if (item.kind, item.story_id) not in known]
+    if extra:
+        # A profile keeps the strongest signals only; the others still exist.
+        every = _story_signals(preference, now, strong_limit=AUDIT_LIMIT, read_limit=AUDIT_LIMIT)
+        known = {(item.kind, item.story_id) for item in every}
+    lost = [item for item in extra if (item.kind, item.story_id) not in known]
+    windows = _Windows.of(preference, now)
+    past = sum(
+        item.evidence_at
+        < (windows.reading if item.kind is ProfileEntryKind.READ else windows.strong)
+        for item in lost
+    )
+    changed = set(expected.stories) - set(stored.stories)
+    return ProfileCheck(
+        stale,
+        without_signal=len(lost) - past + len(set(stored.areas) - areas),
+        past_window=past,
+        different=0
+        if stale
+        else len(changed) + len(extra) - len(lost) + len(areas - set(stored.areas)),
+    )
+
+
+def active_accounts():
     """Active preferences with the time their profile was last built, or null."""
 
     return RecommendationPreference.objects.filter(
@@ -306,22 +387,17 @@ def _active_accounts():
     )
 
 
-def rebuild_profiles(*, limit: int, seconds: float) -> RebuildResult:
-    """Rebuild the profiles built longest ago, until `limit` or the time budget.
+def rebuild_accounts(user_ids: Iterable[int], *, apply: bool) -> tuple[Counter, int]:
+    """Rebuild, or only preview, each account; returns the outcomes and the failures.
 
     Each account has its own transactions and a failure stops only that account.
-    Taking the oldest first reaches every account before any is repeated.
     """
 
-    started = time.monotonic()
-    accounts = _active_accounts().order_by(F("built_at").asc(nulls_first=True), "user_id")
     outcomes: Counter = Counter()
     failed = 0
-    for user_id in list(accounts.values_list("user_id", flat=True)[:limit]):
-        if time.monotonic() - started >= seconds:
-            break
+    for user_id in user_ids:
         try:
-            outcomes[rebuild_profile(user_id)] += 1
+            outcomes[rebuild_profile(user_id) if apply else preview_rebuild(user_id)] += 1
         except Exception as error:
             # The type only: a database error message can carry IDs.
             failed += 1
@@ -333,8 +409,23 @@ def rebuild_profiles(*, limit: int, seconds: float) -> RebuildResult:
                     "exception_class": type(error).__name__,
                 },
             )
+    return outcomes, failed
+
+
+def rebuild_profiles(*, limit: int, seconds: float) -> RebuildResult:
+    """Rebuild the profiles built longest ago, until `limit` or the time budget.
+
+    Taking the oldest first reaches every account before any is repeated.
+    """
+
+    started = time.monotonic()
+    accounts = active_accounts().order_by(F("built_at").asc(nulls_first=True), "user_id")
+    user_ids = list(accounts.values_list("user_id", flat=True)[:limit])
+    outcomes, failed = rebuild_accounts(
+        takewhile(lambda _: time.monotonic() - started < seconds, user_ids), apply=True
+    )
     day_ago = timezone.now() - timedelta(days=1)
-    overdue = _active_accounts().filter(Q(built_at=None) | Q(built_at__lt=day_ago)).count()
+    overdue = active_accounts().filter(Q(built_at=None) | Q(built_at__lt=day_ago)).count()
     logger.info(
         "Interest profile sweep completed",
         extra={

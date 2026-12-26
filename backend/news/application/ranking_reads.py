@@ -33,6 +33,12 @@ class RankingCandidates:
     stories: tuple[RankingCandidate, ...]
 
 
+def ranking_model_key() -> str:
+    """The embedding model whose vectors rank Stories now."""
+
+    return configured_provider().identity.model_key
+
+
 def story_vectors(story_ids: Collection[int], *, model_key: str) -> dict[int, list[float]]:
     """The vectors of the ACTIVE Stories among `story_ids` that have one for `model_key`."""
 
@@ -55,7 +61,7 @@ def _source_ids(story_ids: Collection[int]) -> dict[int, tuple[int, ...]]:
 def ranking_candidates(*, limit: int) -> RankingCandidates:
     """The most recent feed-eligible Stories, read in one factual snapshot."""
 
-    model_key, now = configured_provider().identity.model_key, timezone.now()
+    model_key, now = ranking_model_key(), timezone.now()
     with factual_snapshot():
         rows = list(
             feed_eligible_stories().values_list("pk", "created_at", "last_published_at")[:limit]

@@ -8,7 +8,7 @@ else may store these events.
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.db import transaction
@@ -152,6 +152,20 @@ def prune_reading_events(
         message="Reading event retention completed",
         operation="reading_event_prune",
     )
+
+
+def rows_past_retention(*, grace: timedelta) -> dict[str, int]:
+    """Rows that the hourly pruning should have deleted more than `grace` ago."""
+
+    now = _now() - grace
+    return {
+        "reading_events": ReadingEvent.objects.filter(
+            received_at__lt=cutoff_before(now, settings.READING_EVENT_RETENTION_DAYS)
+        ).count(),
+        "feed_impressions": FeedImpression.objects.filter(
+            received_at__lt=cutoff_before(now, settings.READING_IMPRESSION_RETENTION_DAYS)
+        ).count(),
+    }
 
 
 @transaction.atomic
