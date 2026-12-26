@@ -123,7 +123,13 @@ affinity cards for each interest in a block fixes that, so the held-out result
 for this one criterion is not independent evidence. Precision did not decide
 the number, and a new corpus or real Stories (#142) should confirm it.
 
-`test_ranking_quality.py` checks these figures.
+**The model of #139 gives the same figures**, to two decimals, for every
+persona: its one learned weight, 0.91 for reads against 1 for saves and
+discussions, reorders too little to matter here. The personas, held-out ones
+included, were also used to decide that the model must not score recency, so
+they are no longer independent for that.
+
+`test_ranking_quality.py` checks these figures for the rule and for the model.
 
 ## Interest areas
 
