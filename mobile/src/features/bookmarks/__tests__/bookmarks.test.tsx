@@ -2,7 +2,13 @@ import { router } from "expo-router";
 import { act, fireEvent, screen, waitFor, within } from "expo-router/testing-library";
 
 import { queryKeys } from "@/server-state/query";
-import { renderReadingApp, storedSession, testSession, TEST_USERS } from "@/test-utils/readingApp";
+import {
+  renderReadingApp,
+  showLatest,
+  storedSession,
+  testSession,
+  TEST_USERS,
+} from "@/test-utils/readingApp";
 import { refreshControl } from "@/test-utils/hostNodes";
 import { readingServer, type ReadingServer } from "@/test-utils/readingServer";
 import { storyDetail } from "@/test-utils/stories";
@@ -20,6 +26,7 @@ async function openApp(server: ReadingServer, url = "/", username = "reader") {
   const runtime = await storedSession(username, server.handler);
   const app = await renderReadingApp(runtime, url);
   await waitFor(() => expect(runtime.controller.snapshot().status).toBe("authenticated"));
+  if (url === "/") await showLatest();
   return { runtime, app };
 }
 
@@ -474,6 +481,7 @@ describe("Saved persistence and account isolation", () => {
     await store.write("refresh-reader");
     const first = testSession(store, server.handler);
     await renderReadingApp(first);
+    await showLatest();
     await fireEvent.press(await screen.findByTestId("story-bookmark-1"));
     await waitFor(() => expect(feedCard("1").getByLabelText("Status: Saved")).toBeTruthy());
     await screen.unmount();
@@ -496,6 +504,7 @@ describe("Saved persistence and account isolation", () => {
     await fireEvent.changeText(await screen.findByLabelText("Username"), "other");
     await fireEvent.changeText(screen.getByLabelText("Password"), TEST_USERS.other.password);
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+    await showLatest();
 
     await screen.findByTestId("story-card-1");
     expect(screen.queryByLabelText("Status: Saved")).toBeNull();
@@ -516,6 +525,7 @@ describe("Saved persistence and account isolation", () => {
     await fireEvent.changeText(await screen.findByLabelText("Username"), "other");
     await fireEvent.changeText(screen.getByLabelText("Password"), TEST_USERS.other.password);
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+    await showLatest();
     await screen.findByTestId("story-card-1");
 
     // Reader's write lands now: it commits for reader only and touches no cache.

@@ -32,7 +32,6 @@ import {
   type Deferred,
 } from "@/test-utils/stories";
 
-jest.mock("@/config/features", () => ({ FOR_YOU_ENABLED: true }));
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn(() => crypto.randomUUID()) }));
 
 const FOR_YOU = "/api/feed/for-you";

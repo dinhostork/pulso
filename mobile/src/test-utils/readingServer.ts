@@ -1,12 +1,14 @@
 /**
  * Test-only stateful fake of the Reading API behind the scripted transport:
- * Feed, Story detail/sources, per-account Bookmarks with keyset-like Saved
- * pages, and FeedImpression intake. Payloads come from the wire builders, so
+ * Latest, Story detail/sources, per-account Bookmarks with keyset-like Saved
+ * pages, and FeedImpression and reading event intake. Every account has seen the
+ * notice and has no signals, so For you answers one page in Latest order. Payloads come from the wire builders, so
  * they pass the real decoders. Production code never imports this file.
  */
 import type { FeedImpressionEvent } from "@/api/types";
 
 import { json, type ProductHandler, type ProductRequest } from "./readingApp";
+import { recommendationFixtures } from "./recommendationFixtures";
 import {
   deferred,
   feedPage,
@@ -122,6 +124,17 @@ export function readingServer(options: ReadingServerOptions = {}) {
         ),
       );
     }
+    if (method === "GET" && path === "/api/feed/for-you") {
+      return json({
+        ordering: "for_you_v1",
+        personalized: false,
+        results: feedOrder.map((id) => ({ ...card(stories.get(id)!, user), recommendation: null })),
+        next_cursor: null,
+      });
+    }
+    if (method === "GET" && path === "/api/recommendation/preferences") {
+      return json({ ...recommendationFixtures.preferencesDefault, notice_seen: true });
+    }
     if (method === "GET" && path === "/api/bookmarks") {
       const ordered = [...rows(user!)].sort((a, b) => b.seq - a.seq);
       const slice = page(ordered, cursor, savedPageSize);
@@ -180,9 +193,9 @@ export function readingServer(options: ReadingServerOptions = {}) {
       if (!sources) return json(decorated(story, user));
       return json(options.sources?.[storyId] ?? sourcesPage([sourceArticle(`${storyId}01`)]));
     }
-    if (method === "POST" && path === "/api/feed-impressions") {
+    if (method === "POST" && /^\/api\/(feed-impressions|reading-events)$/.test(path)) {
       const events = (request.body as { events: FeedImpressionEvent[] }).events;
-      impressions.push({ user, events });
+      if (path === "/api/feed-impressions") impressions.push({ user, events });
       return json({
         results: events.map((event) => ({
           event_id: event.event_id,

@@ -909,7 +909,6 @@ Phase 6 adds the For you order, its explanation and its controls. Wire
 contracts are in
 [`docs/contracts/recommendation`](../contracts/recommendation/README.md); the
 rules are in the [Recommendation design](../architecture/recommendation.md).
-Everything below stays hidden behind `FOR_YOU_ENABLED = false` until #142.
 
 ### Phase 6 route map
 

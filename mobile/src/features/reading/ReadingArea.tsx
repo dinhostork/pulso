@@ -2,7 +2,6 @@ import { useIsFocused } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { FOR_YOU_ENABLED } from "@/config/features";
 import { usePreferences } from "@/features/recommendation/usePreferences";
 
 import { useReadingCollection } from "./ReadingProvider";
@@ -13,8 +12,8 @@ import type { ReadingScreen, ReadingView } from "./tracker";
  * while the app's copy of that answer is current. Unknown means no.
  */
 function useCollectionAllowed(accountId: string): boolean {
-  const { data, isStale } = usePreferences(accountId, FOR_YOU_ENABLED);
-  return FOR_YOU_ENABLED && !isStale && data?.state === "ACTIVE" && data.notice_seen;
+  const { data, isStale } = usePreferences(accountId);
+  return !isStale && data?.state === "ACTIVE" && data.notice_seen;
 }
 
 const SourceContext = createContext<(articleId: string) => () => void>(() => () => {});

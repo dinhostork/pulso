@@ -5,7 +5,7 @@
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
-import { renderRouter } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import type { ComponentType } from "react";
 
 import { MobileApiProvider } from "@/api/MobileApiProvider";
@@ -208,4 +208,9 @@ export async function renderReadingApp(
   const rendered = renderRouter(readingRoutes(runtime, overrides), { initialUrl });
   await rendered;
   return { pathname: () => rendered.getPathname() };
+}
+
+/** Chooses Latest, as a reader does: the Feed opens on For you for every account. */
+export async function showLatest() {
+  await fireEvent.press(await screen.findByRole("tab", { name: "Latest" }));
 }

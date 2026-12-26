@@ -7,6 +7,7 @@ import {
   EMPTY_FEED,
   json,
   renderReadingApp,
+  showLatest,
   storedSession,
   TEST_USERS,
   type ProductHandler,
@@ -58,6 +59,7 @@ async function openFeed(server: ReturnType<typeof feedServer>, username = "reade
   const runtime = await storedSession(username, server.handler);
   const app = await renderReadingApp(runtime);
   await waitFor(() => expect(runtime.controller.snapshot().status).toBe("authenticated"));
+  await showLatest();
   return { runtime, app };
 }
 
@@ -171,7 +173,11 @@ describe("Feed content", () => {
     const urls = runtime.fetch.mock.calls.map(([url]) => new URL(String(url)));
     expect(urls.every((url) => url.origin === "https://api.example.com")).toBe(true);
     expect(urls.every((url) => url.pathname.startsWith("/api/"))).toBe(true);
-    expect(runtime.productCalls.map((call) => call.path)).toEqual(["/api/feed", "/api/feed"]);
+    expect(runtime.productCalls.map((call) => call.path)).toEqual([
+      "/api/recommendation/preferences",
+      "/api/feed",
+      "/api/feed",
+    ]);
     const media = hostNodes().filter((node) => /image|video|webview/i.test(String(node.type)));
     expect(media).toEqual([]);
   });
@@ -493,12 +499,18 @@ describe("Feed account isolation", () => {
     await fireEvent.changeText(await screen.findByLabelText("Username"), "other");
     await fireEvent.changeText(screen.getByLabelText("Password"), TEST_USERS.other.password);
     await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+    await showLatest();
 
     expect(await screen.findByText("Other Story")).toBeTruthy();
     expect(screen.queryByText("Reader Story")).toBeNull();
     expect(screen.queryByLabelText("Status: Saved")).toBeNull();
     expect(runtime.queryClient.getQueryData(queryKeys.feed("1"))).toBeUndefined();
-    expect(runtime.productCalls.map((call) => call.user)).toEqual(["reader", "other"]);
+    expect(runtime.productCalls.map((call) => `${call.path} ${call.user}`)).toEqual([
+      "/api/recommendation/preferences reader",
+      "/api/feed reader",
+      "/api/recommendation/preferences other",
+      "/api/feed other",
+    ]);
   });
 });
 
@@ -514,6 +526,7 @@ describe("Feed visibility seam", () => {
     await renderReadingApp(runtime, "/", {
       "(app)/(tabs)/index": () => <FeedScreen onVisibilityChange={onVisibilityChange} />,
     });
+    await showLatest();
     return { runtime, reports };
   }
 
