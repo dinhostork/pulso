@@ -19,6 +19,8 @@ from recommendation.application.area_vectors import (
 )
 from recommendation.domain.area_affinity import area_similarities, unit_mean
 from recommendation.domain.areas import InterestArea
+from recommendation.evaluation.personas import corpus_vectors
+from recommendation.evaluation.ranking_corpus import AREAS, CORPUS_PATH, read_corpus
 from semantic.deterministic_embeddings import DeterministicEmbeddingProvider
 from semantic.local_embeddings import LocalEmbeddingProvider
 from semantic.vectors import decode_vector
@@ -29,8 +31,6 @@ from tests.recommendation.area_evaluation import (
     readme_table,
 )
 from tests.recommendation.ranking_baselines import precision
-from tests.recommendation.ranking_corpus import AREAS, CORPUS_PATH, read_corpus
-from tests.recommendation.recorded_embeddings import corpus_vectors
 
 MODEL = LocalEmbeddingProvider.identity
 README = (CORPUS_PATH.parent / "README.md").read_text(encoding="utf-8")

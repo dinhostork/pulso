@@ -16,8 +16,6 @@ import numpy as np
 
 from recommendation.application.area_vectors import area_vectors
 from recommendation.domain.affinity import affinities
-from recommendation.domain.areas import InterestArea
-from recommendation.domain.profiles import ProfileEntryKind
 from recommendation.domain.ranking import (
     RULE_WEIGHTS,
     KindWeights,
@@ -28,16 +26,13 @@ from recommendation.domain.ranking import (
     rank,
 )
 from recommendation.domain.signals import (
-    STRONG_WEIGHT,
     Candidate,
-    Dismissal,
     ReaderSignals,
-    StorySignal,
-    reading_weight,
 )
+from recommendation.evaluation.personas import reader_signals
+from recommendation.evaluation.ranking_corpus import Persona, RankingCorpus
 from semantic.local_embeddings import LocalEmbeddingProvider
 from tests.recommendation.ranking_baselines import baseline_precision, precision
-from tests.recommendation.ranking_corpus import Persona, RankingCorpus
 
 NOW = datetime(2026, 12, 24, 12, tzinfo=UTC)
 SEEDS = range(30)
@@ -66,31 +61,7 @@ class CorpusRanker:
         )
 
     def reader(self, persona: Persona) -> ReaderSignals:
-        def weight(signal):
-            if signal.kind != "READ":
-                return STRONG_WEIGHT
-            return reading_weight(
-                long_read=signal.evidence == "READ_LONG",
-                source_opened=signal.evidence == "SOURCE_OPENED",
-            )
-
-        return ReaderSignals(
-            areas=tuple(InterestArea(area) for area in persona.areas),
-            stories=tuple(
-                StorySignal(
-                    kind=ProfileEntryKind(signal.kind),
-                    story_id=self.ids[signal.story],
-                    weight=weight(signal),
-                    evidence_at=NOW - timedelta(days=signal.days_ago),
-                    vector=self.vectors[signal.story],
-                )
-                for signal in persona.signals
-            ),
-            dismissals=tuple(
-                Dismissal(self.ids[story], self.vectors[story]) for story in persona.dismissed
-            ),
-            exposures={self.ids[story]: count for story, count in persona.exposures.items()},
-        )
+        return reader_signals(persona, self.vectors, story_ids=self.ids, now=NOW)
 
     def rank(self, persona: Persona, *, seed=0, parameters=RULE, **changes) -> Ranking:
         arguments = {"areas": AREA_MATRIX, "now": NOW, "seed": seed, "parameters": parameters}
