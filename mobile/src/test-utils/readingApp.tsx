@@ -10,6 +10,7 @@ import type { ComponentType } from "react";
 
 import { MobileApiProvider } from "@/api/MobileApiProvider";
 import { ImpressionQueueProvider } from "@/features/impressions/FeedImpressions";
+import { ReadingProvider } from "@/features/reading/ReadingProvider";
 
 import DisplayNameRoute from "@/app/(app)/account/display-name";
 import OpinionThreadRoute from "@/app/(app)/opinions/[opinionId]";
@@ -166,7 +167,9 @@ export function readingRoutes(
         <MobileApiProvider api={runtime.api}>
           <ImpressionQueueProvider queue={runtime.impressions}>
             <SessionProvider controller={runtime.controller}>
-              <Stack screenOptions={{ headerShown: false }} />
+              <ReadingProvider collection={runtime.reading}>
+                <Stack screenOptions={{ headerShown: false }} />
+              </ReadingProvider>
             </SessionProvider>
           </ImpressionQueueProvider>
         </MobileApiProvider>

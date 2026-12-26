@@ -10,6 +10,7 @@ import { Screen } from "@/components/Screen";
 import { SourceRow } from "@/components/SourceRow";
 import { ErrorState, LoadingState, StatusLabel } from "@/components/StatusState";
 import { BookmarkButton } from "@/features/bookmarks/BookmarkButton";
+import { ReadingArea, useSourceReport } from "@/features/reading/ReadingArea";
 import { openPublisherUrl, type PublisherOpenResult } from "@/navigation/external";
 import { FEED_HREF, parseStoryId, storyPulseHref, storySourcesHref } from "@/navigation/routes";
 import { useAccountId } from "@/session/SessionProvider";
@@ -92,6 +93,7 @@ export function StoryLoadError({ error, onRetry }: { error: unknown; onRetry: ()
 /** One publication with its OS-browser hand-off and a visible failure category. */
 function PublicationRow({ article, testID }: { article: SourceArticle; testID?: string }) {
   const [openError, setOpenError] = useState<string | null>(null);
+  const reportSource = useSourceReport();
   const url = article.canonical_url;
   const notes = [
     ...(article.byline ? [`By ${article.byline}`] : []),
@@ -106,9 +108,11 @@ function PublicationRow({ article, testID }: { article: SourceArticle; testID?: 
           ? undefined
           : () => {
               setOpenError(null);
-              void openPublisherUrl(url).then((result) =>
-                setOpenError(result === "opened" ? null : OPEN_ERROR[result]),
-              );
+              const opened = reportSource(article.id);
+              void openPublisherUrl(url).then((result) => {
+                setOpenError(result === "opened" ? null : OPEN_ERROR[result]);
+                if (result === "opened") opened();
+              });
             }
       }
       openError={openError}
@@ -307,16 +311,24 @@ function isGone(error: unknown): boolean {
 
 function StoryDetailContent({ accountId, storyId }: { accountId: string; storyId: string }) {
   const detail = useStoryDetail(accountId, storyId);
+  const story = isGone(detail.error) ? undefined : detail.data;
   return (
-    <Screen edges={[...EDGES]}>
-      {detail.data !== undefined && !isGone(detail.error) ? (
-        <StoryDetailView accountId={accountId} story={detail.data} />
-      ) : detail.isError ? (
-        <StoryLoadError error={detail.error} onRetry={() => void detail.refetch()} />
-      ) : (
-        <LoadingState label="Loading the Story" />
-      )}
-    </Screen>
+    <ReadingArea
+      accountId={accountId}
+      ready={story !== undefined}
+      screen="detail"
+      storyId={storyId}
+    >
+      <Screen edges={[...EDGES]}>
+        {story !== undefined ? (
+          <StoryDetailView accountId={accountId} story={story} />
+        ) : detail.isError ? (
+          <StoryLoadError error={detail.error} onRetry={() => void detail.refetch()} />
+        ) : (
+          <LoadingState label="Loading the Story" />
+        )}
+      </Screen>
+    </ReadingArea>
   );
 }
 
@@ -333,15 +345,17 @@ function StorySourcesContent({ accountId, storyId }: { accountId: string; storyI
   const detail = useStoryDetail(accountId, storyId);
   const readable = detail.data !== undefined && !isGone(detail.error);
   return (
-    <Screen edges={[...EDGES]} scroll={!readable}>
-      {readable ? (
-        <SourceList accountId={accountId} story={detail.data!} />
-      ) : detail.isError ? (
-        <StoryLoadError error={detail.error} onRetry={() => void detail.refetch()} />
-      ) : (
-        <LoadingState label="Loading sources" />
-      )}
-    </Screen>
+    <ReadingArea accountId={accountId} ready={readable} screen="sources" storyId={storyId}>
+      <Screen edges={[...EDGES]} scroll={!readable}>
+        {readable ? (
+          <SourceList accountId={accountId} story={detail.data!} />
+        ) : detail.isError ? (
+          <StoryLoadError error={detail.error} onRetry={() => void detail.refetch()} />
+        ) : (
+          <LoadingState label="Loading sources" />
+        )}
+      </Screen>
+    </ReadingArea>
   );
 }
 
