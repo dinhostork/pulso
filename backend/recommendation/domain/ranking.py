@@ -2,7 +2,8 @@
 
 Pure functions: no account, clock, database or global random state. The rule
 needs no training. It is the baseline the trained model is compared with and
-the order used when the model cannot be.
+the order used when the model cannot be. The model (#139) differs in the
+`KindWeights` of the affinity score and in nothing else.
 
 Each block of 20 has 12 affinity, 4 recent and 4 exploration places at fixed
 positions. Every card gets the reason of the group it was taken from.
@@ -25,6 +26,7 @@ from .profiles import ProfileEntryKind
 from .signals import LONG_READ_WEIGHT, OPEN_WEIGHT, STRONG_WEIGHT, Candidate, ReaderSignals
 
 RULE_VERSION = "rule-v1"
+MODEL_VERSION = "model-v1"
 
 
 class Reason(StrEnum):
@@ -76,6 +78,28 @@ class RankingParameters:
 
 
 @dataclass(frozen=True)
+class KindWeights:
+    """How much the affinity to each kind of signal counts in the score.
+
+    Everything at 1 is the rule. Strong signals are the unit of the model, so
+    the hand-set influence of an area keeps its meaning.
+    """
+
+    area: float = 1.0
+    strong: float = 1.0
+    read: float = 1.0
+
+    def by_kind(self) -> np.ndarray:
+        """One weight for each column of `Affinities.by_kind`."""
+
+        weights = {ProfileEntryKind.AREA: self.area, ProfileEntryKind.READ: self.read}
+        return np.array([weights.get(kind, self.strong) for kind in KINDS])
+
+
+RULE_WEIGHTS = KindWeights()
+
+
+@dataclass(frozen=True)
 class RankedCard:
     story_id: int
     #: None only when the page is not personalized.
@@ -94,24 +118,31 @@ class Ranking:
     shortfalls: Mapping[Place, int] = field(default_factory=dict)
 
 
-def ranking_key(parameters: RankingParameters, areas_key: str | None) -> str:
-    """Identifies the rule, every parameter and the area vectors behind an order."""
+def ranking_key(
+    parameters: RankingParameters, areas_key: str | None, weights: KindWeights | None = None
+) -> str:
+    """Identifies every parameter, the area vectors and the model's weights behind an order.
 
-    content = json.dumps(
-        [asdict(parameters), [STRONG_WEIGHT, LONG_READ_WEIGHT, OPEN_WEIGHT], areas_key],
-        sort_keys=True,
-    )
-    return f"{RULE_VERSION}:{hashlib.sha256(content.encode()).hexdigest()[:16]}"
+    Without `weights` the order is the rule's.
+    """
+
+    content = [asdict(parameters), [STRONG_WEIGHT, LONG_READ_WEIGHT, OPEN_WEIGHT], areas_key]
+    if weights is not None:
+        content.append(asdict(weights))
+    digest = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()[:16]
+    return f"{RULE_VERSION if weights is None else MODEL_VERSION}:{digest}"
 
 
-def rule_scores(found: Affinities, parameters: RankingParameters) -> np.ndarray:
-    """The sum of the positive affinities, less a bounded penalty near dismissed Stories.
+def affinity_scores(
+    found: Affinities, parameters: RankingParameters, weights: KindWeights = RULE_WEIGHTS
+) -> np.ndarray:
+    """The weighted sum of the positive affinities, less a penalty near dismissed Stories.
 
     Two kinds that agree count more than one. A negative affinity to one kind
     never cancels another: a reader may have unrelated interests.
     """
 
-    return np.clip(found.by_kind, 0, None).sum(axis=1) - penalties(found, parameters)
+    return np.clip(found.by_kind, 0, None) @ weights.by_kind() - penalties(found, parameters)
 
 
 def penalties(found: Affinities, parameters: RankingParameters) -> np.ndarray:
@@ -227,12 +258,14 @@ def _exploration(found: Affinities, reader: ReaderSignals, repeated, seed) -> li
     return pool
 
 
-def _card(candidate: Candidate, index: int, group: Place, found: Affinities) -> RankedCard:
+def _card(
+    candidate: Candidate, index: int, group: Place, found: Affinities, weights: KindWeights
+) -> RankedCard:
     if group is Place.RECENT:
         return RankedCard(candidate.story_id, Reason.RECENT)
     if group is Place.EXPLORATION:
         return RankedCard(candidate.story_id, Reason.EXPLORATION)
-    kind = KINDS[int(found.by_kind[index].argmax())]
+    kind = KINDS[int((found.by_kind[index] * weights.by_kind()).argmax())]
     area = found.chosen_area[index] if kind is ProfileEntryKind.AREA else None
     return RankedCard(candidate.story_id, _KIND_REASONS[kind], area)
 
@@ -253,12 +286,14 @@ def rank(
     seed: int | str,
     limit: int = 200,
     parameters: RankingParameters = RankingParameters(),
+    weights: KindWeights = RULE_WEIGHTS,
 ) -> Ranking:
     """Order up to `limit` candidates for one reader.
 
     `areas` holds the reference vectors, or None when there are none for the
     model. `seed` changes only which Stories fill the exploration places. The
-    order of the inputs never changes the result.
+    order of the inputs never changes the result. `weights` are the rule's or the
+    model's; they change the order of the affinity cards, never the mix.
     """
 
     pool = sorted(candidates, key=lambda item: (item.created_at, item.story_id), reverse=True)
@@ -281,7 +316,7 @@ def rank(
     recency = decay(hours, parameters.recency_half_life_hours)
     recency = np.where(repeated, recency * parameters.repeated_recency, recency)
     groups = {
-        Place.AFFINITY: affinity_order(rule_scores(found, parameters), repeated),
+        Place.AFFINITY: affinity_order(affinity_scores(found, parameters, weights), repeated),
         Place.RECENT: [
             int(i) for i in np.argsort(-(recency - penalties(found, parameters)), kind="stable")
         ],
@@ -291,7 +326,7 @@ def rank(
     groups = {place: [i for i in order if i in visible] for place, order in groups.items()}
     order, shortfalls = _Mix(pool, found, groups, parameters).fill(min(limit, len(shown)))
     return Ranking(
-        cards=tuple(_card(pool[index], index, group, found) for index, group in order),
+        cards=tuple(_card(pool[index], index, group, found, weights) for index, group in order),
         personalized=True,
         filled=dict(Counter(group for _, group in order)),
         shortfalls=dict(shortfalls),

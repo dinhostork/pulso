@@ -85,3 +85,16 @@ export const UPDATE_APP_TEXT =
   "The notice about personalization has changed, and this version of the app cannot show it. Update Pulso to use For you. Until then, Pulso records nothing new about your reading.";
 export const WRITE_FAILED_TEXT =
   "Pulso could not confirm the change. Check your connection and try again.";
+
+/** The attribution the data licences require (docs/licenses/deskdrop.md). */
+export const DATA_LICENCES_TEXT =
+  "For you uses weights learned from “Articles sharing and reading from CI&T Deskdrop”, a public dataset made available under the Database Contents License (DbCL) 1.0 and the Open Database License (ODbL) 1.0. What you do in Pulso does not train them.";
+export const DATA_LICENCE_LINKS = [
+  {
+    label: "See the dataset",
+    url: "https://www.kaggle.com/datasets/gspmoreira/articles-sharing-reading-from-cit-deskdrop",
+  },
+  { label: "Read the DbCL 1.0", url: "https://opendatacommons.org/licenses/dbcl/1-0/" },
+  { label: "Read the ODbL 1.0", url: "https://opendatacommons.org/licenses/odbl/1-0/" },
+] as const;
+export const LINK_FAILED_TEXT = "The page could not be opened on this device. Try again.";

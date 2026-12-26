@@ -1,4 +1,8 @@
-"""The deterministic ranking rule and the mix (#135): each rule, on small made-up vectors."""
+"""The deterministic ranking rule and the mix (#135): each rule, on small made-up vectors.
+
+Every test runs with the rule and with the stored model (#139): the model may
+change scores, never the mix, the limits or what a reader without signals gets.
+"""
 
 import random
 from collections import Counter
@@ -8,17 +12,20 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
+from recommendation.application.ranking_model import ranking_model
 from recommendation.domain.affinity import KINDS, AffinityParameters, affinities, decay
 from recommendation.domain.areas import InterestArea
 from recommendation.domain.profiles import ProfileEntryKind
 from recommendation.domain.ranking import (
+    RULE_WEIGHTS,
+    KindWeights,
     Place,
     RankingParameters,
     Reason,
     affinity_order,
+    affinity_scores,
     rank,
     ranking_key,
-    rule_scores,
 )
 from recommendation.domain.signals import (
     LONG_READ_WEIGHT,
@@ -30,6 +37,7 @@ from recommendation.domain.signals import (
     StorySignal,
     reading_weight,
 )
+from semantic.local_embeddings import LocalEmbeddingProvider
 
 NOW = datetime(2026, 12, 24, 12, tzinfo=UTC)
 AREAS = tuple(InterestArea)
@@ -73,8 +81,18 @@ def signal(area, *, story_id=9001, kind=ProfileEntryKind.SAVED, weight=STRONG_WE
     return StorySignal(kind, story_id, weight, NOW - timedelta(days=days), vector(area, seed=9001))
 
 
+ARGUMENTS = {"areas": AREA_MATRIX, "now": NOW, "seed": 7}
+
+
+@pytest.fixture(autouse=True, params=["rule", "model"])
+def ranker(request, monkeypatch):
+    model = ranking_model(LocalEmbeddingProvider.identity.model_key)
+    weights = RULE_WEIGHTS if request.param == "rule" else model.weights
+    monkeypatch.setitem(ARGUMENTS, "weights", weights)
+
+
 def run(candidates, reader, **changes):
-    arguments = {"areas": AREA_MATRIX, "now": NOW, "seed": 7}
+    arguments = ARGUMENTS
     return rank(candidates, reader, **(arguments | changes))
 
 
@@ -92,7 +110,7 @@ def nearest(story_id):
 
 def scores(candidates, reader, areas=None):
     found = affinities(candidates, reader, areas, now=NOW, parameters=RULE.affinity)
-    return rule_scores(found, RULE)
+    return affinity_scores(found, RULE)
 
 
 CHOSE_HEALTH = ReaderSignals(areas=(HEALTH,))
@@ -533,6 +551,33 @@ def test_the_ranking_key_covers_every_parameter():
         keys.add(ranking_key(replace(RULE, **{name: changed(getattr(RULE, name))}), "areas"))
     assert len(keys) == 3 + len(fields(AffinityParameters)) + len(names)
     assert ranking_key(RULE, "areas") == ranking_key(RankingParameters(), "areas")
+
+
+def test_the_ranking_key_tells_the_model_from_the_rule_and_covers_its_weights():
+    keys = [
+        ranking_key(RULE, "areas", weights)
+        for weights in (None, KindWeights(), KindWeights(read=0.5), KindWeights(area=0.5))
+    ]
+    assert len(set(keys)) == 4
+    assert [key.split(":")[0] for key in keys] == ["rule-v1", *["model-v1"] * 3]
+
+
+def test_the_weights_of_a_kind_change_its_score_and_the_reason():
+    """Both kinds match; the read is closer but counts less."""
+
+    read = signal(HEALTH, kind=ProfileEntryKind.READ, weight=LONG_READ_WEIGHT)
+    saved = replace(signal(HEALTH, story_id=9002, days=20), kind=ProfileEntryKind.SAVED)
+    reader = ReaderSignals(stories=(read, saved))
+    stories = pool(60)
+    chosen = {
+        weight: {
+            card.reason
+            for card in run(stories, reader, weights=KindWeights(read=weight)).cards
+            if card.reason not in (Reason.RECENT, Reason.EXPLORATION)
+        }
+        for weight in (0.1, 5.0)
+    }
+    assert chosen == {0.1: {Reason.SIMILAR_TO_SAVED}, 5.0: {Reason.SIMILAR_TO_READ}}
 
 
 @pytest.mark.parametrize("weight", ["STRONG_WEIGHT", "LONG_READ_WEIGHT", "OPEN_WEIGHT"])

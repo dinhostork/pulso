@@ -1,4 +1,4 @@
-"""The ranking rule on the corpus personas (#135), calibration and held-out apart.
+"""The rule (#135) and the model (#139) on the corpus personas, calibration and held-out apart.
 
 Held-out personas choose no weight. One rule did follow a look at them: the
 minimum of two cards for each interest. The corpus README says so.
@@ -6,6 +6,9 @@ minimum of two cards for each interest. The corpus README says so.
 
 import pytest
 
+from recommendation.application.ranking_model import ranking_model
+from recommendation.domain.ranking import RULE_WEIGHTS
+from semantic.local_embeddings import LocalEmbeddingProvider
 from tests.recommendation import ranking_metrics as metrics
 from tests.recommendation.ranking_baselines import describe
 from tests.recommendation.ranking_corpus import CORPUS_PATH, read_corpus
@@ -22,9 +25,11 @@ def corpus():
     return read_corpus()
 
 
-@pytest.fixture(scope="module")
-def ranker(corpus):
-    return CorpusRanker(corpus, corpus_vectors(corpus))
+@pytest.fixture(scope="module", params=["rule", "model"])
+def ranker(corpus, request):
+    model = ranking_model(LocalEmbeddingProvider.identity.model_key)
+    weights = RULE_WEIGHTS if request.param == "rule" else model.weights
+    return CorpusRanker(corpus, corpus_vectors(corpus), weights)
 
 
 @pytest.fixture(scope="module")

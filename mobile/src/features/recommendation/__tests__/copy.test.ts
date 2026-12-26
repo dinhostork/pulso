@@ -3,9 +3,12 @@ import { defaults } from "@/test-utils/preferencesServer";
 
 import {
   AREA_LABELS,
+  DATA_LICENCE_LINKS,
+  DATA_LICENCES_TEXT,
   DISMISSED_TEXT,
   END_OF_SELECTION_TEXT,
   FOR_YOU_FAILED_TEXT,
+  LINK_FAILED_TEXT,
   NO_SIGNALS_TEXT,
   NOT_DISMISSED_TEXT,
   NOT_UNDONE_TEXT,
@@ -24,10 +27,12 @@ import {
 
 // Node's fs is used directly; the app's TypeScript config carries no Node types.
 const fs = jest.requireActual<{ readFileSync(path: string, encoding: "utf8"): string }>("fs");
-const UX = fs.readFileSync(
-  String(expect.getState().testPath).replace(/mobile[\\/]src[\\/].*$/, "docs/ux/README.md"),
-  "utf8",
-);
+const document = (path: string) =>
+  fs.readFileSync(
+    String(expect.getState().testPath).replace(/mobile[\\/]src[\\/].*$/, path),
+    "utf8",
+  );
+const UX = document("docs/ux/README.md");
 
 const flat = (text: string) => text.replace(/\s+/g, " ").trim();
 
@@ -69,8 +74,16 @@ it("uses the documented labels and control texts", () => {
     FOR_YOU_FAILED_TEXT,
     END_OF_SELECTION_TEXT,
     SELECTION_EXPIRED_TEXT,
+    DATA_LICENCES_TEXT,
+    LINK_FAILED_TEXT,
   ];
   for (const text of texts) expect(UX).toContain(`"${text}"`);
+});
+
+it("attributes the training data as the licence record does", () => {
+  const record = document("docs/licenses/deskdrop.md");
+  expect(DATA_LICENCES_TEXT).toContain("Articles sharing and reading from CI&T Deskdrop");
+  for (const { url } of DATA_LICENCE_LINKS) expect(record).toContain(url);
 });
 
 it("explains each reason in the documented general words", () => {
