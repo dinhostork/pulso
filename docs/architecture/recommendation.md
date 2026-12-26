@@ -1,9 +1,10 @@
 # Recommendation (Phase 6)
 
 Status: **in progress**. #125 defined the contracts, #127 the module and its
-schema, #128 the intake of reading events, #131 the reader's controls, and #138
-the stored profiles. Each section names the issue that implements it. This document is the single source of truth
-for Phase 6 behaviour. Decisions are recorded in
+schema, #128 the intake of reading events, #131 the reader's controls, #138
+the stored profiles, and #139 the ranking model. Each section names the issue
+that implements it. This document is the single source of truth for Phase 6
+behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
 [ADR-0020](../adr/0020-ranking-composition.md) and
 [ADR-0021](../adr/0021-ranking-model-and-training-data.md), under the limits of
@@ -22,7 +23,7 @@ tap away. A Story reads the same in both.
 | D-2 Default and controls | For you is the default mode; Latest is always available. Pausing keeps data until it expires; reset deletes it. |
 | D-3 Profile | Stored on the server, derived, checked at every read. |
 | D-4 First use | Eight curated areas, all optional. |
-| D-5 Ranking | A trained linear model, with a deterministic rule as baseline and fallback. The target is demonstrated interest. |
+| D-5 Ranking | A trained linear model, with a deterministic rule as baseline and fallback. The target is demonstrated interest. Recency is not part of the model's score (decided with #139). |
 | D-6 Mix | 12 affinity, 4 recent and 4 exploration cards in each block of 20. |
 | D-7 Contract | A new endpoint, with the order frozen in the cursor. |
 | D-8 Evaluation | A synthetic corpus with personas, and Deskdrop. |
@@ -302,7 +303,7 @@ The input order never changes the result; exploration uses a seed for each
 refresh. **With no signals the result is exactly Latest,** without reasons.
 Dismissals alone hide Stories but do not make a page personalized.
 
-`RECOMMENDATION_RANKER` chooses `model` (default) or `rule`. A missing or
+`RECOMMENDATION_RANKER` chooses `model` (default) or `rule` (#140). A missing or
 incompatible model file falls back to the rule and is logged. `ranking_key`
 covers every parameter and the weights.
 
@@ -338,6 +339,93 @@ than a shorter page. The result counts the cards of each group and the places
 another group had to fill, so the caller can log them. A card always carries the
 reason of the group it came from: a recent Story that fills an affinity place
 says `RECENT`.
+
+### Ranking model (#139)
+
+**Implemented**, not used by any endpoint before #140. The model is the rule
+with other weights for the kinds of signal: the mix, the limits, the penalty and
+the demotion are the same code. It learned one number: **the affinity to read
+Stories counts 0.91, against 1 for saved and discussed ones.** In the rule both
+are 1. The weights of areas, long reads, source opens, dismissals and repeated
+exposure have no evidence in the data. They are the rule's, listed under
+`hand_set` in `recommendation/data/ranking_model.json`.
+
+**The model and the rule are tied.** On the held-out part, among articles of a
+similar age, the difference is +0.001 (-0.001 to +0.003). On the corpus
+personas every figure is equal to two decimals. The model ranks because of the
+product decision, not because it is better.
+
+**Data.** CI&T Deskdrop ([notice and licences](../licenses/deskdrop.md)): what
+employees of one technology company did in 2016 and 2017 with articles shared by
+colleagues. A bookmark, like or follow stands for a saved Story, a comment for a
+discussion joined, and a view for a plain open, because its length is unknown.
+
+**Method.** At each first interaction of a reader with an article, the command
+rebuilds the 300 most recent articles that reader had not touched, and the
+affinities of each one from earlier signals, with the code that serves readers.
+A linear model learns to put the chosen article above 20 others of a similar
+age. A choice that stayed a view teaches 0.35 of the others.
+
+**Why recency is left out.** Deskdrop does not record what was on screen, and
+half of the first reads happen within 14 hours of publication. A model that
+scores recency fills the affinity places with the newest Stories: in a prototype
+the precision of the calibration personas fell from 0.93 to 0.40. The 4 recent
+places of each block already cover it.
+
+**Held-out part.** First interactions from 2016-11-01 by 30% of the readers,
+chosen by a hash. It was scored once, after the code, the weights and the
+measures were committed: 802 situations of 145 readers in English, and
+512 situations of 121 readers in Portuguese, which trained nothing. Intervals are
+95%, resampling whole readers. *Similar age* is the chance that the chosen
+article is above another one of about its age; 0.5 is chance. *In the first 10*
+is among all candidates.
+
+| Language | Order | Similar age | In the first 10 |
+| --- | --- | --- | --- |
+| English | Model | 0.693 (0.649 to 0.731) | 0.145 (0.116 to 0.179) |
+| English | Rule | 0.692 (0.649 to 0.730) | 0.143 (0.115 to 0.179) |
+| English | Recency only | 0.561 (0.529 to 0.599) | 0.908 (0.866 to 0.940) |
+| English | Random | 0.494 (0.456 to 0.534) | 0.034 (0.021 to 0.049) |
+| English | Model with recency | 0.653 (0.621 to 0.689) | 0.916 (0.880 to 0.946) |
+| Portuguese | Model | 0.658 (0.602 to 0.712) | 0.178 (0.139 to 0.209) |
+| Portuguese | Rule | 0.660 (0.604 to 0.714) | 0.178 (0.139 to 0.209) |
+| Portuguese | Recency only | 0.623 (0.577 to 0.673) | 0.916 (0.872 to 0.950) |
+| Portuguese | Random | 0.485 (0.434 to 0.537) | 0.033 (0.018 to 0.046) |
+| Portuguese | Model with recency | 0.668 (0.614 to 0.722) | 0.924 (0.882 to 0.955) |
+
+How to read it:
+
+- Affinity says something real: model and rule are above chance and above
+  recency among articles of a similar age.
+- Among all candidates recency wins by far. That shows what was in front of
+  readers at least as much as what they wanted, and the data cannot separate
+  the two.
+- The learned number depends on the setup: it is 1.07 when a view teaches as much
+  as a save, and 0.60 without the control for age.
+- An earlier check of the dataset looked at ages and event kinds of all rows,
+  the held-out ones included. No order was scored on them.
+- One company, one decade ago, mostly technology. Nothing here shows that Pulso
+  readers are satisfied. The file `ranking_model_report.json` has every figure.
+
+**Repeating the run.** Download and unpack the dataset outside the repository;
+download the embedding model (`semantic.local_embeddings`). From `backend/`:
+
+```bash
+uv run --locked --group embeddings python -m recommendation.training.deskdrop_model \
+  fit --data ~/deskdrop --cache ~/deskdrop-cache
+```
+
+The command refuses files with another SHA-256. On a development machine
+(16 threads) it took 188 s to embed 2,166 English articles, once, and 7 s to
+rebuild and fit 13,424 situations. The same vectors always give the same file;
+weights are rounded to two decimals because vectors differ slightly between
+machines. `report` instead of `fit` makes the comparison and refuses to replace
+a published one: use it again only for a new model that is already committed,
+and say that the held-out part was used before.
+
+**When something changes.** Another embedding model, or another way to compute
+affinities, makes the file unusable: the rule ranks until the command runs again.
+A changed mix, limit or area phrase only needs the new `ranking_key` in the file.
 
 ## API and DTOs (#128, #131, #140)
 

@@ -1,4 +1,4 @@
-"""Run the ranking rule on the corpus personas (#135).
+"""Run the ranking rule (#135) or the model (#139) on the corpus personas.
 
 Two orders are measured. The *affinity order* is what the rule believes about
 interest, before the mix, and is what the single mean vector is compared with.
@@ -19,11 +19,13 @@ from recommendation.domain.affinity import affinities
 from recommendation.domain.areas import InterestArea
 from recommendation.domain.profiles import ProfileEntryKind
 from recommendation.domain.ranking import (
+    RULE_WEIGHTS,
+    KindWeights,
     Ranking,
     RankingParameters,
     affinity_order,
+    affinity_scores,
     rank,
-    rule_scores,
 )
 from recommendation.domain.signals import (
     STRONG_WEIGHT,
@@ -46,8 +48,8 @@ RAW = replace(RULE, affinity=replace(RULE.affinity, min_centred_candidates=10_00
 
 
 class CorpusRanker:
-    def __init__(self, corpus: RankingCorpus, vectors):
-        self.corpus, self.vectors = corpus, vectors
+    def __init__(self, corpus: RankingCorpus, vectors, weights: KindWeights = RULE_WEIGHTS):
+        self.corpus, self.vectors, self.weights = corpus, vectors, weights
         # A higher ID wins a tie in Latest, and the baseline breaks ties by name.
         self.ids = {name: n for n, name in enumerate(sorted(corpus.stories, reverse=True), 1)}
         self.names = {number: name for name, number in self.ids.items()}
@@ -92,6 +94,7 @@ class CorpusRanker:
 
     def rank(self, persona: Persona, *, seed=0, parameters=RULE, **changes) -> Ranking:
         arguments = {"areas": AREA_MATRIX, "now": NOW, "seed": seed, "parameters": parameters}
+        arguments["weights"] = self.weights
         return rank(self.candidates, self.reader(persona), **(arguments | changes))
 
     def page(self, persona: Persona, **arguments) -> list[str]:
@@ -106,7 +109,9 @@ class CorpusRanker:
         found = affinities(
             pool, self.reader(persona), AREA_MATRIX, now=NOW, parameters=parameters.affinity
         )
-        order = affinity_order(rule_scores(found, parameters), np.zeros(len(pool), dtype=bool))
+        order = affinity_order(
+            affinity_scores(found, parameters, self.weights), np.zeros(len(pool), dtype=bool)
+        )
         names = [self.names[pool[index].story_id] for index in order]
         return [name for name in names if name not in persona.dismissed]
 

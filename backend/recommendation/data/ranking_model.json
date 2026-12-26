@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "ranking_key": "model-v1:189c0cd349eb0e20",
+  "model_key": "fastembed:BAAI/bge-small-en-v1.5@52398278842e",
+  "feature_key": "features-v1:3f925ca1b3e38c2b",
+  "weights": {
+    "strong": 1.0,
+    "read": 0.91
+  },
+  "hand_set": {
+    "chosen_area": 0.8,
+    "read_over_30_seconds_or_source_open": 0.7,
+    "open_or_shorter_read": 0.35,
+    "dismissal_penalty": 0.3,
+    "repeated_exposure_recency": 0.5
+  },
+  "training": {
+    "dataset": "CI&T Deskdrop",
+    "language": "en",
+    "files": {
+      "shared_articles.csv": "5d006115986794aa16b29d77e025c1b456c9ed74f8b897da48bb3d2335f16e3a",
+      "users_interactions.csv": "41e39ec53570c18aad1eb347eb3225237d58665811b5d23fa3d24cc81ea7862f"
+    },
+    "parameters": {
+      "seed": 139,
+      "negatives": 20,
+      "age_band": 0.5,
+      "view_target": 0.35,
+      "regularization": 0.001
+    },
+    "situations": 13424,
+    "readers": 705
+  },
+  "notice": "Trained on \"Articles sharing and reading from CI&T Deskdrop\" (https://www.kaggle.com/datasets/gspmoreira/articles-sharing-reading-from-cit-deskdrop), made available under the Database Contents License (DbCL) 1.0 (https://opendatacommons.org/licenses/dbcl/1-0/) and the Open Database License (ODbL) 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)."
+}

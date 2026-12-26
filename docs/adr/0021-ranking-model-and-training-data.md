@@ -12,10 +12,17 @@ no impressions, reading time, source opens or dismissals.
 
 ## Decision
 **Model:** a small linear pairwise model over the same general features used
-when serving: affinity to strong signals, affinity to reading signals and
-recency. It receives no reader, Story, text, area or language, so it cannot
+when serving: affinity to strong signals and affinity to reading signals. It
+receives no reader, Story, text, area or language, so it cannot
 memorize a subject or a person. It learns demonstrated interest: a bookmark,
 comment, like or follow outweighs a view.
+
+**Recency is a control in training, not part of the score (changed with #139).**
+The first version of this ADR listed recency as a feature. Deskdrop does not
+record what was on screen, and a prototype that scored recency filled the
+affinity places with the newest Stories. Articles are therefore compared with
+others of a similar age, and the 4 recent places of the mix (ADR-0020) cover
+recency.
 
 **Data:** English interactions of Deskdrop only. Portuguese is reported apart,
 as information. Its
@@ -60,7 +67,8 @@ on a CPU, so that it can be reproduced.
 ## Consequences
 The model learns how to weigh a few factors from one company's readers in
 another decade. Its results do not show that Pulso readers are satisfied.
-Switching to the rule is a setting. This ADR records a technical reading of the
+The published comparison is a tie with the rule: without recency, the model
+learns one number, close to the rule's. Switching to the rule is a setting. This ADR records a technical reading of the
 licences, not legal advice.
 
 ## Revisit when

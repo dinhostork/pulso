@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { act, fireEvent, screen, waitFor, within } from "expo-router/testing-library";
 
 import type { RecommendationPreferences } from "@/api/types";
+import { openPublisherUrl } from "@/navigation/external";
 import { queryKeys } from "@/server-state/query";
 import { preferencesServer, PREFERENCES, RESET } from "@/test-utils/preferencesServer";
 import {
@@ -11,9 +12,18 @@ import {
   type ProductRequest,
 } from "@/test-utils/readingApp";
 
-import { AREA_LABELS, RESET_TEXT, RESET_WHILE_PAUSED_TEXT, UPDATE_APP_TEXT } from "../copy";
+import {
+  AREA_LABELS,
+  DATA_LICENCE_LINKS,
+  DATA_LICENCES_TEXT,
+  LINK_FAILED_TEXT,
+  RESET_TEXT,
+  RESET_WHILE_PAUSED_TEXT,
+  UPDATE_APP_TEXT,
+} from "../copy";
 
 jest.mock("@/config/features", () => ({ FOR_YOU_ENABLED: true }));
+jest.mock("@/navigation/external", () => ({ openPublisherUrl: jest.fn() }));
 
 const HOME = "/personalization";
 const NOTICE = "/personalization/notice";
@@ -281,6 +291,19 @@ describe("personalization", () => {
     expect(button("Reset recommendations")).toBeEnabled();
     await press("Read how For you works");
     await waitFor(() => expect(app.pathname()).toBe(NOTICE));
+  });
+
+  it("names the training data and opens it and its licences", async () => {
+    const openUrl = jest.mocked(openPublisherUrl).mockResolvedValue("opened");
+    // Also before the notice was seen: the attribution does not depend on the account.
+    await open(HOME);
+    expect(await screen.findByText(DATA_LICENCES_TEXT)).toBeTruthy();
+    for (const { label } of DATA_LICENCE_LINKS) await press(label);
+    expect(openUrl.mock.calls).toEqual(DATA_LICENCE_LINKS.map(({ url }) => [url]));
+    expect(screen.queryByText(LINK_FAILED_TEXT)).toBeNull();
+    openUrl.mockResolvedValue("failed");
+    await press(DATA_LICENCE_LINKS[0].label);
+    expect(await screen.findByText(LINK_FAILED_TEXT)).toBeTruthy();
   });
 
   it("shows a retry when the preferences cannot be read", async () => {

@@ -991,6 +991,8 @@ nothing.
 | Pause | "Pulso stops recording what you open and read, and stops using it. Pausing does not delete: what is already stored about your reading is deleted after 30 days. Your areas and "Not interested" choices stay." |
 | Reset | "Deletes your areas, your "Not interested" choices, what you opened and read, and the record of For you cards now. Your saved Stories and Opinions stay, but earlier ones no longer shape your feed." |
 | Reset while paused | The same, plus "Personalization stays paused." |
+| Data licences | "For you uses weights learned from “Articles sharing and reading from CI&T Deskdrop”, a public dataset made available under the Database Contents License (DbCL) 1.0 and the Open Database License (ODbL) 1.0. What you do in Pulso does not train them." with links to the dataset and both licences |
+| Licence link not opened | "The page could not be opened on this device. Try again." |
 | Notice changed, app without its text | "The notice about personalization has changed, and this version of the app cannot show it. Update Pulso to use For you. Until then, Pulso records nothing new about your reading." with "Show Latest" |
 
 | Area | Label |

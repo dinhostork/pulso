@@ -16,6 +16,7 @@ import {
   RESET_WHILE_PAUSED_TEXT,
   UPDATE_APP_TEXT,
 } from "./copy";
+import { DataLicences } from "./DataLicences";
 import { NoticeText } from "./NoticeText";
 import { EDGES, PreferencesGate, WriteFailure } from "./PreferencesGate";
 import { noticeStatus, usePreferenceWrite } from "./usePreferences";
@@ -150,6 +151,8 @@ function Personalization({
           <NoticeText />
         </View>
       ) : null}
+
+      <DataLicences />
       {resetting ? (
         <ResetDialog
           accountId={accountId}
@@ -164,7 +167,7 @@ function Personalization({
   );
 }
 
-/** Areas, pause, reset and the notice text, always showing the confirmed state. */
+/** Areas, pause, reset, the notice text and data licences, always showing the confirmed state. */
 export function PersonalizationScreen() {
   return (
     <PreferencesGate>

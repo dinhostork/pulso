@@ -1,0 +1,578 @@
+{
+  "schema_version": 1,
+  "ranking_key": "model-v1:189c0cd349eb0e20",
+  "measures": [
+    "similar_age_auc",
+    "auc",
+    "hit_at_10",
+    "reciprocal_rank"
+  ],
+  "interval": "95%, 1000 resamples of whole readers",
+  "with_recency": {
+    "read": 0.6,
+    "recency": 2.07
+  },
+  "read_weight_sensitivity": {
+    "as_trained": 0.91,
+    "views_teach_as_much_as_saves": 1.07,
+    "without_control_for_age": 0.6
+  },
+  "en": {
+    "situations": 802,
+    "situations_with_similar_age": 311,
+    "readers": 145,
+    "orders": {
+      "model": {
+        "similar_age_auc": {
+          "value": 0.693,
+          "low": 0.649,
+          "high": 0.731
+        },
+        "auc": {
+          "value": 0.676,
+          "low": 0.641,
+          "high": 0.714
+        },
+        "hit_at_10": {
+          "value": 0.145,
+          "low": 0.116,
+          "high": 0.179
+        },
+        "reciprocal_rank": {
+          "value": 0.067,
+          "low": 0.053,
+          "high": 0.087
+        }
+      },
+      "rule": {
+        "similar_age_auc": {
+          "value": 0.692,
+          "low": 0.649,
+          "high": 0.73
+        },
+        "auc": {
+          "value": 0.676,
+          "low": 0.641,
+          "high": 0.714
+        },
+        "hit_at_10": {
+          "value": 0.143,
+          "low": 0.115,
+          "high": 0.179
+        },
+        "reciprocal_rank": {
+          "value": 0.069,
+          "low": 0.053,
+          "high": 0.088
+        }
+      },
+      "recency": {
+        "similar_age_auc": {
+          "value": 0.561,
+          "low": 0.529,
+          "high": 0.599
+        },
+        "auc": {
+          "value": 0.977,
+          "low": 0.966,
+          "high": 0.985
+        },
+        "hit_at_10": {
+          "value": 0.908,
+          "low": 0.866,
+          "high": 0.94
+        },
+        "reciprocal_rank": {
+          "value": 0.563,
+          "low": 0.471,
+          "high": 0.65
+        }
+      },
+      "random": {
+        "similar_age_auc": {
+          "value": 0.494,
+          "low": 0.456,
+          "high": 0.534
+        },
+        "auc": {
+          "value": 0.508,
+          "low": 0.487,
+          "high": 0.528
+        },
+        "hit_at_10": {
+          "value": 0.034,
+          "low": 0.021,
+          "high": 0.049
+        },
+        "reciprocal_rank": {
+          "value": 0.021,
+          "low": 0.016,
+          "high": 0.028
+        }
+      },
+      "model_with_recency": {
+        "similar_age_auc": {
+          "value": 0.653,
+          "low": 0.621,
+          "high": 0.689
+        },
+        "auc": {
+          "value": 0.984,
+          "low": 0.977,
+          "high": 0.989
+        },
+        "hit_at_10": {
+          "value": 0.916,
+          "low": 0.88,
+          "high": 0.946
+        },
+        "reciprocal_rank": {
+          "value": 0.577,
+          "low": 0.494,
+          "high": 0.657
+        }
+      }
+    },
+    "model_minus_rule": {
+      "similar_age_auc": {
+        "value": 0.001,
+        "low": -0.001,
+        "high": 0.003
+      },
+      "auc": {
+        "value": -0.0,
+        "low": -0.001,
+        "high": -0.0
+      },
+      "hit_at_10": {
+        "value": 0.001,
+        "low": 0.0,
+        "high": 0.003
+      },
+      "reciprocal_rank": {
+        "value": -0.001,
+        "low": -0.002,
+        "high": -0.0
+      }
+    },
+    "skipped": 312,
+    "demonstrated_interest_only": {
+      "situations": 161,
+      "situations_with_similar_age": 56,
+      "readers": 62,
+      "orders": {
+        "model": {
+          "similar_age_auc": {
+            "value": 0.688,
+            "low": 0.626,
+            "high": 0.751
+          },
+          "auc": {
+            "value": 0.695,
+            "low": 0.653,
+            "high": 0.735
+          },
+          "hit_at_10": {
+            "value": 0.143,
+            "low": 0.086,
+            "high": 0.199
+          },
+          "reciprocal_rank": {
+            "value": 0.075,
+            "low": 0.044,
+            "high": 0.118
+          }
+        },
+        "rule": {
+          "similar_age_auc": {
+            "value": 0.685,
+            "low": 0.623,
+            "high": 0.748
+          },
+          "auc": {
+            "value": 0.695,
+            "low": 0.653,
+            "high": 0.735
+          },
+          "hit_at_10": {
+            "value": 0.137,
+            "low": 0.082,
+            "high": 0.189
+          },
+          "reciprocal_rank": {
+            "value": 0.076,
+            "low": 0.044,
+            "high": 0.118
+          }
+        },
+        "recency": {
+          "similar_age_auc": {
+            "value": 0.621,
+            "low": 0.561,
+            "high": 0.681
+          },
+          "auc": {
+            "value": 0.979,
+            "low": 0.964,
+            "high": 0.989
+          },
+          "hit_at_10": {
+            "value": 0.901,
+            "low": 0.83,
+            "high": 0.948
+          },
+          "reciprocal_rank": {
+            "value": 0.569,
+            "low": 0.462,
+            "high": 0.657
+          }
+        },
+        "random": {
+          "similar_age_auc": {
+            "value": 0.432,
+            "low": 0.351,
+            "high": 0.515
+          },
+          "auc": {
+            "value": 0.491,
+            "low": 0.446,
+            "high": 0.53
+          },
+          "hit_at_10": {
+            "value": 0.025,
+            "low": 0.005,
+            "high": 0.054
+          },
+          "reciprocal_rank": {
+            "value": 0.016,
+            "low": 0.012,
+            "high": 0.022
+          }
+        },
+        "model_with_recency": {
+          "similar_age_auc": {
+            "value": 0.681,
+            "low": 0.614,
+            "high": 0.75
+          },
+          "auc": {
+            "value": 0.982,
+            "low": 0.968,
+            "high": 0.99
+          },
+          "hit_at_10": {
+            "value": 0.913,
+            "low": 0.85,
+            "high": 0.956
+          },
+          "reciprocal_rank": {
+            "value": 0.568,
+            "low": 0.47,
+            "high": 0.65
+          }
+        }
+      },
+      "model_minus_rule": {
+        "similar_age_auc": {
+          "value": 0.003,
+          "low": 0.0,
+          "high": 0.008
+        },
+        "auc": {
+          "value": 0.0,
+          "low": -0.0,
+          "high": 0.001
+        },
+        "hit_at_10": {
+          "value": 0.006,
+          "low": 0.0,
+          "high": 0.02
+        },
+        "reciprocal_rank": {
+          "value": -0.0,
+          "low": -0.001,
+          "high": 0.0
+        }
+      }
+    }
+  },
+  "pt": {
+    "situations": 512,
+    "situations_with_similar_age": 151,
+    "readers": 121,
+    "orders": {
+      "model": {
+        "similar_age_auc": {
+          "value": 0.658,
+          "low": 0.602,
+          "high": 0.712
+        },
+        "auc": {
+          "value": 0.662,
+          "low": 0.621,
+          "high": 0.698
+        },
+        "hit_at_10": {
+          "value": 0.178,
+          "low": 0.139,
+          "high": 0.209
+        },
+        "reciprocal_rank": {
+          "value": 0.09,
+          "low": 0.071,
+          "high": 0.113
+        }
+      },
+      "rule": {
+        "similar_age_auc": {
+          "value": 0.66,
+          "low": 0.604,
+          "high": 0.714
+        },
+        "auc": {
+          "value": 0.662,
+          "low": 0.62,
+          "high": 0.698
+        },
+        "hit_at_10": {
+          "value": 0.178,
+          "low": 0.139,
+          "high": 0.209
+        },
+        "reciprocal_rank": {
+          "value": 0.091,
+          "low": 0.071,
+          "high": 0.114
+        }
+      },
+      "recency": {
+        "similar_age_auc": {
+          "value": 0.623,
+          "low": 0.577,
+          "high": 0.673
+        },
+        "auc": {
+          "value": 0.968,
+          "low": 0.948,
+          "high": 0.983
+        },
+        "hit_at_10": {
+          "value": 0.916,
+          "low": 0.872,
+          "high": 0.95
+        },
+        "reciprocal_rank": {
+          "value": 0.662,
+          "low": 0.57,
+          "high": 0.746
+        }
+      },
+      "random": {
+        "similar_age_auc": {
+          "value": 0.485,
+          "low": 0.434,
+          "high": 0.537
+        },
+        "auc": {
+          "value": 0.5,
+          "low": 0.472,
+          "high": 0.523
+        },
+        "hit_at_10": {
+          "value": 0.033,
+          "low": 0.018,
+          "high": 0.046
+        },
+        "reciprocal_rank": {
+          "value": 0.02,
+          "low": 0.014,
+          "high": 0.026
+        }
+      },
+      "model_with_recency": {
+        "similar_age_auc": {
+          "value": 0.668,
+          "low": 0.614,
+          "high": 0.722
+        },
+        "auc": {
+          "value": 0.97,
+          "low": 0.95,
+          "high": 0.984
+        },
+        "hit_at_10": {
+          "value": 0.924,
+          "low": 0.882,
+          "high": 0.955
+        },
+        "reciprocal_rank": {
+          "value": 0.673,
+          "low": 0.582,
+          "high": 0.754
+        }
+      }
+    },
+    "model_minus_rule": {
+      "similar_age_auc": {
+        "value": -0.002,
+        "low": -0.005,
+        "high": 0.001
+      },
+      "auc": {
+        "value": -0.0,
+        "low": -0.001,
+        "high": 0.001
+      },
+      "hit_at_10": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "reciprocal_rank": {
+        "value": -0.001,
+        "low": -0.002,
+        "high": 0.0
+      }
+    },
+    "skipped": 226,
+    "demonstrated_interest_only": {
+      "situations": 86,
+      "situations_with_similar_age": 29,
+      "readers": 48,
+      "orders": {
+        "model": {
+          "similar_age_auc": {
+            "value": 0.654,
+            "low": 0.522,
+            "high": 0.785
+          },
+          "auc": {
+            "value": 0.65,
+            "low": 0.578,
+            "high": 0.715
+          },
+          "hit_at_10": {
+            "value": 0.14,
+            "low": 0.08,
+            "high": 0.202
+          },
+          "reciprocal_rank": {
+            "value": 0.116,
+            "low": 0.066,
+            "high": 0.165
+          }
+        },
+        "rule": {
+          "similar_age_auc": {
+            "value": 0.656,
+            "low": 0.524,
+            "high": 0.785
+          },
+          "auc": {
+            "value": 0.649,
+            "low": 0.578,
+            "high": 0.714
+          },
+          "hit_at_10": {
+            "value": 0.14,
+            "low": 0.08,
+            "high": 0.202
+          },
+          "reciprocal_rank": {
+            "value": 0.118,
+            "low": 0.068,
+            "high": 0.166
+          }
+        },
+        "recency": {
+          "similar_age_auc": {
+            "value": 0.664,
+            "low": 0.575,
+            "high": 0.747
+          },
+          "auc": {
+            "value": 0.96,
+            "low": 0.913,
+            "high": 0.991
+          },
+          "hit_at_10": {
+            "value": 0.884,
+            "low": 0.787,
+            "high": 0.953
+          },
+          "reciprocal_rank": {
+            "value": 0.629,
+            "low": 0.51,
+            "high": 0.721
+          }
+        },
+        "random": {
+          "similar_age_auc": {
+            "value": 0.512,
+            "low": 0.415,
+            "high": 0.627
+          },
+          "auc": {
+            "value": 0.48,
+            "low": 0.434,
+            "high": 0.531
+          },
+          "hit_at_10": {
+            "value": 0.035,
+            "low": 0.0,
+            "high": 0.082
+          },
+          "reciprocal_rank": {
+            "value": 0.024,
+            "low": 0.009,
+            "high": 0.054
+          }
+        },
+        "model_with_recency": {
+          "similar_age_auc": {
+            "value": 0.669,
+            "low": 0.542,
+            "high": 0.783
+          },
+          "auc": {
+            "value": 0.961,
+            "low": 0.926,
+            "high": 0.985
+          },
+          "hit_at_10": {
+            "value": 0.907,
+            "low": 0.825,
+            "high": 0.964
+          },
+          "reciprocal_rank": {
+            "value": 0.619,
+            "low": 0.5,
+            "high": 0.712
+          }
+        }
+      },
+      "model_minus_rule": {
+        "similar_age_auc": {
+          "value": -0.001,
+          "low": -0.012,
+          "high": 0.011
+        },
+        "auc": {
+          "value": 0.001,
+          "low": -0.0,
+          "high": 0.003
+        },
+        "hit_at_10": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "reciprocal_rank": {
+          "value": -0.001,
+          "low": -0.005,
+          "high": 0.0
+        }
+      }
+    }
+  }
+}
