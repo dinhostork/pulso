@@ -1863,8 +1863,8 @@ limits and outcomes are in the
 [Recommendation design](../docs/architecture/recommendation.md#reading-events-128-137).
 The account must have seen the current notice and must not be paused; otherwise
 the answer is 409 `notice_required` or `personalization_paused` and nothing is
-stored. No endpoint can acknowledge the notice before #131, so for now every
-batch is refused.
+stored. A reader acknowledges the notice with
+`PATCH /api/recommendation/preferences`.
 
 Beat deletes events 30 days after `received_at`, every hour
 (`reading-prune-events`), as for impressions. To check that it works, look for
@@ -1872,6 +1872,14 @@ Beat deletes events 30 days after `received_at`, every hour
 `deleted` is what the next run still has to delete, normally 0. If no such line
 appears for over an hour, Beat or the worker is not running, and the 30 days
 promised to readers do not hold.
+
+## Recommendation controls
+
+A reader chooses areas, pauses, dismisses Stories and resets through
+`/api/recommendation/...`; the rules are in the
+[Recommendation design](../docs/architecture/recommendation.md#reader-controls-131).
+Logs of `pulso.recommendation.controls` carry the operation, outcome and
+duration only, so they cannot tell which area or Story a reader chose.
 
 ## Bookmarks
 

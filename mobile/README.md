@@ -931,7 +931,7 @@ them. The tests import the wire examples straight from
 `src/features/recommendation/` holds the notice, the choice of areas and the
 Personalization screen (#134). The routes and the button in the Feed header exist
 only while `FOR_YOU_ENABLED` is `true`; with it off, a link to them opens the
-Feed. The server side of the controls comes with #131.
+Feed.
 
 | Route                     | What the reader can do                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |

@@ -53,6 +53,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "feed_impressions": "60/min",
         "reading_events": "60/min",
+        "recommendation_writes": "60/min",
         "profile_writes": "10/hour",
         "opinion_writes": "30/hour",
         "reply_writes": "60/hour",
@@ -270,6 +271,9 @@ READING_PRUNE_INTERVAL_SECONDS = 3600
 # accepted (#128). Raise it whenever the notice text in docs/ux/README.md
 # changes because of what is stored.
 RECOMMENDATION_NOTICE_VERSION = 1
+
+# How long "Not interested" counts (#131). The notice promises these 90 days.
+RECOMMENDATION_DISMISSAL_RETENTION_DAYS = 90
 
 # Opinion Engine (#88; docs/architecture/opinion-engine.md "Settings"). Fixed
 # application constants, not environment variables. Changing a grouping,
