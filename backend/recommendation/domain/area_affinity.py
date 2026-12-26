@@ -19,6 +19,13 @@ def unit_mean(vectors: np.ndarray) -> np.ndarray:
     return _unit(np.asarray(vectors, dtype=np.float64)).mean(axis=0)
 
 
+def directions(vectors: np.ndarray, mean: np.ndarray | None = None) -> np.ndarray:
+    """Unit rows whose products are cosine similarities, centred on `mean` when given."""
+
+    rows = _unit(np.asarray(vectors, dtype=np.float64))
+    return rows if mean is None else _unit(rows - mean)
+
+
 def area_similarities(
     vectors: np.ndarray, areas: np.ndarray, mean: np.ndarray | None = None
 ) -> np.ndarray:
@@ -29,8 +36,4 @@ def area_similarities(
     sides to remove it; `None` compares the vectors as they are.
     """
 
-    stories = _unit(np.asarray(vectors, dtype=np.float64))
-    references = _unit(np.asarray(areas, dtype=np.float64))
-    if mean is not None:
-        stories, references = _unit(stories - mean), _unit(references - mean)
-    return stories @ references.T
+    return directions(vectors, mean) @ directions(areas, mean).T

@@ -236,7 +236,7 @@ def test_readme_figures_match_the_baselines(corpus, vectors):
         coverage = interest_coverage(order, corpus.story_areas, persona.interests)
         expected[persona.id] = tuple(f"{value:.2f}" for value in (*figures.values(), coverage))
     number = r" (\d\.\d\d) \|"
-    rows = re.findall(rf"^\| `([a-z-]+)` \| [a-z -]+ \|{number * 4}", README, re.MULTILINE)
+    rows = re.findall(rf"^\| `([a-z-]+)` \| [a-z -]+ \|{number * 4}$", README, re.MULTILINE)
     assert {name: tuple(figures) for name, *figures in rows} == expected
 
 
