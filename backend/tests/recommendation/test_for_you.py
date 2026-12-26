@@ -3,6 +3,7 @@
 import io
 import json
 import logging
+import re
 import runpy
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -12,6 +13,7 @@ import numpy as np
 import pytest
 from celery.app.task import Task
 from django.contrib.auth import get_user_model
+from django.core.servers.basehttp import WSGIRequestHandler
 from django.db import connection, connections
 from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
@@ -580,3 +582,31 @@ def test_the_log_has_counts_and_versions_and_no_reader_story_or_area(records):
     slots = first["affinity_count"] + first["recent_count"] + first["exploration_count"]
     assert slots == 45
     assert (set(refused), refused["outcome"]) == (common, "invalid_cursor")
+
+
+def test_the_development_server_logs_no_for_you_query(reader):
+    make_stories(6)
+    cursor = get(reader, limit=2)["next_cursor"]
+    configured = logging.getHandlerByName("django_server")
+    assert configured in logging.getLogger("django.server").handlers
+    stream = io.StringIO()
+    previous = configured.setStream(stream)
+    request = object.__new__(WSGIRequestHandler)
+    request.request = None
+    try:
+        for path, status in (
+            (f"{URL}?limit=2&cursor={cursor}", "200"),
+            (f"{URL}?cursor=x%20y", "400"),
+            (f"{URL}", "409"),
+            ("/api/feed?limit=2", "200"),
+        ):
+            request.log_message('"%s" %s %s', f"GET {path} HTTP/1.1", status, "12")
+    finally:
+        configured.setStream(previous)
+    lines = [re.sub(r"\x1b\[[0-9;]*m", "", line) for line in stream.getvalue().splitlines()]
+    assert [line.split("] ", 1)[1] for line in lines] == [
+        f'"GET {URL} HTTP/1.1" 200 12',
+        f'"GET {URL} HTTP/1.1" 400 12',
+        f'"GET {URL} HTTP/1.1" 409 12',
+        '"GET /api/feed?limit=2 HTTP/1.1" 200 12',
+    ]

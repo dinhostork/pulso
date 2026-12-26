@@ -13,6 +13,7 @@ never a copy of article content.
 
 import json
 import logging
+import re
 from datetime import UTC, datetime
 
 #: Operational identifiers, statuses and counts that may be emitted. Content
@@ -177,6 +178,26 @@ def _jsonable(value: object) -> object:
         # str() normalizes str subclasses such as Django's TextChoices members.
         return str(value)[:MAX_VALUE_CHARS]
     return type(value).__name__
+
+
+_FOR_YOU_QUERY = re.compile(r"(/api/feed/for-you/?)\?\S*")
+
+
+class ForYouQueryFilter(logging.Filter):
+    """Cut the query string of `/api/feed/for-you` out of request lines (#142).
+
+    The cursor holds a reader's order and reasons, and it is signed, not
+    encrypted (ADR-0020). Django's development server logs whole request lines;
+    another server or a proxy needs the same rule in its own configuration.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                _FOR_YOU_QUERY.sub(r"\1", value) if isinstance(value, str) else value
+                for value in record.args
+            )
+        return True
 
 
 class JsonLinesFormatter(logging.Formatter):

@@ -200,7 +200,7 @@ Article. The app converts time to a range on the device and counts only while
 the Story or its sources are focused and the app is active. Reports are client
 claims: they can be forged or lost.
 
-The app side is **implemented** (#137) and hidden until #142. The app stops the
+The app side is **implemented** (#137). The app stops the
 clock after 60 seconds without a touch, so people who listen, or read long
 without touching the screen, are counted short. The rules of the app are in
 [`mobile/README.md`](../../mobile/README.md#reading-events).
@@ -509,6 +509,9 @@ cursor may outlive a deployment.
 
 **The cursor is not encrypted.** It shows readers their own order and reasons. A
 deployment must not keep the query string of this endpoint in its access logs.
+Django's development server logs whole request lines, so
+`config.logging.ForYouQueryFilter` cuts it there (#142). Another server or a
+proxy needs the same rule in its own configuration.
 
 ### Errors
 

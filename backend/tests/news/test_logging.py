@@ -82,7 +82,8 @@ def test_django_and_celery_loggers_are_untouched():
     assert logging.getLogger("celery").propagate is True
     assert "django" not in settings.LOGGING["loggers"]
     assert "celery" not in settings.LOGGING["loggers"]
-    assert set(settings.LOGGING["loggers"]) == {"pulso"}
+    # `django.server` keeps its format and only loses the For you query string (#142).
+    assert set(settings.LOGGING["loggers"]) == {"pulso", "django.server"}
 
 
 def format_record(**fields) -> dict:
