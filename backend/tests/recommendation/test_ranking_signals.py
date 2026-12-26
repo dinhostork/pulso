@@ -70,6 +70,12 @@ def test_the_interfaces_expose_exactly_the_documented_data():
         assert tuple(item.name for item in parameters) == account
         assert all(item.kind is item.KEYWORD_ONLY for item in parameters)
         assert all(item.default is item.empty for item in parameters)
+    for digest in (
+        ranking_signals.participation_digest,
+        reading_signals.saved_stories_digest,
+        reading_signals.reading_evidence_digest,
+    ):
+        assert tuple(inspect.signature(digest).parameters) == ("user_id", "since")
     assert tuple(inspect.signature(ranking_reads.ranking_candidates).parameters) == ("limit",)
     assert names(ranking_signals.JoinedDiscussion) == ("story_id", "declared_at")
     assert names(reading_signals.SavedStory) == ("story_id", "saved_at")
@@ -307,6 +313,9 @@ def test_the_number_of_statements_does_not_grow(reader):
             lambda: reading_signals.reading_evidence(user_id=reader.pk, since=LONG_AGO, limit=50),
             lambda: reading_signals.for_you_exposures(user_id=reader.pk, since=LONG_AGO, limit=300),
             lambda: joined(reader),
+            lambda: reading_signals.saved_stories_digest(user_id=reader.pk, since=LONG_AGO),
+            lambda: reading_signals.reading_evidence_digest(user_id=reader.pk, since=LONG_AGO),
+            lambda: ranking_signals.participation_digest(user_id=reader.pk, since=LONG_AGO),
         ):
             with CaptureQueriesContext(connection) as captured:
                 assert read()
@@ -333,6 +342,6 @@ def test_the_number_of_statements_does_not_grow(reader):
     ids: list[int] = []
     add(1)
     # The candidates count their transaction: BEGIN, its isolation level and COMMIT.
-    assert statements() == [6, 1, 1, 1, 1, 1]
+    assert statements() == [6, 1, 1, 1, 1, 1, 1, 1, 1]
     add(30)
-    assert statements() == [6, 1, 1, 1, 1, 1]
+    assert statements() == [6, 1, 1, 1, 1, 1, 1, 1, 1]

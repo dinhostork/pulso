@@ -7,7 +7,9 @@ a reset that arrives late does not count. HOME_FEED impressions are never read.
 from dataclasses import dataclass
 from datetime import datetime
 
-from django.db.models import Case, Count, IntegerField, Max, Value, When
+from django.contrib.postgres.aggregates import StringAgg
+from django.db.models import Case, Count, IntegerField, Max, TextField, Value, When
+from django.db.models.functions import MD5, Cast
 
 from reading.models import Bookmark, FeedImpression, ReadingEvent
 
@@ -97,3 +99,22 @@ def for_you_exposures(*, user_id: int, since: datetime, limit: int) -> tuple[Sto
         .order_by("-sessions", "-story_id")[:limit]
     )
     return tuple(StoryExposure(row["story_id"], row["sessions"]) for row in rows)
+
+
+def _identity_digest(rows) -> str | None:
+    """Identifies a set of rows that are never updated; None when there are none."""
+
+    identity = StringAgg(Cast("pk", TextField()), ",", order_by="pk")
+    return rows.aggregate(digest=MD5(identity))["digest"]
+
+
+def saved_stories_digest(*, user_id: int, since: datetime) -> str | None:
+    """Changes whenever `saved_stories` would; carries no Story or time."""
+
+    return _identity_digest(Bookmark.objects.filter(user_id=user_id, created_at__gte=since))
+
+
+def reading_evidence_digest(*, user_id: int, since: datetime) -> str | None:
+    """Changes whenever `reading_evidence` would; carries no Story, kind or time."""
+
+    return _identity_digest(ReadingEvent.objects.filter(user_id=user_id, occurred_at__gte=since))

@@ -275,6 +275,17 @@ RECOMMENDATION_NOTICE_VERSION = 1
 # How long "Not interested" counts (#131). The notice promises these 90 days.
 RECOMMENDATION_DISMISSAL_RETENTION_DAYS = 90
 
+# Interest profiles (#138). Saves and discussions count for the signal window;
+# reading events for READING_EVENT_RETENTION_DAYS. A profile that is paused, or
+# that nothing rebuilt, for the retention is deleted. Both tasks run each
+# RECOMMENDATION_MAINTENANCE_INTERVAL_SECONDS, short for the reason given above
+# for READING_PRUNE_INTERVAL_SECONDS. One run rebuilds at most
+# RECOMMENDATION_PROFILE_SWEEP_LIMIT profiles.
+RECOMMENDATION_SIGNAL_WINDOW_DAYS = 90
+RECOMMENDATION_PROFILE_RETENTION_DAYS = 30
+RECOMMENDATION_MAINTENANCE_INTERVAL_SECONDS = 3600
+RECOMMENDATION_PROFILE_SWEEP_LIMIT = 5000
+
 # Opinion Engine (#88; docs/architecture/opinion-engine.md "Settings"). Fixed
 # application constants, not environment variables. Changing a grouping,
 # counterpoint or labelling bound changes `clustering_key`/`labeler_key`, so

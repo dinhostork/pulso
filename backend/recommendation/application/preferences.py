@@ -41,21 +41,28 @@ class NoticeRequired(PersonalizationRefused):
     code = "notice_required"
 
 
-def lock_active_preference(user_id: int) -> RecommendationPreference:
-    """Lock the preference for the caller's transaction, or refuse.
+def require_active(preference: RecommendationPreference | None) -> RecommendationPreference:
+    """Refuse a paused account, or one that has not seen the current notice.
 
-    Every control takes the same lock, so nothing can be stored after a pause or
-    reset commits. An account without a row never saw the notice: it is refused,
-    and a refused request creates no row. A paused account needs the notice only
-    when it resumes, so the pause is reported first.
+    An account without a row never saw the notice. A paused account needs the
+    notice only when it resumes, so the pause is reported first.
     """
 
-    preference = _locked(user_id)
     if preference is not None and preference.state == PreferenceState.PAUSED:
         raise PersonalizationPaused
     if preference is None or preference.notice_version != settings.RECOMMENDATION_NOTICE_VERSION:
         raise NoticeRequired
     return preference
+
+
+def lock_active_preference(user_id: int) -> RecommendationPreference:
+    """Lock the preference for the caller's transaction, or refuse.
+
+    Every control takes the same lock, so nothing can be stored after a pause or
+    reset commits. A refused request creates no row.
+    """
+
+    return require_active(_locked(user_id))
 
 
 def _locked(user_id: int) -> RecommendationPreference | None:
@@ -87,7 +94,7 @@ def _projection(preference: RecommendationPreference | None, areas) -> ReaderPre
     )
 
 
-def _chosen_areas(user_id: int):
+def chosen_areas(user_id: int):
     return InterestSelection.objects.filter(user_id=user_id).values_list("area", flat=True)
 
 
@@ -95,11 +102,11 @@ def reader_preferences(user_id: int) -> ReaderPreferences:
     """What the reader chose. Without a row: active, with the notice not yet seen."""
 
     preference = RecommendationPreference.objects.filter(user_id=user_id).first()
-    return _projection(preference, _chosen_areas(user_id))
+    return _projection(preference, chosen_areas(user_id))
 
 
 def _replace_areas(user_id: int, wanted: Collection[InterestArea]) -> None:
-    stored = set(_chosen_areas(user_id))
+    stored = set(chosen_areas(user_id))
     if removed := stored - set(wanted):
         InterestSelection.objects.filter(user_id=user_id, area__in=removed).delete()
     InterestSelection.objects.bulk_create(
@@ -130,7 +137,7 @@ def update_preferences(
         preference.save(update_fields=changed)
     if areas is not None:
         _replace_areas(user_id, areas)
-    return _projection(preference, _chosen_areas(user_id))
+    return _projection(preference, chosen_areas(user_id))
 
 
 @transaction.atomic

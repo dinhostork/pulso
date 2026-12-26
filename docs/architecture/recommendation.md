@@ -1,8 +1,8 @@
 # Recommendation (Phase 6)
 
 Status: **in progress**. #125 defined the contracts, #127 the module and its
-schema, #128 the intake of reading events, and #131 the reader's controls. Each
-section names the issue that implements it. This document is the single source of truth
+schema, #128 the intake of reading events, #131 the reader's controls, and #138
+the stored profiles. Each section names the issue that implements it. This document is the single source of truth
 for Phase 6 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
 [ADR-0020](../adr/0020-ranking-composition.md) and
@@ -95,7 +95,7 @@ Perspectives, the Pulse, popularity, and `HOME_FEED` impressions. The Opinions
 interface returns no value, body, revision or `changed_at`, so editing a
 position cannot refresh the signal.
 
-**Implemented** (#132), not used by any endpoint yet:
+**Implemented** (#132). Only the profile (#138) uses them so far:
 
 | Interface | Returns |
 | --- | --- |
@@ -105,10 +105,12 @@ position cannot refresh the signal.
 | `reading.application.ranking_signals.reading_evidence` | For each Story: opened, longest read, a source opened, latest time |
 | `reading.application.ranking_signals.for_you_exposures` | For each Story: in how many For you sessions its card was exposed |
 | `opinions.application.ranking_signals.participated_story_ids` | Stories with an `ACTIVE` Position and when it was declared |
+| `saved_stories_digest`, `reading_evidence_digest`, `participation_digest` in the same modules (#138) | One opaque digest that changes when the signal does, or `None` without any |
 
 - A test pins the exact parameters and fields, so more data needs a decision.
 - Latest and the candidates share one eligibility query and cannot differ.
-- The private interfaces require `user_id`, `since` and `limit`. The caller
+- The private interfaces require `user_id` and `since`, and all but the digests
+  a `limit`. The caller
   passes the later of the window above and `signals_since`. `since` compares
   when a thing happened, not when it was reported.
 - Withdrawing a position and declaring again is a new declaration and has a new
@@ -244,15 +246,41 @@ Add `--check` to only compare them:
 uv run --locked --group embeddings python -m recommendation.application.area_vectors
 ```
 
-## Profile (#138)
+## Interest profile (#138)
 
-At most 50 Story signals plus the chosen areas. An entry references a Story or
-an area, never a vector or a text. `input_signature` covers the current signals
-and `profile_key` the builder version. When a stored profile differs from the
-current signals, the request builds one in memory and writes nothing; a sweep
-stores it later. Every active profile is rebuilt at least daily. A rebuild takes
-the preference lock and checks the signature and `signals_since` again before
-writing.
+**Implemented**, not used by any endpoint before #140. The profile is derived:
+deleting it loses nothing, because the next request or sweep builds it again.
+
+- It holds the chosen areas and at most 50 Story signals: one for each Story and
+  kind, the strongest after ageing. An entry references a Story or an area,
+  never a vector or a text. All signals share one half-life, so the time of the
+  build never changes which ones are kept.
+- `input_signature` covers `signals_since`, the areas and one digest for each
+  other owner. A digest is computed in the database from the identity of every
+  row that counts. Counts and latest times would not do: a late event can arrive
+  while another expires. Editing a position does not change its digest.
+- `profile_key` covers the builder version, the weights and the windows.
+- "Not interested" and repeated exposure are not in the profile. Ranking reads
+  them for each request.
+
+| Step | What happens |
+| --- | --- |
+| Request | Compares the signature and the key. If either differs, or no profile exists, it builds one in memory and writes nothing. |
+| Sweep, `recommendation.rebuild_profiles`, hourly | Rebuilds the profiles built longest ago first, at most 5,000 in 4 minutes. It stores entries only when they differ. |
+| Reset | Deletes the profile. |
+| Pause | The profile is neither read nor rebuilt, and is deleted after 30 days. |
+| New notice not seen | As in a pause. A profile that nothing rebuilt for 30 days is deleted, because the reading events behind it have expired. |
+| Account deletion | Deletes it in the same transaction. |
+
+A rebuild reads the signals in one snapshot, without a lock. It then takes the
+preference lock, checks the signature again and stores. A reset, a pause or an
+undone signal that committed in between wins, and the rebuild stores nothing.
+
+`recommendation.prune_expired`, also hourly, deletes those profiles and the
+dismissals older than 90 days. The log of `interest_profile_sweep` carries
+counts only. `overdue_count` is the number of active accounts whose profile is
+missing or older than a day: above 0 for several hours, the sweep is not keeping
+up or an account keeps failing. Requests stay correct in the meantime.
 
 ## Ranking (#135, #139)
 
@@ -385,7 +413,7 @@ rows are too (#128).
 | `RecommendationPreference` | Recommendation | Until the account is deleted |
 | `InterestSelection` | Recommendation | Until changed, reset or deleted with the account |
 | `StoryDismissal` | Recommendation | 90 days |
-| `InterestProfile`, `InterestProfileEntry` | Recommendation | Rebuilt at least daily; deleted after 30 days of pause |
+| `InterestProfile`, `InterestProfileEntry` | Recommendation | Rebuilt at least daily; deleted after 30 days of pause or without a rebuild |
 | `ReadingEvent` | Reading | 30 days |
 | `FeedImpression` (new surface `FOR_YOU_FEED`) | Reading | 30 days |
 
@@ -414,7 +442,9 @@ host that restarts daily, a daily entry might never run. It also keeps an
 expired row for at most about an hour. Both tasks need a running Beat and
 worker. The operator command for impressions stays. Reads apply the same
 limits, so an expired row stops counting even before the task deletes it.
-Pruning is not optional: the notice promises it. Deleting an account removes
+`recommendation.prune_expired` and
+`recommendation.rebuild_profiles` follow the same schedule (#138). Pruning is
+not optional: the notice promises it. Deleting an account removes
 all rows in the same transaction, and the preview shows their counts.
 
 ## Settings
@@ -425,10 +455,13 @@ all rows in the same transaction, and the preview shows their counts.
 | `READING_EVENT_RETENTION_DAYS`, `READING_IMPRESSION_RETENTION_DAYS` | 30 days | #128 |
 | `READING_PRUNE_INTERVAL_SECONDS` | 3600 | #128 |
 | `RECOMMENDATION_DISMISSAL_RETENTION_DAYS` | 90 days | #131 |
-| Paused profile retention | 30 days | #138 |
+| `RECOMMENDATION_PROFILE_RETENTION_DAYS` | 30 days, paused or not rebuilt | #138 |
+| `RECOMMENDATION_SIGNAL_WINDOW_DAYS` | 90 days for saves and discussions | #138 |
+| `RECOMMENDATION_MAINTENANCE_INTERVAL_SECONDS` | 3600 | #138 |
+| `RECOMMENDATION_PROFILE_SWEEP_LIMIT` | 5000 | #138 |
 | Candidates; frozen order | 300; 200 | #135, #140 |
 | Mix for 20 cards and the other rule parameters | [Ranking rule](#ranking-rule-135); in code, not settings | #135 |
-| Story signals in a profile | 50 | #138 |
+| Story signals in a profile | 50; in code, not a setting | #138 |
 | `RECOMMENDATION_RANKER` | `model` | #140 |
 
 Each issue adds its setting names and calibrated values here.
@@ -447,7 +480,8 @@ A batch of reading events takes four reads (preference, Stories, Articles and
 earlier events) and one insert, inside its own savepoint, for each new event.
 
 The candidates take 6 statements including the transaction, and each other
-signal interface takes 1, for 1 or 31 rows. Reading 300 candidates with their
+signal interface takes 1, for 1 or 31 rows. Loading a profile takes 6 statements
+when the stored one is current and 9 when it is built in memory (#138). Reading 300 candidates with their
 384-value vectors took 28 ms on a development machine.
 
 A local measurement took 9 ms to compare 250 Stories with 50 signals, and a
