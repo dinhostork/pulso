@@ -2,7 +2,8 @@
 
 Status: **in progress**. #125 defined the contracts, #127 the module and its
 schema, #128 the intake of reading events, #131 the reader's controls, #138
-the stored profiles, and #139 the ranking model. Each section names the issue
+the stored profiles, #139 the ranking model, and #140 the For you endpoint. The
+app does not show it before #142. Each section names the issue
 that implements it. This document is the single source of truth for Phase 6
 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
@@ -56,8 +57,11 @@ flowchart LR
 
 `news`, `reading`, `opinions` and `semantic` never import `recommendation`, and
 `accounts` imports only its deletion counts. `recommendation` imports
-`reading.application.reading_events` for the events and
-`news.application.story_read` to know whether a Story exists. The interfaces
+`reading.application.reading_events` for the events,
+`news.application.story_read` for the shared snapshot and to know whether a
+Story exists, and `reading.application.feed` with `reading.serializers` for a page
+of cards (#140). Reading composes those cards for both modes, so a Story cannot
+read differently in one of them. The interfaces
 that ranking reads are listed under [Signals](#signals-132).
 `backend/tests/test_import_boundaries.py` enforces both directions (#127). The
 event endpoint lives in `recommendation` because the preference that allows
@@ -96,7 +100,7 @@ Perspectives, the Pulse, popularity, and `HOME_FEED` impressions. The Opinions
 interface returns no value, body, revision or `changed_at`, so editing a
 position cannot refresh the signal.
 
-**Implemented** (#132). Only the profile (#138) uses them so far:
+**Implemented** (#132):
 
 | Interface | Returns |
 | --- | --- |
@@ -121,9 +125,7 @@ position cannot refresh the signal.
 
 ## Notice, pause and reset (#128, #131)
 
-**Implemented**, except for what the For you endpoint must respect when it
-exists (#140): refusing a paused account and ignoring signals older than
-`signals_since`.
+**Implemented.**
 
 | State of the account | For you | Reading events | Stored data |
 | --- | --- | --- | --- |
@@ -249,7 +251,7 @@ uv run --locked --group embeddings python -m recommendation.application.area_vec
 
 ## Interest profile (#138)
 
-**Implemented**, not used by any endpoint before #140. The profile is derived:
+**Implemented.** The profile is derived:
 deleting it loses nothing, because the next request or sweep builds it again.
 
 - It holds the chosen areas and at most 50 Story signals: one for each Story and
@@ -303,14 +305,15 @@ The input order never changes the result; exploration uses a seed for each
 refresh. **With no signals the result is exactly Latest,** without reasons.
 Dismissals alone hide Stories but do not make a page personalized.
 
-`RECOMMENDATION_RANKER` chooses `model` (default) or `rule` (#140). A missing or
-incompatible model file falls back to the rule and is logged. `ranking_key`
-covers every parameter and the weights.
+`RECOMMENDATION_RANKER` chooses `model` (default) or `rule` (#140), and any other
+value stops the server from starting. A missing or incompatible model file falls
+back to the rule and is logged. `ranking_key` covers every parameter and the
+weights.
 
 ### Ranking rule (#135)
 
 **Implemented** in `recommendation/domain/ranking.py` as pure functions that
-receive no account ID. No endpoint uses it before #140.
+receive no account ID.
 
 The score of an affinity card is the sum of its positive affinities, one for
 each kind of signal, less the penalty for similar dismissed Stories. A kind that
@@ -342,7 +345,7 @@ says `RECENT`.
 
 ### Ranking model (#139)
 
-**Implemented**, not used by any endpoint before #140. The model is the rule
+**Implemented.** The model is the rule
 with other weights for the kinds of signal: the mix, the limits, the penalty and
 the demotion are the same code. It learned one number: **the affinity to read
 Stories counts 0.91, against 1 for saved and discussed ones.** In the rule both
@@ -463,17 +466,49 @@ Story that caused a reason.
 `/api/feed` and `story_created_desc_v1` do not change: installed apps reject any
 other ordering there.
 
+### Serving (#140)
+
+**Implemented.** The first page ranks and freezes the order. Later pages follow
+it and never rank again.
+
+- **One snapshot.** Each page is one `REPEATABLE READ, READ ONLY` transaction
+  over the preference, the signals, the candidates and the cards. A page cannot
+  mix two moments, and PostgreSQL refuses a write. News opens it with
+  `factual_snapshot`, and its other reads join it.
+- **Filling.** Each page checks eligibility again, passes over Stories that are
+  unavailable, not `CURRENT` or dismissed since, and fills from the next IDs. A
+  Story that was passed over does not come back in that chain. One that is still
+  ahead does, if it recovers before its turn. When nothing that remains can be
+  shown, `next_cursor` is null, so a chain does not end with an empty page.
+- **What stays frozen.** New Stories, new signals, changed areas and another
+  ranker take effect on the next refresh.
+- **Dismissals.** All of the last 90 days hide their Story. The latest 50 also
+  lower similar Stories.
+- **Pause and notice** are checked on every page, before the cursor and before
+  any signal is read.
+- **Failure.** If ranking fails the answer is 5xx. Only a model that cannot be
+  used falls back, to the rule.
+
+Each refresh explores with a new random seed. With the same seed and snapshot the
+response is byte-identical, also after every position value changes; a test
+checks it.
+
 ### Cursor
 
 The cursor is signed, bound to the account and page size, and expires after 24
-hours. It holds the remaining IDs, reason codes and `ranking_key`. Each page
-checks eligibility again, skips Stories that are unavailable, not `CURRENT` or
-dismissed since, and fills from the next IDs. A cursor issued before the last
-reset is invalid, because its order came from deleted data. Following a chain
-never repeats a Story.
+hours. It holds the remaining IDs, one reason code for each and `ranking_key`.
+The server keeps no copy. Following a chain never repeats a Story.
 
-The cursor is not encrypted. A deployment must not keep the query string of
-this endpoint in its access logs.
+A cursor from before the last reset is invalid, because its order came from
+deleted data. The cursor holds the `signals_since` that was read before the
+signals, and every page requires the same value. The time of issue would not do:
+a reset can commit between reading the signals and signing the cursor.
+
+A reason code never changes its meaning without a new cursor version, because a
+cursor may outlive a deployment.
+
+**The cursor is not encrypted.** It shows readers their own order and reasons. A
+deployment must not keep the query string of this endpoint in its access logs.
 
 ### Errors
 
@@ -569,11 +604,22 @@ earlier events) and one insert, inside its own savepoint, for each new event.
 
 The candidates take 6 statements including the transaction, and each other
 signal interface takes 1, for 1 or 31 rows. Loading a profile takes 6 statements
-when the stored one is current and 9 when it is built in memory (#138). Reading 300 candidates with their
-384-value vectors took 28 ms on a development machine.
+when the stored one is current and 8 when it is built in memory (#138). Reading
+300 candidates with their 384-value vectors took 28 ms on a development machine.
 
-A local measurement took 9 ms to compare 250 Stories with 50 signals, and a
-cursor with 200 IDs took 650 to 960 characters of a 4,096 limit.
+A For you page (#140), counting authentication and the transaction, for 1 and 30
+cards and for few and many signals. The test pins the exact numbers:
+
+| Page | Statements | Limit |
+| --- | --- | --- |
+| First, stored profile current | 23 | 25 |
+| First, profile built in memory | 25 | 25 |
+| Later | 12 | 15 |
+
+With 300 candidates, 40 saves and 20 dismissals on a development machine, a
+first page took 75 to 105 ms and a later one 20 to 40 ms. A page of Latest took 12
+ms. A cursor with 200 IDs takes about 900 characters with IDs of today's size and
+1,500 with 19-digit IDs; a test keeps it under 2,048.
 
 Ranking 300 candidates against 50 signals and 20 dismissals took about 10 ms on
 a development machine (#135). The limit is 50 ms.
@@ -614,8 +660,8 @@ model and rule is published but does not block.
 ## Logging and privacy
 
 Allowed: operation, outcome, duration, bounded counts, `ranking_key`,
-`profile_key`, `areas_key`, `model_key`, the ranker used and the fallback
-reason. Forbidden: account, Story, Article, event and session IDs, areas,
+`profile_key`, `areas_key`, `model_key`, whether a page is personalized, whether
+the stored profile was used, the ranker used and the fallback reason. Forbidden: account, Story, Article, event and session IDs, areas,
 reasons, scores and cursors.
 
 **Open before real readers:** an interest in politics or health may be

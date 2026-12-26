@@ -145,6 +145,17 @@ SAFE_FIELDS = (
     "overdue_count",
     "profiles_deleted",
     "dismissals_deleted",
+    # For you (#140): the ranker, versions and counts, never a reader, Story, area or reason.
+    "ranker",
+    "fallback_reason",
+    "ranking_key",
+    "personalized",
+    "profile_stored",
+    "affinity_count",
+    "recent_count",
+    "exploration_count",
+    "affinity_shortfall",
+    "exploration_shortfall",
     # Retention.
     "deleted",
     "retention_days",

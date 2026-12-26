@@ -9,7 +9,9 @@ REPEATABLE READ, READ ONLY transaction.
 
 import ipaddress
 import logging
+from collections.abc import Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Generic, Literal, TypeVar
@@ -39,6 +41,7 @@ MAX_PUBLICATION_TITLE_CHARS = 500
 MAX_BYLINE_CHARS = 512
 FEED_SCOPE = "news.feed.created-desc.v1"
 MAX_STORY_BATCH = 50
+MAX_ORDERED_STORIES = 200
 logger = logging.getLogger("pulso.news.stories")
 
 
@@ -166,16 +169,31 @@ def _positive_id(value: int, name: str) -> int:
     return value
 
 
+_inside_snapshot = ContextVar("news_inside_factual_snapshot", default=False)
+
+
 @contextmanager
-def _factual_snapshot():
-    """Own the complete short product-read transaction explicitly."""
+def factual_snapshot():
+    """Own the complete short product-read transaction explicitly.
+
+    A caller that composes several reads opens it around them, and each read
+    then joins it, so all see one instant. Any other transaction is refused: its
+    isolation cannot be changed any more.
+    """
 
     if connection.in_atomic_block:
-        raise RuntimeError("News factual reads cannot run inside another transaction")
+        if not _inside_snapshot.get():
+            raise RuntimeError("News factual reads cannot run inside another transaction")
+        yield
+        return
     with transaction.atomic():
         with connection.cursor() as cursor:
             cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-        yield
+        token = _inside_snapshot.set(True)
+        try:
+            yield
+        finally:
+            _inside_snapshot.reset(token)
 
 
 def _snapshot_checkpoint() -> None:
@@ -408,7 +426,7 @@ def story_cards(story_ids: list[int] | tuple[int, ...]) -> dict[int, StoryCardDT
     if not ids:
         return {}
     live_member = StoryArticle.objects.filter(story_id=OuterRef("pk"))
-    with _factual_snapshot():
+    with factual_snapshot():
         stories = list(
             Story.objects.filter(pk__in=ids, status=Story.Status.ACTIVE)
             .annotate(has_live_member=Exists(live_member))
@@ -451,7 +469,7 @@ def feed_candidates(
 
     size = _page_size(limit)
     decoded = decode_cursor(cursor, expected_scope=FEED_SCOPE, page_size=size) if cursor else None
-    with _factual_snapshot():
+    with factual_snapshot():
         stories = feed_eligible_stories()
         if decoded:
             try:
@@ -489,11 +507,45 @@ def feed_candidates(
         return Page(cards, next_cursor, "story_created_desc_v1")
 
 
+@dataclass(frozen=True)
+class OrderedCards:
+    cards: tuple[StoryCardDTO, ...]
+    #: The given IDs after the page. Empty when none of them could be shown now.
+    remaining: tuple[int, ...]
+
+
+def ordered_cards(story_ids: Sequence[int], *, limit: int) -> OrderedCards:
+    """The next page of an order the caller chose: the first Stories that Latest would show.
+
+    A Story that is unavailable or not CURRENT is passed over and the next one
+    takes its place. All in one factual snapshot.
+    """
+
+    size = _page_size(limit)
+    if len(story_ids) > MAX_ORDERED_STORIES:
+        raise ValueError(f"story_ids cannot contain more than {MAX_ORDERED_STORIES} items")
+    with factual_snapshot():
+        eligible = {story.pk: story for story in feed_eligible_stories().filter(pk__in=story_ids)}
+        _snapshot_checkpoint()
+        places = [place for place, pk in enumerate(story_ids) if pk in eligible]
+        visible = [eligible[story_ids[place]] for place in places[:size]]
+        ids = [story.pk for story in visible]
+        syntheses = _prefetched_syntheses(ids)
+        topics = _topic_map(ids)
+        cards = tuple(
+            card
+            for story in visible
+            if (card := _card(story, syntheses.get(story.pk), topics.get(story.pk, []))) is not None
+        )
+    more = len(places) > size
+    return OrderedCards(cards, tuple(story_ids[places[size - 1] + 1 :]) if more else ())
+
+
 def story_detail(story_id: int) -> StoryDetailDTO:
     """Materialize detail, citations and current membership in one snapshot."""
 
     pk = _positive_id(story_id, "story_id")
-    with _factual_snapshot():
+    with factual_snapshot():
         try:
             story = Story.objects.get(pk=pk)
         except Story.DoesNotExist:
@@ -578,7 +630,7 @@ def story_sources(
     synthesis_pk = _positive_id(synthesis_id, "synthesis_id") if synthesis_id is not None else None
     scope = f"news.story-sources.{pk}"
     decoded = decode_cursor(cursor, expected_scope=scope, page_size=size) if cursor else None
-    with _factual_snapshot():
+    with factual_snapshot():
         try:
             story = Story.objects.only("pk", "status").get(pk=pk)
         except Story.DoesNotExist:

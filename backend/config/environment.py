@@ -42,6 +42,17 @@ def log_level(name: str, *, default: str = "INFO") -> str:
     return normalized
 
 
+def choice(name: str, options: tuple[str, ...], *, default: str) -> str:
+    """Parse one of a few exact values; an unset variable uses the default."""
+
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    if value not in options:
+        raise ImproperlyConfigured(f"{name} must be one of {', '.join(options)}")
+    return value
+
+
 def positive_int(name: str, *, default: int) -> int:
     """Parse a positive integer setting; an unset variable uses the default.
 

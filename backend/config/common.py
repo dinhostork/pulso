@@ -286,6 +286,11 @@ RECOMMENDATION_PROFILE_RETENTION_DAYS = 30
 RECOMMENDATION_MAINTENANCE_INTERVAL_SECONDS = 3600
 RECOMMENDATION_PROFILE_SWEEP_LIMIT = 5000
 
+# What orders the affinity cards of For you (#140): "model" (#139) or "rule"
+# (#135). settings.py reads it from the environment, so an operator can go back
+# to the rule without a release. A model that cannot be used means the rule too.
+RECOMMENDATION_RANKER = "model"
+
 # Opinion Engine (#88; docs/architecture/opinion-engine.md "Settings"). Fixed
 # application constants, not environment variables. Changing a grouping,
 # counterpoint or labelling bound changes `clustering_key`/`labeler_key`, so

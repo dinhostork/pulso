@@ -172,11 +172,11 @@ def test_loading_costs_a_fixed_number_of_statements(reader):
             make_event(reader, story, at=NOW)
 
     add(1)
-    assert statements() == (False, 9)
+    assert statements() == (False, 8)
     rebuild_profile(reader.pk)
     assert statements() == (True, 6)
     add(30)
-    assert statements() == (False, 9)
+    assert statements() == (False, 8)
     rebuild_profile(reader.pk)
     assert statements() == (True, 6)
 

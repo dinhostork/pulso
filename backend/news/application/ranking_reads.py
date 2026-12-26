@@ -11,7 +11,7 @@ from datetime import datetime
 from django.utils import timezone
 
 from news.application.embeddings import configured_provider
-from news.application.story_read import _factual_snapshot, feed_eligible_stories
+from news.application.story_read import factual_snapshot, feed_eligible_stories
 from news.models import Story, StoryArticle, StoryEmbedding
 
 
@@ -56,7 +56,7 @@ def ranking_candidates(*, limit: int) -> RankingCandidates:
     """The most recent feed-eligible Stories, read in one factual snapshot."""
 
     model_key, now = configured_provider().identity.model_key, timezone.now()
-    with _factual_snapshot():
+    with factual_snapshot():
         rows = list(
             feed_eligible_stories().values_list("pk", "created_at", "last_published_at")[:limit]
         )

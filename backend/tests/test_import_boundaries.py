@@ -39,6 +39,9 @@ SIGNAL_INTERFACES = (
 RECOMMENDATION_INTERFACES = (
     "news.application.story_read",
     "reading.application.reading_events",
+    # A page of cards with the viewer state, and its wire form (#140).
+    "reading.application.feed",
+    "reading.serializers",
     # Offline training only (#139); test_ranking_model.py keeps it out of the server.
     "news.domain.embeddings",
 )

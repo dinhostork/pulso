@@ -17,6 +17,13 @@ def dismissal_cutoff() -> datetime:
     return timezone.now() - timedelta(days=settings.RECOMMENDATION_DISMISSAL_RETENTION_DAYS)
 
 
+def dismissed_story_ids(user_id: int) -> tuple[int, ...]:
+    """The Stories the account does not want to see now, latest choice first."""
+
+    rows = StoryDismissal.objects.filter(user_id=user_id, created_at__gte=dismissal_cutoff())
+    return tuple(rows.order_by("-created_at", "-pk").values_list("story_id", flat=True))
+
+
 @transaction.atomic
 def dismiss_story(*, user_id: int, story_id: int) -> datetime:
     """Record the choice and return its time. Repeating it keeps the first time.

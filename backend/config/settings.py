@@ -3,7 +3,7 @@
 from django.core.exceptions import ImproperlyConfigured
 
 from .common import *  # noqa: F403
-from .environment import boolean, port, positive_int, required
+from .environment import boolean, choice, port, positive_int, required
 
 SECRET_KEY = required("SECRET_KEY")
 DEBUG = boolean("DEBUG")
@@ -60,6 +60,11 @@ NEWS_STORY_PROCESSING_ENABLED = boolean("NEWS_STORY_PROCESSING_ENABLED")
 # writes dispatch `opinions.refresh_discussion` after commit and Beat runs the
 # reconciliation sweep.
 OPINIONS_DISCUSSION_REFRESH_ENABLED = boolean("OPINIONS_DISCUSSION_REFRESH_ENABLED")
+RECOMMENDATION_RANKER = choice(
+    "RECOMMENDATION_RANKER",
+    ("model", "rule"),
+    default=RECOMMENDATION_RANKER,  # noqa: F405
+)
 
 # Retention is a promise of the personalization notice, so no flag gates it. An
 # entry nobody consumed expires instead of piling up behind an absent worker.

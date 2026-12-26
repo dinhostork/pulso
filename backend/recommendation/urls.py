@@ -6,6 +6,7 @@ from recommendation import views
 
 app_name = "recommendation"
 urlpatterns = [
+    path("feed/for-you", views.ForYouView.as_view(), name="for-you"),
     path("reading-events", views.ReadingEventBatchView.as_view(), name="reading-events"),
     path(
         "recommendation/preferences",

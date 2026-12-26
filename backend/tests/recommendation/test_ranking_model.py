@@ -127,8 +127,8 @@ def test_an_unusable_file_means_the_rule_and_one_warning(
         content = json.dumps(DOCUMENT | content)
     if content is not None:
         path.write_bytes(content if isinstance(content, bytes) else content.encode())
-    assert ranking_model(MODEL_KEY) is None
-    assert ranking_model(MODEL_KEY) is None
+    for _ in range(2):
+        assert ranking_model(MODEL_KEY) == module.RankingModel(None, outcome)
     assert [(item.operation, item.outcome) for item in warnings] == [
         ("ranking_model_load", outcome)
     ]
