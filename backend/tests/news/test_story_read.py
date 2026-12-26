@@ -4,7 +4,7 @@ import threading
 from datetime import timedelta
 
 import pytest
-from django.db import close_old_connections, connection, transaction
+from django.db import InternalError, close_old_connections, connection, transaction
 from django.test.utils import CaptureQueriesContext
 
 from news.application import story_read
@@ -14,7 +14,9 @@ from news.application.story_read import (
     SourceContextChanged,
     StoryNotFound,
     StoryUnavailable,
+    factual_snapshot,
     feed_candidates,
+    ordered_cards,
     story_detail,
     story_is_save_eligible,
     story_sources,
@@ -373,3 +375,61 @@ def test_read_transaction_rejects_unsupported_nesting():
     story, _ = make_published_story(make_article())
     with transaction.atomic(), pytest.raises(RuntimeError):
         story_detail(story.pk)
+
+
+# --- an order the caller chose (#140) -------------------------------------------------
+
+
+@pytest.mark.django_db(transaction=True)
+def test_ordered_cards_keep_the_given_order_and_pass_over_what_latest_hides():
+    stories = [make_published_story(make_article())[0] for _ in range(5)]
+    archived, _ = make_published_story(make_article(), status=Story.Status.ARCHIVED)
+    stale, _ = make_published_story(make_article(), state=Story.RefreshState.STALE)
+    empty = Story.objects.create(language="en")
+    a, b, c, d, e = (story.pk for story in stories)
+    order = (c, archived.pk, a, stale.pk, e, empty.pk, b, 999_999_999, d)
+
+    page = ordered_cards(order, limit=2)
+    latest = {card.id: card for card in feed_candidates(limit=50).results}
+    assert page.cards == (latest[str(c)], latest[str(a)])
+    # What comes after the page is returned untouched: it may recover before its turn.
+    assert page.remaining == (stale.pk, e, empty.pk, b, 999_999_999, d)
+
+    assert [card.id for card in ordered_cards(order, limit=5).cards] == [
+        str(pk) for pk in (c, a, e, b, d)
+    ]
+    assert ordered_cards(order, limit=5).remaining == ()
+    # Nothing after `d` can be shown, so there is no next page.
+    assert ordered_cards((d, archived.pk, stale.pk), limit=1).remaining == ()
+    assert ordered_cards((), limit=5).cards == ()
+    with pytest.raises(ValueError):
+        ordered_cards(range(1, 202), limit=5)
+    with pytest.raises(ValueError):
+        ordered_cards(order, limit=51)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_reads_inside_a_shared_snapshot_see_one_instant_and_cannot_write():
+    kept, _ = make_published_story(make_article())
+    removed, _ = make_published_story(make_article())
+
+    def archive():
+        Story.objects.filter(pk=removed.pk).update(status=Story.Status.ARCHIVED)
+        close_old_connections()
+        connection.close()
+
+    with factual_snapshot():
+        first = feed_candidates().results
+        thread = threading.Thread(target=archive)
+        thread.start()
+        thread.join(10)
+        assert not thread.is_alive()
+        assert feed_candidates().results == first and len(first) == 2
+        assert len(ordered_cards((kept.pk, removed.pk), limit=5).cards) == 2
+    assert [card.id for card in feed_candidates().results] == [str(kept.pk)]
+
+    with pytest.raises(InternalError), factual_snapshot():
+        Story.objects.filter(pk=kept.pk).update(status=Story.Status.ARCHIVED)
+    # An ordinary transaction is still refused, also after a snapshot has ended.
+    with transaction.atomic(), pytest.raises(RuntimeError):
+        feed_candidates()

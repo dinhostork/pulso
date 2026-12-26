@@ -12,11 +12,14 @@ from api.http import (
     bounded_json_body,
     error_response,
     parse_product_id,
+    validated_query,
     validation_error,
 )
 from news.application.story_read import StoryNotFound
 from reading.application.reading_events import MAX_BODY_BYTES, EventBatchInvalid
 from recommendation.application.dismissals import dismiss_story, undo_dismissal
+from recommendation.application.for_you import for_you_page
+from recommendation.application.for_you_cursor import InvalidCursor
 from recommendation.application.preferences import (
     PersonalizationRefused,
     ReaderPreferences,
@@ -25,14 +28,64 @@ from recommendation.application.preferences import (
     update_preferences,
 )
 from recommendation.application.reading_events import accept_reading_events, log_batch
-from recommendation.serializers import InvalidPreferences, parse_preferences, serialize_preferences
+from recommendation.serializers import (
+    ForYouQuerySerializer,
+    InvalidPreferences,
+    parse_preferences,
+    serialize_for_you_page,
+    serialize_preferences,
+)
 
 logger = logging.getLogger("pulso.recommendation.controls")
+for_you_logger = logging.getLogger("pulso.recommendation.for_you")
 
 REFUSALS = {
     "notice_required": "Read the personalization notice first.",
     "personalization_paused": "Personalization is paused.",
 }
+
+
+def _refused(refusal: PersonalizationRefused) -> Response:
+    return error_response(refusal.code, REFUSALS[refusal.code], status.HTTP_409_CONFLICT)
+
+
+class ForYouView(PrivateAPIView):
+    """GET only: it stores nothing. A failure to rank is a 5xx, never another order."""
+
+    def get(self, request):
+        started = time.monotonic()
+        query, invalid = validated_query(request, ForYouQuerySerializer)
+        if invalid:
+            self._log(logging.INFO, "invalid", started)
+            return invalid
+        try:
+            page = for_you_page(user=request.user, **query)
+        except PersonalizationRefused as refusal:
+            self._log(logging.INFO, refusal.code, started)
+            return _refused(refusal)
+        except InvalidCursor:
+            self._log(logging.INFO, "invalid_cursor", started)
+            return error_response(
+                "invalid_cursor", "The cursor is invalid or expired.", status.HTTP_400_BAD_REQUEST
+            )
+        except Exception as error:
+            # The type only: a message can carry IDs.
+            self._log(logging.ERROR, "failed", started, exception_class=type(error).__name__)
+            raise
+        return Response(serialize_for_you_page(page))
+
+    @staticmethod
+    def _log(level: int, outcome: str, started: float, **facts) -> None:
+        for_you_logger.log(
+            level,
+            "For you page not served",
+            extra={
+                "operation": "for_you_read",
+                "outcome": outcome,
+                "duration_ms": round((time.monotonic() - started) * 1000),
+                **facts,
+            },
+        )
 
 
 class ReadingEventThrottle(UserRateThrottle):
@@ -57,7 +110,7 @@ class ReadingEventBatchView(PrivateAPIView):
         except EventBatchInvalid as error:
             return validation_error(error.fields)
         except PersonalizationRefused as refusal:
-            return error_response(refusal.code, REFUSALS[refusal.code], status.HTTP_409_CONFLICT)
+            return _refused(refusal)
         return Response(
             {
                 "results": [

@@ -1,12 +1,42 @@
-"""The wire form of the reader's preferences (docs/contracts/recommendation)."""
+"""The wire forms of For you and of the reader's preferences (docs/contracts/recommendation)."""
 
 from django.conf import settings
 
+from api.http import PageQuerySerializer
+from reading.serializers import serialize_story_card
+from recommendation.application.for_you import ForYouPage
 from recommendation.application.preferences import ReaderPreferences
 from recommendation.domain.areas import InterestArea
 from recommendation.domain.preferences import PreferenceState
 
+ORDERING = "for_you_v1"
 PREFERENCE_FIELDS = ("state", "areas", "notice_version")
+
+
+class ForYouQuerySerializer(PageQuerySerializer):
+    pass
+
+
+def serialize_for_you_page(page: ForYouPage) -> dict:
+    """The Story facts of Latest, plus why each card is there on a personalized page."""
+
+    return {
+        "ordering": ORDERING,
+        "personalized": page.personalized,
+        "results": [
+            {
+                **serialize_story_card(card.story, bookmarked=card.bookmarked),
+                "recommendation": {
+                    "reason": card.ranked.reason.value,
+                    "area": None if card.ranked.area is None else card.ranked.area.value,
+                }
+                if page.personalized
+                else None,
+            }
+            for card in page.cards
+        ],
+        "next_cursor": page.next_cursor,
+    }
 
 
 class InvalidPreferences(ValueError):

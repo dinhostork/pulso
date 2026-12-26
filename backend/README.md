@@ -1399,6 +1399,7 @@ harmless diagnostic task; it introduces no product task.
 | `NEWS_POLL_DISPATCH_INTERVAL_SECONDS` | Optional, defaults to `300`; positive integer interval for `news-poll-due-endpoints` |
 | `NEWS_STORY_PROCESSING_ENABLED` | Optional, defaults to `false`; enables after-commit Story task dispatch and the `news-story-reconcile` Beat entry (see [Story processing](#story-processing)) |
 | `OPINIONS_DISCUSSION_REFRESH_ENABLED` | Optional, defaults to `false`; enables the after-commit `opinions.refresh_discussion` dispatch from participation writes and the `opinions-discussion-reconcile` Beat entry (see [Discussion refresh](#discussion-refresh-94)) |
+| `RECOMMENDATION_RANKER` | Optional, `model` (default) or `rule`; what orders For you (see [For you](#for-you)) |
 
 `REDIS_PORT` defaults to **6399** on the host to avoid colliding with a
 locally installed Redis on 6379; Compose always uses `redis:6379` between
@@ -1873,6 +1874,34 @@ Beat deletes events 30 days after `received_at`, every hour
 `deleted` is what the next run still has to delete, normally 0. If no such line
 appears for over an hour, Beat or the worker is not running, and the 30 days
 promised to readers do not hold.
+
+## For you
+
+`GET /api/feed/for-you?limit=20&cursor=…` returns the personalized order
+([Recommendation design](../docs/architecture/recommendation.md#serving-140)). A
+card is the card of `/api/feed` plus `recommendation`.
+
+```bash
+curl -s "http://127.0.0.1:8000/api/feed/for-you?limit=2" -H "$AUTH"
+# 200 {"ordering":"for_you_v1","personalized":true,
+#      "results":[{"id":"45",...,"recommendation":{"reason":"INTEREST_AREA","area":"HEALTH"}},...],
+#      "next_cursor":"…"}
+# 200 {"personalized":false,...,"recommendation":null}: no signals yet, so the order of /api/feed
+```
+
+| Situation | Status | Body `code` |
+| --- | --- | --- |
+| The account is paused | 409 | `personalization_paused` |
+| The current notice was not seen | 409 | `notice_required` |
+| Cursor altered, expired, of another account or `limit`, or from before a reset | 400 | `invalid_cursor` |
+
+**Do not log the query string of this path** in a proxy or web server: the
+cursor shows what a reader is offered and why.
+
+`pulso.recommendation.for_you` logs one record for each request. In
+`"operation": "for_you_order"`, a `fallback_reason` other than null means that the
+model could not be used and the rule ranked. `RECOMMENDATION_RANKER=rule` chooses
+the rule on purpose.
 
 ## Recommendation controls
 

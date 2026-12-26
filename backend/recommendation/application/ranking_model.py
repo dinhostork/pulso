@@ -26,7 +26,10 @@ logger = logging.getLogger("pulso.recommendation.model")
 
 @dataclass(frozen=True)
 class RankingModel:
-    weights: KindWeights
+    #: None when ranking must use the rule.
+    weights: KindWeights | None
+    #: Why, as in the log; None when the model is usable.
+    problem: str | None = None
 
 
 def feature_key() -> str:
@@ -66,8 +69,8 @@ def _weights(document: dict) -> KindWeights | None:
 
 
 @cache
-def ranking_model(model_key: str) -> RankingModel | None:
-    """The model for vectors of `model_key`, or None when ranking must use the rule.
+def ranking_model(model_key: str) -> RankingModel:
+    """The model for vectors of `model_key`, or the reason why ranking must use the rule.
 
     The cache reads the file, and logs a problem, once for each process and key.
     """
@@ -91,4 +94,4 @@ def ranking_model(model_key: str) -> RankingModel | None:
         "The ranking model cannot be used; the rule ranks instead",
         extra={"operation": "ranking_model_load", "outcome": outcome, "model_key": model_key},
     )
-    return None
+    return RankingModel(None, outcome)

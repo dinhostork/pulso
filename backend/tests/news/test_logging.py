@@ -15,6 +15,7 @@ import pytest
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
+from config.environment import choice
 from config.logging import SAFE_FIELDS, JsonLinesFormatter
 from diagnostics.application import execute_diagnostic_ping
 from news.application.ingest import ingest_endpoint
@@ -549,3 +550,15 @@ def test_record_attributes_carry_no_content(endpoint, monkeypatch, pulso_json_lo
                 "headers",
             }
         )
+
+
+def test_a_choice_setting_accepts_only_its_exact_values(monkeypatch):
+    options = ("model", "rule")
+    monkeypatch.delenv("SOME_CHOICE", raising=False)
+    assert choice("SOME_CHOICE", options, default="model") == "model"
+    monkeypatch.setenv("SOME_CHOICE", "rule")
+    assert choice("SOME_CHOICE", options, default="model") == "rule"
+    for value in ("", "RULE", "other"):
+        monkeypatch.setenv("SOME_CHOICE", value)
+        with pytest.raises(ImproperlyConfigured, match="SOME_CHOICE must be one of model, rule"):
+            choice("SOME_CHOICE", options, default="model")

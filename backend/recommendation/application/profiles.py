@@ -11,6 +11,7 @@ import json
 import logging
 import time
 from collections import Counter
+from collections.abc import Collection
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -116,13 +117,19 @@ class _Windows:
         )
 
 
-def input_signature(preference: RecommendationPreference, now: datetime) -> str:
-    """Identifies the signals that count now. Four indexed statements, whatever their number."""
+def _areas(user_id: int) -> frozenset[InterestArea]:
+    return frozenset(InterestArea(area) for area in chosen_areas(user_id))
+
+
+def input_signature(
+    preference: RecommendationPreference, areas: Collection[InterestArea], now: datetime
+) -> str:
+    """Identifies the signals that count now. Three indexed statements, whatever their number."""
 
     user_id, windows = preference.user_id, _Windows.of(preference, now)
     content = [
         None if preference.signals_since is None else preference.signals_since.isoformat(),
-        sorted(chosen_areas(user_id)),
+        sorted(areas),
         saved_stories_digest(user_id=user_id, since=windows.strong),
         reading_evidence_digest(user_id=user_id, since=windows.reading),
         participation_digest(user_id=user_id, since=windows.strong),
@@ -130,14 +137,16 @@ def input_signature(preference: RecommendationPreference, now: datetime) -> str:
     return hashlib.sha256(json.dumps(content).encode()).hexdigest()
 
 
-def _entries_from_signals(preference: RecommendationPreference, now: datetime) -> ProfileEntries:
+def _entries_from_signals(
+    preference: RecommendationPreference, areas: Collection[InterestArea], now: datetime
+) -> ProfileEntries:
     user_id, windows = preference.user_id, _Windows.of(preference, now)
     saved = saved_stories(user_id=user_id, since=windows.strong, limit=MAX_STORY_SIGNALS)
     joined = participated_story_ids(user_id=user_id, since=windows.strong, limit=MAX_STORY_SIGNALS)
     read = reading_evidence(user_id=user_id, since=windows.reading, limit=MAX_READ_STORIES)
     kinds = ProfileEntryKind
     return build_entries(
-        {InterestArea(area) for area in chosen_areas(user_id)},
+        areas,
         [
             *(StoryEntry(kinds.SAVED, s.story_id, STRONG_WEIGHT, s.saved_at) for s in saved),
             *(
@@ -181,8 +190,8 @@ def load_profile(preference: RecommendationPreference) -> Profile:
     """
 
     require_active(preference)
-    now = timezone.now()
-    signature = input_signature(preference, now)
+    now, areas = timezone.now(), _areas(preference.user_id)
+    signature = input_signature(preference, areas, now)
     profile = InterestProfile.objects.filter(user_id=preference.user_id).first()
     if (
         profile is not None
@@ -190,7 +199,7 @@ def load_profile(preference: RecommendationPreference) -> Profile:
         and profile.profile_key == current_profile_key()
     ):
         return Profile(_stored_entries(profile), stored=True)
-    return Profile(_entries_from_signals(preference, now), stored=False)
+    return Profile(_entries_from_signals(preference, areas, now), stored=False)
 
 
 @contextmanager
@@ -228,8 +237,9 @@ def rebuild_profile(user_id: int) -> RebuildOutcome:
             require_active(preference)
         except PersonalizationRefused:
             return RebuildOutcome.INACTIVE
-        signature = input_signature(preference, now)
-        entries = _entries_from_signals(preference, now)
+        areas = _areas(user_id)
+        signature = input_signature(preference, areas, now)
+        entries = _entries_from_signals(preference, areas, now)
     _before_storing()
     with transaction.atomic():
         try:
@@ -237,7 +247,7 @@ def rebuild_profile(user_id: int) -> RebuildOutcome:
         except PersonalizationRefused:
             return RebuildOutcome.INACTIVE
         # The signature covers `signals_since`, so a reset always changes it.
-        if input_signature(locked, now) != signature:
+        if input_signature(locked, _areas(user_id), now) != signature:
             return RebuildOutcome.SUPERSEDED
         return _store(user_id, signature, entries, now)
 
