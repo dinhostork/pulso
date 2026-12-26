@@ -89,6 +89,7 @@ EXPECTED = {
     "dismissal",
     "reading-events",
     "errors",
+    "recommendation-loop",
 }
 
 
@@ -178,6 +179,33 @@ def check_reading_events(exchange):
         assert (item["code"] is not None) == (item["outcome"] == "rejected")
 
 
+def check_loop(loop):
+    """What the server answered in the acceptance loop (#142), with IDs and cursors renumbered."""
+
+    reader, other = loop["reader"], loop["other"]
+    reset = reader["after_reset"]
+    for preferences in (
+        loop["first_use"],
+        reader["preferences"],
+        reader["paused"],
+        reset["preferences"],
+        other["preferences"],
+    ):
+        check_preferences(preferences)
+    pages = [*reader["pages"], reader["after_dismissal"], reset["page"], *other["pages"]]
+    for page in pages:
+        validate(page)
+        check_page(page)
+    check_same_facts(pages)
+    for chain in (reader["pages"], other["pages"]):
+        ids = [card["id"] for page in chain for card in page["results"]]
+        assert len(ids) == len(set(ids)), "a Story appears once in a chain"
+    assert all(page["personalized"] for page in reader["pages"])
+    assert not any(page["personalized"] for page in (*other["pages"], reset["page"]))
+    hidden = reader["dismissal"]["story_id"]
+    assert hidden not in [card["id"] for card in reader["after_dismissal"]["results"]]
+
+
 def check_errors(errors):
     codes = {(example["status"], example["body"]["code"]) for example in errors["examples"]}
     assert codes == {
@@ -232,6 +260,7 @@ def main():
     assert dismissal.keys() == {"story_id", "dismissed", "dismissed_at"} and dismissal["dismissed"]
     check_reading_events(files["reading-events"])
     check_errors(files["errors"])
+    check_loop(files["recommendation-loop"])
     print(f"{len(files)} valid examples; equal Story facts across readers and reasons checked.")
 
 

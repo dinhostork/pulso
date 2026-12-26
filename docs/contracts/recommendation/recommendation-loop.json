@@ -1,0 +1,2281 @@
+{
+  "first_use": {
+    "state": "ACTIVE",
+    "areas": [],
+    "notice_version": 1,
+    "notice_seen": false,
+    "available_areas": [
+      "WORLD_POLITICS",
+      "WAR_CONFLICT",
+      "CRIME_JUSTICE",
+      "BUSINESS_ECONOMY",
+      "TECHNOLOGY",
+      "SCIENCE_ENVIRONMENT",
+      "HEALTH",
+      "CULTURE_SPORT"
+    ]
+  },
+  "reader": {
+    "preferences": {
+      "state": "ACTIVE",
+      "areas": [
+        "TECHNOLOGY",
+        "HEALTH"
+      ],
+      "notice_version": 1,
+      "notice_seen": true,
+      "available_areas": [
+        "WORLD_POLITICS",
+        "WAR_CONFLICT",
+        "CRIME_JUSTICE",
+        "BUSINESS_ECONOMY",
+        "TECHNOLOGY",
+        "SCIENCE_ENVIRONMENT",
+        "HEALTH",
+        "CULTURE_SPORT"
+      ]
+    },
+    "pages": [
+      {
+        "ordering": "for_you_v1",
+        "personalized": true,
+        "results": [
+          {
+            "id": "7000061",
+            "language": "en",
+            "created_at": "2026-12-06T12:00:00Z",
+            "first_published_at": "2026-12-06T12:00:00Z",
+            "last_published_at": "2026-12-06T12:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "1",
+            "synthesized_at": "2026-12-06T12:00:30Z",
+            "title": "Engineers present a chip that runs on a fraction of the power",
+            "elements": [
+              {
+                "id": "1",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Engineers present a chip that runs on a fraction of the power",
+                "article_ids": [
+                  "1"
+                ]
+              },
+              {
+                "id": "2",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The processor switches off unused circuits thousands of times a second. The first devices with it are expected next year.",
+                "article_ids": [
+                  "1"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "SIMILAR_TO_SAVED",
+              "area": null
+            }
+          },
+          {
+            "id": "7000072",
+            "language": "en",
+            "created_at": "2026-12-26T06:30:00Z",
+            "first_published_at": "2026-12-26T06:30:00Z",
+            "last_published_at": "2026-12-26T06:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "2",
+            "synthesized_at": "2026-12-26T06:30:30Z",
+            "title": "Smart glasses return with a smaller display",
+            "elements": [
+              {
+                "id": "3",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Smart glasses return with a smaller display",
+                "article_ids": [
+                  "2"
+                ]
+              },
+              {
+                "id": "4",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
+                "article_ids": [
+                  "2"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "SIMILAR_TO_SAVED",
+              "area": null
+            }
+          },
+          {
+            "id": "7000026",
+            "language": "en",
+            "created_at": "2026-12-26T11:00:00Z",
+            "first_published_at": "2026-12-26T11:00:00Z",
+            "last_published_at": "2026-12-26T11:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "3",
+            "synthesized_at": "2026-12-26T11:00:30Z",
+            "title": "City prepares metro stations as air raid shelters",
+            "elements": [
+              {
+                "id": "5",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "City prepares metro stations as air raid shelters",
+                "article_ids": [
+                  "3"
+                ]
+              },
+              {
+                "id": "6",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Workers stocked water and beds in twelve stations after two nights of missile alerts. Schools will close early this week.",
+                "article_ids": [
+                  "3"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "RECENT",
+              "area": null
+            }
+          },
+          {
+            "id": "7000066",
+            "language": "en",
+            "created_at": "2026-12-23T12:30:00Z",
+            "first_published_at": "2026-12-23T12:30:00Z",
+            "last_published_at": "2026-12-23T12:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "4",
+            "synthesized_at": "2026-12-23T12:30:30Z",
+            "title": "Carmaker tests solid batteries on public roads",
+            "elements": [
+              {
+                "id": "7",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Carmaker tests solid batteries on public roads",
+                "article_ids": [
+                  "4"
+                ]
+              },
+              {
+                "id": "8",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Twenty vehicles will drive for a year with the new cells. Engineers want to know how they behave in the cold.",
+                "article_ids": [
+                  "4"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "SIMILAR_TO_SAVED",
+              "area": null
+            }
+          },
+          {
+            "id": "7000047",
+            "language": "en",
+            "created_at": "2026-10-21T12:00:00Z",
+            "first_published_at": "2026-10-21T12:00:00Z",
+            "last_published_at": "2026-10-21T12:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "5",
+            "synthesized_at": "2026-10-21T12:00:30Z",
+            "title": "Shipyard wins its largest order in twenty years",
+            "elements": [
+              {
+                "id": "9",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Shipyard wins its largest order in twenty years",
+                "article_ids": [
+                  "5"
+                ]
+              },
+              {
+                "id": "10",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The contract for six ferries secures work for nine hundred employees. Delivery starts in three years.",
+                "article_ids": [
+                  "5"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "EXPLORATION",
+              "area": null
+            }
+          },
+          {
+            "id": "7000074",
+            "language": "en",
+            "created_at": "2026-12-24T14:00:00Z",
+            "first_published_at": "2026-12-24T14:00:00Z",
+            "last_published_at": "2026-12-24T14:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "6",
+            "synthesized_at": "2026-12-24T14:00:30Z",
+            "title": "Laboratory halves the error rate of a quantum computer",
+            "elements": [
+              {
+                "id": "11",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Laboratory halves the error rate of a quantum computer",
+                "article_ids": [
+                  "6"
+                ]
+              },
+              {
+                "id": "12",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The method spreads each unit of information over many circuits. Useful calculations remain years away.",
+                "article_ids": [
+                  "6"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "INTEREST_AREA",
+              "area": "TECHNOLOGY"
+            }
+          },
+          {
+            "id": "7000071",
+            "language": "en",
+            "created_at": "2026-12-25T11:00:00Z",
+            "first_published_at": "2026-12-25T11:00:00Z",
+            "last_published_at": "2026-12-25T11:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "7",
+            "synthesized_at": "2026-12-25T11:00:30Z",
+            "title": "Popular programming language gets a faster compiler",
+            "elements": [
+              {
+                "id": "13",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Popular programming language gets a faster compiler",
+                "article_ids": [
+                  "7"
+                ]
+              },
+              {
+                "id": "14",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The release halves the build time of large projects. Older code runs without changes.",
+                "article_ids": [
+                  "7"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "INTEREST_AREA",
+              "area": "TECHNOLOGY"
+            }
+          },
+          {
+            "id": "7000014",
+            "language": "en",
+            "created_at": "2026-12-26T09:30:00Z",
+            "first_published_at": "2026-12-26T09:30:00Z",
+            "last_published_at": "2026-12-26T09:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "8",
+            "synthesized_at": "2026-12-26T09:30:30Z",
+            "title": "Marrowin cities ask for more power over their own taxes",
+            "elements": [
+              {
+                "id": "15",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Marrowin cities ask for more power over their own taxes",
+                "article_ids": [
+                  "8"
+                ]
+              },
+              {
+                "id": "16",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Forty mayors signed a letter to the prime minister asking for control of property tax. The government said it would answer after the recess.",
+                "article_ids": [
+                  "8"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "RECENT",
+              "area": null
+            }
+          }
+        ],
+        "next_cursor": "loop-cursor-1"
+      },
+      {
+        "ordering": "for_you_v1",
+        "personalized": true,
+        "results": [
+          {
+            "id": "7000073",
+            "language": "en",
+            "created_at": "2026-12-23T09:30:00Z",
+            "first_published_at": "2026-12-23T09:30:00Z",
+            "last_published_at": "2026-12-23T09:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "9",
+            "synthesized_at": "2026-12-23T09:30:30Z",
+            "title": "Data center will heat two thousand homes with its servers",
+            "elements": [
+              {
+                "id": "17",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Data center will heat two thousand homes with its servers",
+                "article_ids": [
+                  "9"
+                ]
+              },
+              {
+                "id": "18",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Pipes will carry warm water from the cooling system to the city network. The operator promises to share the savings.",
+                "article_ids": [
+                  "9"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "INTEREST_AREA",
+              "area": "TECHNOLOGY"
+            }
+          },
+          {
+            "id": "7000106",
+            "language": "en",
+            "created_at": "2026-11-06T12:00:00Z",
+            "first_published_at": "2026-11-06T12:00:00Z",
+            "last_published_at": "2026-11-06T12:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "10",
+            "synthesized_at": "2026-11-06T12:00:30Z",
+            "title": "Runner breaks the course record at the harbour marathon",
+            "elements": [
+              {
+                "id": "19",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Runner breaks the course record at the harbour marathon",
+                "article_ids": [
+                  "10"
+                ]
+              },
+              {
+                "id": "20",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Cool weather helped the leaders to a fast start. The winner finished two minutes ahead of the field.",
+                "article_ids": [
+                  "10"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "EXPLORATION",
+              "area": null
+            }
+          },
+          {
+            "id": "7000095",
+            "language": "en",
+            "created_at": "2026-12-24T09:30:00Z",
+            "first_published_at": "2026-12-24T09:30:00Z",
+            "last_published_at": "2026-12-24T09:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "11",
+            "synthesized_at": "2026-12-24T09:30:30Z",
+            "title": "Malaria vaccine protects most children in a large trial",
+            "elements": [
+              {
+                "id": "21",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Malaria vaccine protects most children in a large trial",
+                "article_ids": [
+                  "11"
+                ]
+              },
+              {
+                "id": "22",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Three doses prevented severe illness in eight of ten children. Health ministries will review the data.",
+                "article_ids": [
+                  "11"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "INTEREST_AREA",
+              "area": "HEALTH"
+            }
+          },
+          {
+            "id": "7000067",
+            "language": "en",
+            "created_at": "2026-12-22T09:30:00Z",
+            "first_published_at": "2026-12-22T09:30:00Z",
+            "last_published_at": "2026-12-22T09:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "12",
+            "synthesized_at": "2026-12-22T09:30:30Z",
+            "title": "Language model runs offline on an ordinary laptop",
+            "elements": [
+              {
+                "id": "23",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Language model runs offline on an ordinary laptop",
+                "article_ids": [
+                  "12"
+                ]
+              },
+              {
+                "id": "24",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The team compressed the model without losing much accuracy. It can summarize documents with no connection.",
+                "article_ids": [
+                  "12"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "INTEREST_AREA",
+              "area": "TECHNOLOGY"
+            }
+          },
+          {
+            "id": "7000084",
+            "language": "en",
+            "created_at": "2026-12-26T08:00:00Z",
+            "first_published_at": "2026-12-26T08:00:00Z",
+            "last_published_at": "2026-12-26T08:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "13",
+            "synthesized_at": "2026-12-26T08:00:30Z",
+            "title": "Air in the city is the cleanest in thirty years",
+            "elements": [
+              {
+                "id": "25",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Air in the city is the cleanest in thirty years",
+                "article_ids": [
+                  "13"
+                ]
+              },
+              {
+                "id": "26",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Fewer old buses and new filters at the port explain most of the change. Two districts still exceed the limit.",
+                "article_ids": [
+                  "13"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "RECENT",
+              "area": null
+            }
+          },
+          {
+            "id": "7000099",
+            "language": "en",
+            "created_at": "2026-12-22T15:30:00Z",
+            "first_published_at": "2026-12-22T15:30:00Z",
+            "last_published_at": "2026-12-22T15:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "14",
+            "synthesized_at": "2026-12-22T15:30:30Z",
+            "title": "Measles outbreak closes three schools",
+            "elements": [
+              {
+                "id": "27",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Measles outbreak closes three schools",
+                "article_ids": [
+                  "14"
+                ]
+              },
+              {
+                "id": "28",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Nurses are checking vaccination records of every pupil. Parents should watch for fever and a rash.",
+                "article_ids": [
+                  "14"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "INTEREST_AREA",
+              "area": "HEALTH"
+            }
+          },
+          {
+            "id": "7000030",
+            "language": "en",
+            "created_at": "2026-12-23T08:00:00Z",
+            "first_published_at": "2026-12-23T08:00:00Z",
+            "last_published_at": "2026-12-23T08:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "15",
+            "synthesized_at": "2026-12-23T08:00:30Z",
+            "title": "Fighter jets intercept bombers near the disputed islands",
+            "elements": [
+              {
+                "id": "29",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Fighter jets intercept bombers near the disputed islands",
+                "article_ids": [
+                  "15"
+                ]
+              },
+              {
+                "id": "30",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The defence ministry said the aircraft turned away after a warning. It was the third interception this month.",
+                "article_ids": [
+                  "15"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "EXPLORATION",
+              "area": null
+            }
+          },
+          {
+            "id": "7000069",
+            "language": "en",
+            "created_at": "2026-12-25T08:00:00Z",
+            "first_published_at": "2026-12-25T08:00:00Z",
+            "last_published_at": "2026-12-25T08:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "16",
+            "synthesized_at": "2026-12-25T08:00:30Z",
+            "title": "Router maker releases an urgent patch for a security flaw",
+            "elements": [
+              {
+                "id": "31",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Router maker releases an urgent patch for a security flaw",
+                "article_ids": [
+                  "16"
+                ]
+              },
+              {
+                "id": "32",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The flaw let attackers take control of devices from outside the home. Users should install the update today.",
+                "article_ids": [
+                  "16"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": {
+              "reason": "INTEREST_AREA",
+              "area": "TECHNOLOGY"
+            }
+          }
+        ],
+        "next_cursor": "loop-cursor-2"
+      }
+    ],
+    "dismissal": {
+      "story_id": "7000061",
+      "dismissed": true,
+      "dismissed_at": "2026-12-26T12:00:00Z"
+    },
+    "after_dismissal": {
+      "ordering": "for_you_v1",
+      "personalized": true,
+      "results": [
+        {
+          "id": "7000072",
+          "language": "en",
+          "created_at": "2026-12-26T06:30:00Z",
+          "first_published_at": "2026-12-26T06:30:00Z",
+          "last_published_at": "2026-12-26T06:30:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "2",
+          "synthesized_at": "2026-12-26T06:30:30Z",
+          "title": "Smart glasses return with a smaller display",
+          "elements": [
+            {
+              "id": "3",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Smart glasses return with a smaller display",
+              "article_ids": [
+                "2"
+              ]
+            },
+            {
+              "id": "4",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
+              "article_ids": [
+                "2"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "SIMILAR_TO_SAVED",
+            "area": null
+          }
+        },
+        {
+          "id": "7000066",
+          "language": "en",
+          "created_at": "2026-12-23T12:30:00Z",
+          "first_published_at": "2026-12-23T12:30:00Z",
+          "last_published_at": "2026-12-23T12:30:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "4",
+          "synthesized_at": "2026-12-23T12:30:30Z",
+          "title": "Carmaker tests solid batteries on public roads",
+          "elements": [
+            {
+              "id": "7",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Carmaker tests solid batteries on public roads",
+              "article_ids": [
+                "4"
+              ]
+            },
+            {
+              "id": "8",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "Twenty vehicles will drive for a year with the new cells. Engineers want to know how they behave in the cold.",
+              "article_ids": [
+                "4"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "SIMILAR_TO_SAVED",
+            "area": null
+          }
+        },
+        {
+          "id": "7000026",
+          "language": "en",
+          "created_at": "2026-12-26T11:00:00Z",
+          "first_published_at": "2026-12-26T11:00:00Z",
+          "last_published_at": "2026-12-26T11:00:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "3",
+          "synthesized_at": "2026-12-26T11:00:30Z",
+          "title": "City prepares metro stations as air raid shelters",
+          "elements": [
+            {
+              "id": "5",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "City prepares metro stations as air raid shelters",
+              "article_ids": [
+                "3"
+              ]
+            },
+            {
+              "id": "6",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "Workers stocked water and beds in twelve stations after two nights of missile alerts. Schools will close early this week.",
+              "article_ids": [
+                "3"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "RECENT",
+            "area": null
+          }
+        },
+        {
+          "id": "7000074",
+          "language": "en",
+          "created_at": "2026-12-24T14:00:00Z",
+          "first_published_at": "2026-12-24T14:00:00Z",
+          "last_published_at": "2026-12-24T14:00:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "6",
+          "synthesized_at": "2026-12-24T14:00:30Z",
+          "title": "Laboratory halves the error rate of a quantum computer",
+          "elements": [
+            {
+              "id": "11",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Laboratory halves the error rate of a quantum computer",
+              "article_ids": [
+                "6"
+              ]
+            },
+            {
+              "id": "12",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "The method spreads each unit of information over many circuits. Useful calculations remain years away.",
+              "article_ids": [
+                "6"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "INTEREST_AREA",
+            "area": "TECHNOLOGY"
+          }
+        },
+        {
+          "id": "7000047",
+          "language": "en",
+          "created_at": "2026-10-21T12:00:00Z",
+          "first_published_at": "2026-10-21T12:00:00Z",
+          "last_published_at": "2026-10-21T12:00:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "5",
+          "synthesized_at": "2026-10-21T12:00:30Z",
+          "title": "Shipyard wins its largest order in twenty years",
+          "elements": [
+            {
+              "id": "9",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Shipyard wins its largest order in twenty years",
+              "article_ids": [
+                "5"
+              ]
+            },
+            {
+              "id": "10",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "The contract for six ferries secures work for nine hundred employees. Delivery starts in three years.",
+              "article_ids": [
+                "5"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "EXPLORATION",
+            "area": null
+          }
+        },
+        {
+          "id": "7000095",
+          "language": "en",
+          "created_at": "2026-12-24T09:30:00Z",
+          "first_published_at": "2026-12-24T09:30:00Z",
+          "last_published_at": "2026-12-24T09:30:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "11",
+          "synthesized_at": "2026-12-24T09:30:30Z",
+          "title": "Malaria vaccine protects most children in a large trial",
+          "elements": [
+            {
+              "id": "21",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Malaria vaccine protects most children in a large trial",
+              "article_ids": [
+                "11"
+              ]
+            },
+            {
+              "id": "22",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "Three doses prevented severe illness in eight of ten children. Health ministries will review the data.",
+              "article_ids": [
+                "11"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "INTEREST_AREA",
+            "area": "HEALTH"
+          }
+        },
+        {
+          "id": "7000071",
+          "language": "en",
+          "created_at": "2026-12-25T11:00:00Z",
+          "first_published_at": "2026-12-25T11:00:00Z",
+          "last_published_at": "2026-12-25T11:00:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "7",
+          "synthesized_at": "2026-12-25T11:00:30Z",
+          "title": "Popular programming language gets a faster compiler",
+          "elements": [
+            {
+              "id": "13",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Popular programming language gets a faster compiler",
+              "article_ids": [
+                "7"
+              ]
+            },
+            {
+              "id": "14",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "The release halves the build time of large projects. Older code runs without changes.",
+              "article_ids": [
+                "7"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "INTEREST_AREA",
+            "area": "TECHNOLOGY"
+          }
+        },
+        {
+          "id": "7000014",
+          "language": "en",
+          "created_at": "2026-12-26T09:30:00Z",
+          "first_published_at": "2026-12-26T09:30:00Z",
+          "last_published_at": "2026-12-26T09:30:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "8",
+          "synthesized_at": "2026-12-26T09:30:30Z",
+          "title": "Marrowin cities ask for more power over their own taxes",
+          "elements": [
+            {
+              "id": "15",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Marrowin cities ask for more power over their own taxes",
+              "article_ids": [
+                "8"
+              ]
+            },
+            {
+              "id": "16",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "Forty mayors signed a letter to the prime minister asking for control of property tax. The government said it would answer after the recess.",
+              "article_ids": [
+                "8"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "RECENT",
+            "area": null
+          }
+        }
+      ],
+      "next_cursor": "loop-cursor-3"
+    },
+    "paused": {
+      "state": "PAUSED",
+      "areas": [
+        "TECHNOLOGY",
+        "HEALTH"
+      ],
+      "notice_version": 1,
+      "notice_seen": true,
+      "available_areas": [
+        "WORLD_POLITICS",
+        "WAR_CONFLICT",
+        "CRIME_JUSTICE",
+        "BUSINESS_ECONOMY",
+        "TECHNOLOGY",
+        "SCIENCE_ENVIRONMENT",
+        "HEALTH",
+        "CULTURE_SPORT"
+      ]
+    },
+    "after_reset": {
+      "preferences": {
+        "state": "ACTIVE",
+        "areas": [],
+        "notice_version": 1,
+        "notice_seen": true,
+        "available_areas": [
+          "WORLD_POLITICS",
+          "WAR_CONFLICT",
+          "CRIME_JUSTICE",
+          "BUSINESS_ECONOMY",
+          "TECHNOLOGY",
+          "SCIENCE_ENVIRONMENT",
+          "HEALTH",
+          "CULTURE_SPORT"
+        ]
+      },
+      "page": {
+        "ordering": "for_you_v1",
+        "personalized": false,
+        "results": [
+          {
+            "id": "7000026",
+            "language": "en",
+            "created_at": "2026-12-26T11:00:00Z",
+            "first_published_at": "2026-12-26T11:00:00Z",
+            "last_published_at": "2026-12-26T11:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "3",
+            "synthesized_at": "2026-12-26T11:00:30Z",
+            "title": "City prepares metro stations as air raid shelters",
+            "elements": [
+              {
+                "id": "5",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "City prepares metro stations as air raid shelters",
+                "article_ids": [
+                  "3"
+                ]
+              },
+              {
+                "id": "6",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Workers stocked water and beds in twelve stations after two nights of missile alerts. Schools will close early this week.",
+                "article_ids": [
+                  "3"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000014",
+            "language": "en",
+            "created_at": "2026-12-26T09:30:00Z",
+            "first_published_at": "2026-12-26T09:30:00Z",
+            "last_published_at": "2026-12-26T09:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "8",
+            "synthesized_at": "2026-12-26T09:30:30Z",
+            "title": "Marrowin cities ask for more power over their own taxes",
+            "elements": [
+              {
+                "id": "15",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Marrowin cities ask for more power over their own taxes",
+                "article_ids": [
+                  "8"
+                ]
+              },
+              {
+                "id": "16",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Forty mayors signed a letter to the prime minister asking for control of property tax. The government said it would answer after the recess.",
+                "article_ids": [
+                  "8"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000084",
+            "language": "en",
+            "created_at": "2026-12-26T08:00:00Z",
+            "first_published_at": "2026-12-26T08:00:00Z",
+            "last_published_at": "2026-12-26T08:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "13",
+            "synthesized_at": "2026-12-26T08:00:30Z",
+            "title": "Air in the city is the cleanest in thirty years",
+            "elements": [
+              {
+                "id": "25",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Air in the city is the cleanest in thirty years",
+                "article_ids": [
+                  "13"
+                ]
+              },
+              {
+                "id": "26",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Fewer old buses and new filters at the port explain most of the change. Two districts still exceed the limit.",
+                "article_ids": [
+                  "13"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000072",
+            "language": "en",
+            "created_at": "2026-12-26T06:30:00Z",
+            "first_published_at": "2026-12-26T06:30:00Z",
+            "last_published_at": "2026-12-26T06:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "2",
+            "synthesized_at": "2026-12-26T06:30:30Z",
+            "title": "Smart glasses return with a smaller display",
+            "elements": [
+              {
+                "id": "3",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Smart glasses return with a smaller display",
+                "article_ids": [
+                  "2"
+                ]
+              },
+              {
+                "id": "4",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
+                "article_ids": [
+                  "2"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000037",
+            "language": "en",
+            "created_at": "2026-12-26T05:00:00Z",
+            "first_published_at": "2026-12-26T05:00:00Z",
+            "last_published_at": "2026-12-26T05:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "17",
+            "synthesized_at": "2026-12-26T05:00:30Z",
+            "title": "Suspect charged with stealing records from Dunmarrow Hospital",
+            "elements": [
+              {
+                "id": "33",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Suspect charged with stealing records from Dunmarrow Hospital",
+                "article_ids": [
+                  "17"
+                ]
+              },
+              {
+                "id": "34",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Investigators say files on two thousand patients were copied and offered for sale. The suspect worked for a cleaning contractor.",
+                "article_ids": [
+                  "17"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000117",
+            "language": "en",
+            "created_at": "2026-12-26T03:30:00Z",
+            "first_published_at": "2026-12-26T03:30:00Z",
+            "last_published_at": "2026-12-26T03:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "18",
+            "synthesized_at": "2026-12-26T03:30:30Z",
+            "title": "Rower banned for two years after a failed drug test",
+            "elements": [
+              {
+                "id": "35",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Rower banned for two years after a failed drug test",
+                "article_ids": [
+                  "18"
+                ]
+              },
+              {
+                "id": "36",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The federation rejected an appeal based on a contaminated supplement. The crew keeps its medal.",
+                "article_ids": [
+                  "18"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000080",
+            "language": "en",
+            "created_at": "2026-12-26T02:00:00Z",
+            "first_published_at": "2026-12-26T02:00:00Z",
+            "last_published_at": "2026-12-26T02:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "19",
+            "synthesized_at": "2026-12-26T02:00:30Z",
+            "title": "Wildfire burns highland forest for a fifth day",
+            "elements": [
+              {
+                "id": "37",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Wildfire burns highland forest for a fifth day",
+                "article_ids": [
+                  "19"
+                ]
+              },
+              {
+                "id": "38",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Dry wind pushed the flames over a ridge on Tuesday. Biologists fear for a colony of rare squirrels.",
+                "article_ids": [
+                  "19"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000025",
+            "language": "en",
+            "created_at": "2026-12-26T00:30:00Z",
+            "first_published_at": "2026-12-26T00:30:00Z",
+            "last_published_at": "2026-12-26T00:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "20",
+            "synthesized_at": "2026-12-26T00:30:30Z",
+            "title": "Peacekeepers deploy in Thessmoor after truce violations",
+            "elements": [
+              {
+                "id": "39",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Peacekeepers deploy in Thessmoor after truce violations",
+                "article_ids": [
+                  "20"
+                ]
+              },
+              {
+                "id": "40",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Six hundred soldiers will patrol the valley from Friday. Both sides accuse each other of firing first.",
+                "article_ids": [
+                  "20"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          }
+        ],
+        "next_cursor": "loop-cursor-4"
+      }
+    }
+  },
+  "other": {
+    "preferences": {
+      "state": "ACTIVE",
+      "areas": [],
+      "notice_version": 1,
+      "notice_seen": true,
+      "available_areas": [
+        "WORLD_POLITICS",
+        "WAR_CONFLICT",
+        "CRIME_JUSTICE",
+        "BUSINESS_ECONOMY",
+        "TECHNOLOGY",
+        "SCIENCE_ENVIRONMENT",
+        "HEALTH",
+        "CULTURE_SPORT"
+      ]
+    },
+    "pages": [
+      {
+        "ordering": "for_you_v1",
+        "personalized": false,
+        "results": [
+          {
+            "id": "7000026",
+            "language": "en",
+            "created_at": "2026-12-26T11:00:00Z",
+            "first_published_at": "2026-12-26T11:00:00Z",
+            "last_published_at": "2026-12-26T11:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "3",
+            "synthesized_at": "2026-12-26T11:00:30Z",
+            "title": "City prepares metro stations as air raid shelters",
+            "elements": [
+              {
+                "id": "5",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "City prepares metro stations as air raid shelters",
+                "article_ids": [
+                  "3"
+                ]
+              },
+              {
+                "id": "6",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Workers stocked water and beds in twelve stations after two nights of missile alerts. Schools will close early this week.",
+                "article_ids": [
+                  "3"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000014",
+            "language": "en",
+            "created_at": "2026-12-26T09:30:00Z",
+            "first_published_at": "2026-12-26T09:30:00Z",
+            "last_published_at": "2026-12-26T09:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "8",
+            "synthesized_at": "2026-12-26T09:30:30Z",
+            "title": "Marrowin cities ask for more power over their own taxes",
+            "elements": [
+              {
+                "id": "15",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Marrowin cities ask for more power over their own taxes",
+                "article_ids": [
+                  "8"
+                ]
+              },
+              {
+                "id": "16",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Forty mayors signed a letter to the prime minister asking for control of property tax. The government said it would answer after the recess.",
+                "article_ids": [
+                  "8"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000084",
+            "language": "en",
+            "created_at": "2026-12-26T08:00:00Z",
+            "first_published_at": "2026-12-26T08:00:00Z",
+            "last_published_at": "2026-12-26T08:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "13",
+            "synthesized_at": "2026-12-26T08:00:30Z",
+            "title": "Air in the city is the cleanest in thirty years",
+            "elements": [
+              {
+                "id": "25",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Air in the city is the cleanest in thirty years",
+                "article_ids": [
+                  "13"
+                ]
+              },
+              {
+                "id": "26",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Fewer old buses and new filters at the port explain most of the change. Two districts still exceed the limit.",
+                "article_ids": [
+                  "13"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000072",
+            "language": "en",
+            "created_at": "2026-12-26T06:30:00Z",
+            "first_published_at": "2026-12-26T06:30:00Z",
+            "last_published_at": "2026-12-26T06:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "2",
+            "synthesized_at": "2026-12-26T06:30:30Z",
+            "title": "Smart glasses return with a smaller display",
+            "elements": [
+              {
+                "id": "3",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Smart glasses return with a smaller display",
+                "article_ids": [
+                  "2"
+                ]
+              },
+              {
+                "id": "4",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
+                "article_ids": [
+                  "2"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000037",
+            "language": "en",
+            "created_at": "2026-12-26T05:00:00Z",
+            "first_published_at": "2026-12-26T05:00:00Z",
+            "last_published_at": "2026-12-26T05:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "17",
+            "synthesized_at": "2026-12-26T05:00:30Z",
+            "title": "Suspect charged with stealing records from Dunmarrow Hospital",
+            "elements": [
+              {
+                "id": "33",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Suspect charged with stealing records from Dunmarrow Hospital",
+                "article_ids": [
+                  "17"
+                ]
+              },
+              {
+                "id": "34",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Investigators say files on two thousand patients were copied and offered for sale. The suspect worked for a cleaning contractor.",
+                "article_ids": [
+                  "17"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000117",
+            "language": "en",
+            "created_at": "2026-12-26T03:30:00Z",
+            "first_published_at": "2026-12-26T03:30:00Z",
+            "last_published_at": "2026-12-26T03:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "18",
+            "synthesized_at": "2026-12-26T03:30:30Z",
+            "title": "Rower banned for two years after a failed drug test",
+            "elements": [
+              {
+                "id": "35",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Rower banned for two years after a failed drug test",
+                "article_ids": [
+                  "18"
+                ]
+              },
+              {
+                "id": "36",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The federation rejected an appeal based on a contaminated supplement. The crew keeps its medal.",
+                "article_ids": [
+                  "18"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000080",
+            "language": "en",
+            "created_at": "2026-12-26T02:00:00Z",
+            "first_published_at": "2026-12-26T02:00:00Z",
+            "last_published_at": "2026-12-26T02:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "19",
+            "synthesized_at": "2026-12-26T02:00:30Z",
+            "title": "Wildfire burns highland forest for a fifth day",
+            "elements": [
+              {
+                "id": "37",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Wildfire burns highland forest for a fifth day",
+                "article_ids": [
+                  "19"
+                ]
+              },
+              {
+                "id": "38",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Dry wind pushed the flames over a ridge on Tuesday. Biologists fear for a colony of rare squirrels.",
+                "article_ids": [
+                  "19"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000025",
+            "language": "en",
+            "created_at": "2026-12-26T00:30:00Z",
+            "first_published_at": "2026-12-26T00:30:00Z",
+            "last_published_at": "2026-12-26T00:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "20",
+            "synthesized_at": "2026-12-26T00:30:30Z",
+            "title": "Peacekeepers deploy in Thessmoor after truce violations",
+            "elements": [
+              {
+                "id": "39",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Peacekeepers deploy in Thessmoor after truce violations",
+                "article_ids": [
+                  "20"
+                ]
+              },
+              {
+                "id": "40",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Six hundred soldiers will patrol the valley from Friday. Both sides accuse each other of firing first.",
+                "article_ids": [
+                  "20"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          }
+        ],
+        "next_cursor": "loop-cursor-5"
+      },
+      {
+        "ordering": "for_you_v1",
+        "personalized": false,
+        "results": [
+          {
+            "id": "7000020",
+            "language": "en",
+            "created_at": "2026-12-25T23:00:00Z",
+            "first_published_at": "2026-12-25T23:00:00Z",
+            "last_published_at": "2026-12-25T23:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "21",
+            "synthesized_at": "2026-12-25T23:00:30Z",
+            "title": "Troops launch an offensive to break the siege of Dravik",
+            "elements": [
+              {
+                "id": "41",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Troops launch an offensive to break the siege of Dravik",
+                "article_ids": [
+                  "21"
+                ]
+              },
+              {
+                "id": "42",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Armoured units advanced from the south before dawn, the army said. Residents reported heavy fire on the edge of the town.",
+                "article_ids": [
+                  "21"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000090",
+            "language": "en",
+            "created_at": "2026-12-25T21:30:00Z",
+            "first_published_at": "2026-12-25T21:30:00Z",
+            "last_published_at": "2026-12-25T21:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "22",
+            "synthesized_at": "2026-12-25T21:30:30Z",
+            "title": "A comet steals the show as the star of the winter sky",
+            "elements": [
+              {
+                "id": "43",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "A comet steals the show as the star of the winter sky",
+                "article_ids": [
+                  "22"
+                ]
+              },
+              {
+                "id": "44",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The visitor will be visible without a telescope for ten nights. Its next pass is in six hundred years.",
+                "article_ids": [
+                  "22"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000054",
+            "language": "en",
+            "created_at": "2026-12-25T20:00:00Z",
+            "first_published_at": "2026-12-25T20:00:00Z",
+            "last_published_at": "2026-12-25T20:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "23",
+            "synthesized_at": "2026-12-25T20:00:30Z",
+            "title": "Orvane buys payment company Tillmark",
+            "elements": [
+              {
+                "id": "45",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Orvane buys payment company Tillmark",
+                "article_ids": [
+                  "23"
+                ]
+              },
+              {
+                "id": "46",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The purchase gives Orvane access to two million merchants. Shareholders vote on the offer in May.",
+                "article_ids": [
+                  "23"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000088",
+            "language": "en",
+            "created_at": "2026-12-25T18:30:00Z",
+            "first_published_at": "2026-12-25T18:30:00Z",
+            "last_published_at": "2026-12-25T18:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "24",
+            "synthesized_at": "2026-12-25T18:30:30Z",
+            "title": "Wolves return to a valley after eighty years",
+            "elements": [
+              {
+                "id": "47",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Wolves return to a valley after eighty years",
+                "article_ids": [
+                  "24"
+                ]
+              },
+              {
+                "id": "48",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Cameras recorded a pair with four pups. Farmers will receive fences and trained dogs.",
+                "article_ids": [
+                  "24"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000055",
+            "language": "en",
+            "created_at": "2026-12-25T17:00:00Z",
+            "first_published_at": "2026-12-25T17:00:00Z",
+            "last_published_at": "2026-12-25T17:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "25",
+            "synthesized_at": "2026-12-25T17:00:30Z",
+            "title": "Demand for housing loans drops to a five-year low",
+            "elements": [
+              {
+                "id": "49",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Demand for housing loans drops to a five-year low",
+                "article_ids": [
+                  "25"
+                ]
+              },
+              {
+                "id": "50",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Higher monthly payments kept buyers away, lenders said. Builders are delaying new projects.",
+                "article_ids": [
+                  "25"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000096",
+            "language": "en",
+            "created_at": "2026-12-25T15:30:00Z",
+            "first_published_at": "2026-12-25T15:30:00Z",
+            "last_published_at": "2026-12-25T15:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "26",
+            "synthesized_at": "2026-12-25T15:30:30Z",
+            "title": "Dengue vaccine enters its final trial",
+            "elements": [
+              {
+                "id": "51",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Dengue vaccine enters its final trial",
+                "article_ids": [
+                  "26"
+                ]
+              },
+              {
+                "id": "52",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "Twelve thousand volunteers will receive one dose or a placebo. Results are expected in two years.",
+                "article_ids": [
+                  "26"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000111",
+            "language": "en",
+            "created_at": "2026-12-25T14:00:00Z",
+            "first_published_at": "2026-12-25T14:00:00Z",
+            "last_published_at": "2026-12-25T14:00:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "27",
+            "synthesized_at": "2026-12-25T14:00:30Z",
+            "title": "Museum shows five centuries of woven textiles",
+            "elements": [
+              {
+                "id": "53",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Museum shows five centuries of woven textiles",
+                "article_ids": [
+                  "27"
+                ]
+              },
+              {
+                "id": "54",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The exhibition includes sails, wedding dresses and a royal tent. Visitors can try a wooden loom.",
+                "article_ids": [
+                  "27"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          },
+          {
+            "id": "7000083",
+            "language": "en",
+            "created_at": "2026-12-25T12:30:00Z",
+            "first_published_at": "2026-12-25T12:30:00Z",
+            "last_published_at": "2026-12-25T12:30:00Z",
+            "content_state": "CURRENT",
+            "synthesis_id": "28",
+            "synthesized_at": "2026-12-25T12:30:30Z",
+            "title": "Probe returns with dust from an asteroid",
+            "elements": [
+              {
+                "id": "55",
+                "kind": "TITLE",
+                "position": 0,
+                "text": "Probe returns with dust from an asteroid",
+                "article_ids": [
+                  "28"
+                ]
+              },
+              {
+                "id": "56",
+                "kind": "SUMMARY",
+                "position": 0,
+                "text": "The capsule landed in the desert shortly after sunrise. Laboratories hope the grains hold traces of early water.",
+                "article_ids": [
+                  "28"
+                ]
+              }
+            ],
+            "topics": [
+              {
+                "slug": "public-policy",
+                "label": "Public Policy"
+              }
+            ],
+            "article_count": 1,
+            "source_count": 1,
+            "viewer": {
+              "bookmarked": false
+            },
+            "recommendation": null
+          }
+        ],
+        "next_cursor": "loop-cursor-6"
+      }
+    ]
+  }
+}
