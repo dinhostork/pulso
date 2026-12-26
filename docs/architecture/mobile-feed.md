@@ -520,7 +520,9 @@ Recommendation module. This contract does not change: `GET /api/feed` is the
 **Latest** mode and keeps `story_created_desc_v1`, its cursor and its cards. A
 For you card is the StoryCard above plus a `recommendation` object. Impressions
 have the surface `FOR_YOU_FEED`; `HOME_FEED` keeps meaning Latest, and the
-30-day retention is automatic (#128). See the
+30-day retention is automatic (#128). Recommendation reads saves, reading
+evidence and `FOR_YOU_FEED` exposure through `reading.application.ranking_signals`
+(#132), and never `HOME_FEED` impressions. See the
 [Recommendation design](recommendation.md).
 
 ## Contract fixtures and consumers

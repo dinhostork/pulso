@@ -95,6 +95,27 @@ Perspectives, the Pulse, popularity, and `HOME_FEED` impressions. The Opinions
 interface returns no value, body, revision or `changed_at`, so editing a
 position cannot refresh the signal.
 
+**Implemented** (#132), not used by any endpoint yet:
+
+| Interface | Returns |
+| --- | --- |
+| `news.application.ranking_reads.ranking_candidates` | The most recent feed-eligible Stories in Latest order: creation time, effective publication time, Source IDs, and the vector of the configured `model_key` or `None` |
+| `news.application.ranking_reads.story_vectors` | The vectors of `ACTIVE` Stories for one `model_key` |
+| `reading.application.ranking_signals.saved_stories` | Saved Stories and when |
+| `reading.application.ranking_signals.reading_evidence` | For each Story: opened, longest read, a source opened, latest time |
+| `reading.application.ranking_signals.for_you_exposures` | For each Story: in how many For you sessions its card was exposed |
+| `opinions.application.ranking_signals.participated_story_ids` | Stories with an `ACTIVE` Position and when it was declared |
+
+- A test pins the exact parameters and fields, so more data needs a decision.
+- Latest and the candidates share one eligibility query and cannot differ.
+- The private interfaces require `user_id`, `since` and `limit`. The caller
+  passes the later of the window above and `signals_since`. `since` compares
+  when a thing happened, not when it was reported.
+- Withdrawing a position and declaring again is a new declaration and has a new
+  time; editing it is not.
+- The effective publication time is the latest one, never in the future, or the
+  creation time when unknown.
+
 ## Notice, pause and reset (#128, #131)
 
 **Implemented**, except for what the For you endpoint must respect when it
@@ -386,6 +407,10 @@ The controls (#131), counting the transaction itself: reading preferences takes
 
 A batch of reading events takes four reads (preference, Stories, Articles and
 earlier events) and one insert, inside its own savepoint, for each new event.
+
+The candidates take 6 statements including the transaction, and each other
+signal interface takes 1, for 1 or 31 rows. Reading 300 candidates with their
+384-value vectors took 28 ms on a development machine.
 
 A local measurement took 9 ms to compare 250 Stories with 50 signals, and a
 cursor with 200 IDs took 650 to 960 characters of a 4,096 limit.

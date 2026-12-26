@@ -880,7 +880,7 @@ and delete invalidate the Story's Pulse. There is no background polling.
 
 | Consumer | Guarantee |
 | --- | --- |
-| Recommendation (Phase 6) | Only "user participated in Story" through an Opinion-owned read interface. Never the position value or Perspective membership (ADR-0008). |
+| Recommendation (Phase 6) | Only "user participated in Story", through `opinions.application.ranking_signals` (#132). Never the position value or Perspective membership (ADR-0008). |
 | Pulse Evolution (Phase 7) | The live Pulse read can back `PulseSnapshot` without a schema change here; `PositionEvent` is complete. |
 | Recurring arguments (later) | Generations and memberships can host a second level keyed by Perspective. |
 | Generated labels (later) | A new `PerspectiveLabeler` and a new `labeler_key`; rows and DTOs stay. |
