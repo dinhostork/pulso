@@ -136,6 +136,15 @@ SAFE_FIELDS = (
     "unassigned_count",
     "unlabelled_count",
     "relation_count",
+    # Interest profile sweep (#138): counts, never accounts, Stories or areas.
+    "rebuilt_count",
+    "unchanged_count",
+    "superseded_count",
+    "inactive_count",
+    "failed_count",
+    "overdue_count",
+    "profiles_deleted",
+    "dismissals_deleted",
     # Retention.
     "deleted",
     "retention_days",

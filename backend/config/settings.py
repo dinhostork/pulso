@@ -70,6 +70,13 @@ CELERY_BEAT_SCHEDULE = {
         "options": {"expires": READING_PRUNE_INTERVAL_SECONDS},  # noqa: F405
     }
     for name, task in (("impressions", "feed_impressions"), ("events", "reading_events"))
+} | {
+    f"recommendation-{name}": {
+        "task": f"recommendation.{task}",
+        "schedule": float(RECOMMENDATION_MAINTENANCE_INTERVAL_SECONDS),  # noqa: F405
+        "options": {"expires": RECOMMENDATION_MAINTENANCE_INTERVAL_SECONDS},  # noqa: F405
+    }
+    for name, task in (("rebuild-profiles", "rebuild_profiles"), ("prune", "prune_expired"))
 }
 if CELERY_DIAGNOSTIC_BEAT_ENABLED:
     CELERY_BEAT_SCHEDULE["diagnostic-ping"] = {

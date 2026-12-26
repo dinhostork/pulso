@@ -45,7 +45,9 @@ never influence ranking.
 **The profile is stored and derived.** It references Stories and areas and
 never copies vectors. Every read checks it against the current signals, so an
 undone signal stops counting on the next refresh. It is rebuilt at least daily,
-so an expired event stops counting too.
+so an expired event stops counting too. A profile that nothing rebuilt for 30
+days is deleted (added with #138): an account that never saw a newer notice is
+not paused, but its profile would outlive the events behind it.
 
 Raw reading events and impressions are deleted automatically after 30 days,
 and "Not interested" choices after 90. Deleting an account deletes all of

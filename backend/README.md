@@ -1480,8 +1480,9 @@ and `tests/news/test_tasks.py` call the task adapters with `.apply()`
 (synchronous, in-process, no broker). The real-broker checks live in
 `tests/test_celery_smoke.py` (diagnostic ping),
 `tests/news/test_news_celery_smoke.py` (News ingestion),
-`tests/news/test_story_celery_smoke.py` (Story processing and refresh), and
-`tests/opinions/test_discussion_celery_smoke.py` (discussion refresh), all marked
+`tests/news/test_story_celery_smoke.py` (Story processing and refresh),
+`tests/opinions/test_discussion_celery_smoke.py` (discussion refresh) and
+`tests/recommendation/test_profile_celery_smoke.py` (profile sweep and retention), all marked
 `celery_smoke` and excluded from the default run through `pyproject.toml`'s
 `addopts`. They require a separately running worker consuming the same Redis
 instance used by `config.settings_test` (logical DB 1, isolated from
@@ -1880,6 +1881,14 @@ A reader chooses areas, pauses, dismisses Stories and resets through
 [Recommendation design](../docs/architecture/recommendation.md#reader-controls-131).
 Logs of `pulso.recommendation.controls` carry the operation, outcome and
 duration only, so they cannot tell which area or Story a reader chose.
+
+## Interest profiles
+
+Beat runs `recommendation-rebuild-profiles` and `recommendation-prune` every
+hour ([Recommendation design](../docs/architecture/recommendation.md#interest-profile-138)).
+Look for `"operation": "interest_profile_sweep"` in the worker log:
+`overdue_count` should be 0. Without Beat, requests stay correct, but
+the 30 and 90 day limits promised to readers do not hold.
 
 ## Bookmarks
 

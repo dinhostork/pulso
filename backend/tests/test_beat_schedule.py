@@ -17,6 +17,7 @@ from django.core.exceptions import ImproperlyConfigured
 from news import tasks
 from opinions import tasks as opinion_tasks
 from reading import tasks as reading_tasks
+from recommendation import tasks as recommendation_tasks
 
 SETTINGS_PATH = pathlib.Path(__file__).resolve().parents[1] / "config" / "settings.py"
 
@@ -35,7 +36,7 @@ BASE_ENV = {
 }
 
 
-# Always scheduled: the personalization notice promises automatic deletion (#128).
+# Always scheduled: the personalization notice promises automatic deletion (#128, #138).
 RETENTION = {
     "reading-prune-impressions": {
         "task": reading_tasks.prune_feed_impressions.name,
@@ -44,6 +45,16 @@ RETENTION = {
     },
     "reading-prune-events": {
         "task": reading_tasks.prune_reading_events.name,
+        "schedule": 3600.0,
+        "options": {"expires": 3600},
+    },
+    "recommendation-rebuild-profiles": {
+        "task": recommendation_tasks.rebuild_profiles.name,
+        "schedule": 3600.0,
+        "options": {"expires": 3600},
+    },
+    "recommendation-prune": {
+        "task": recommendation_tasks.prune_expired.name,
         "schedule": 3600.0,
         "options": {"expires": 3600},
     },
@@ -142,6 +153,8 @@ def test_scheduled_task_names_exist():
         tasks.prune_ingestion_runs.name,
         reading_tasks.prune_feed_impressions.name,
         reading_tasks.prune_reading_events.name,
+        recommendation_tasks.rebuild_profiles.name,
+        recommendation_tasks.prune_expired.name,
     }
 
 
