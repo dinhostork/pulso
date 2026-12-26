@@ -14,8 +14,8 @@ import { radius, spacing, useTheme } from "@/theme";
  * are shown, as plain text: Topics, title, the first Summary and Context
  * elements, the publication window and the generation's source/article
  * counts. A missing field is left out or stated as missing, never filled in.
- * Feed and Saved render the same card; `testIDPrefix` keeps their IDs apart
- * while both tabs stay mounted.
+ * Both Feed modes and Saved render the same card; `testIDPrefix` keeps their
+ * IDs apart while all of them stay mounted.
  */
 export const StoryCard = memo(function StoryCard({
   accountId,
@@ -23,12 +23,18 @@ export const StoryCard = memo(function StoryCard({
   onOpen,
   onOpenSources,
   testIDPrefix = "story",
+  reason,
+  onDismiss,
 }: {
   accountId: string;
   story: StoryCardData;
   onOpen: (storyId: string) => void;
   onOpenSources: (storyId: string) => void;
   testIDPrefix?: string;
+  /** Why this For you card is there. Latest and Saved give none. */
+  reason?: string;
+  /** "Not interested", offered in For you only. */
+  onDismiss?: (storyId: string) => void;
 }) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -54,6 +60,11 @@ export const StoryCard = memo(function StoryCard({
         ]}
         testID={`${testIDPrefix}-open-${story.id}`}
       >
+        {reason ? (
+          <AppText testID={`${testIDPrefix}-reason-${story.id}`} tone="muted" variant="caption">
+            {reason}
+          </AppText>
+        ) : null}
         {topics ? (
           <AppText accessibilityLabel={`Topics: ${topics}`} tone="muted" variant="caption">
             {topics}
@@ -101,6 +112,15 @@ export const StoryCard = memo(function StoryCard({
           testID={`${testIDPrefix}-bookmark-${story.id}`}
           variant="link"
         />
+        {onDismiss ? (
+          <Button
+            hint="Hides this Story and shows fewer like it"
+            label="Not interested"
+            onPress={() => onDismiss(story.id)}
+            testID={`${testIDPrefix}-dismiss-${story.id}`}
+            variant="link"
+          />
+        ) : null}
       </View>
     </View>
   );

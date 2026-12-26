@@ -1,6 +1,11 @@
-import { decodeFeedPage, decodeSavedPage, decodeStoryDetail } from "@/api/decoders";
+import {
+  decodeFeedPage,
+  decodeForYouPage,
+  decodeSavedPage,
+  decodeStoryDetail,
+} from "@/api/decoders";
 import { createQueryClient, queryKeys } from "@/server-state/query";
-import { feedPage, storyCard, storyDetail } from "@/test-utils/stories";
+import { feedPage, forYouCard, forYouPage, storyCard, storyDetail } from "@/test-utils/stories";
 
 import {
   applyConfirmedBookmark,
@@ -80,6 +85,20 @@ describe("bookmark cache helpers", () => {
     // Another account's cache and never-loaded detail queries stay untouched.
     expect(client.getQueryData(queryKeys.feed("2"))).toEqual(feedData());
     expect(client.getQueryData(queryKeys.story("1", "3"))).toBeUndefined();
+    client.clear();
+  });
+
+  it("updates both Feed modes, keeping the For you reasons", () => {
+    const client = createQueryClient();
+    const forYou = { pages: [decodeForYouPage(forYouPage([forYouCard("2")]))], pageParams: [null] };
+    client.setQueryData(queryKeys.feed("1"), feedData());
+    client.setQueryData(queryKeys.forYou("1"), forYou);
+    applyConfirmedBookmark(client, "1", "2", true);
+    const card = client.getQueryData<typeof forYou>(queryKeys.forYou("1"))!.pages[0].results[0];
+    expect(card.viewer.bookmarked).toBe(true);
+    expect(card.recommendation).toEqual({ reason: "RECENT", area: null });
+    const feed = client.getQueryData<ReturnType<typeof feedData>>(queryKeys.feed("1"))!;
+    expect(feed.pages[0].results[1].viewer.bookmarked).toBe(true);
     client.clear();
   });
 });

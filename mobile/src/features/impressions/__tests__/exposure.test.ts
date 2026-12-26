@@ -28,7 +28,7 @@ function setup() {
     },
   });
   queue.onSessionChange({ epoch: 4, accountId: "1" });
-  const controller = new FeedExposureController({ queue });
+  const controller = new FeedExposureController({ queue, surface: "HOME_FEED" });
   return { queue, controller, sent };
 }
 

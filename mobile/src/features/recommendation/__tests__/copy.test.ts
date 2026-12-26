@@ -3,12 +3,22 @@ import { defaults } from "@/test-utils/preferencesServer";
 
 import {
   AREA_LABELS,
+  DISMISSED_TEXT,
+  END_OF_SELECTION_TEXT,
+  FOR_YOU_FAILED_TEXT,
+  NO_SIGNALS_TEXT,
+  NOT_DISMISSED_TEXT,
+  NOT_UNDONE_TEXT,
   NOTICE_INTRO,
   NOTICE_SECTIONS,
   NOTICE_VERSION,
+  PAUSED_TEXT,
   PAUSE_TEXT,
+  REASON_TEXT,
+  reasonText,
   RESET_TEXT,
   RESET_WHILE_PAUSED_TEXT,
+  SELECTION_EXPIRED_TEXT,
   UPDATE_APP_TEXT,
 } from "../copy";
 
@@ -46,6 +56,32 @@ it("has the text of the current notice version", () => {
 
 it("uses the documented labels and control texts", () => {
   for (const area of INTEREST_AREAS) expect(UX).toContain(`| \`${area}\` | ${AREA_LABELS[area]} |`);
-  for (const text of [PAUSE_TEXT, RESET_TEXT, RESET_WHILE_PAUSED_TEXT, UPDATE_APP_TEXT])
-    expect(UX).toContain(text);
+  const texts = [
+    PAUSE_TEXT,
+    RESET_TEXT,
+    RESET_WHILE_PAUSED_TEXT,
+    UPDATE_APP_TEXT,
+    DISMISSED_TEXT,
+    NOT_DISMISSED_TEXT,
+    NOT_UNDONE_TEXT,
+    NO_SIGNALS_TEXT,
+    PAUSED_TEXT,
+    FOR_YOU_FAILED_TEXT,
+    END_OF_SELECTION_TEXT,
+    SELECTION_EXPIRED_TEXT,
+  ];
+  for (const text of texts) expect(UX).toContain(`"${text}"`);
+});
+
+it("explains each reason in the documented general words", () => {
+  for (const [reason, text] of Object.entries(REASON_TEXT))
+    expect(UX).toContain(`| \`${reason}\` | "${text}" |`);
+  expect(reasonText({ reason: "INTEREST_AREA", area: "HEALTH" })).toBe(
+    "Close to your interest in Health",
+  );
+  expect(reasonText({ reason: "RECENT", area: null })).toBe("Recent");
+  // Never a position, an Opinion or anything else a person nearby could learn from.
+  expect(Object.values(REASON_TEXT).join(" ")).not.toMatch(
+    /support|oppose|position|opinion|represents/i,
+  );
 });

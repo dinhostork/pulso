@@ -20,8 +20,13 @@ const NOTICE = "/personalization/notice";
 const AREAS = "/personalization/areas";
 const SEEN = { notice_seen: true } as const;
 
-async function open(url: string, initial?: Partial<RecommendationPreferences>) {
+async function open(
+  url: string,
+  initial?: Partial<RecommendationPreferences>,
+  intercept?: ReturnType<typeof preferencesServer>["intercept"],
+) {
   const server = preferencesServer(initial);
+  server.intercept = intercept;
   const runtime = await storedSession("reader", (request) => server.product(request));
   const app = await renderReadingApp(runtime, url);
   await waitFor(() => expect(runtime.controller.snapshot().status).toBe("authenticated"));
@@ -206,11 +211,12 @@ describe("personalization", () => {
     await waitFor(() => expect(button("Pause personalization")).toBeBusy());
     expect(screen.getByTestId("personalization-state")).toHaveTextContent("Personalization is on.");
     expect(button("Reset recommendations")).toBeDisabled();
-    expect(runtime.queryClient.getQueryState(forYou)?.isInvalidated).toBe(false);
+    expect(runtime.queryClient.getQueryData(forYou)).toBeDefined();
 
     await settle(json({ ...server.state, state: "PAUSED" }));
     expect(await screen.findByText("Personalization is paused.")).toBeTruthy();
-    expect(runtime.queryClient.getQueryState(forYou)?.isInvalidated).toBe(true);
+    // The order came from the earlier state, so it is dropped, not fetched again.
+    expect(runtime.queryClient.getQueryState(forYou)).toBeUndefined();
     server.intercept = undefined;
     server.state = { ...server.state, state: "PAUSED" };
 
@@ -278,9 +284,9 @@ describe("personalization", () => {
   });
 
   it("shows a retry when the preferences cannot be read", async () => {
-    const { server } = await open("/", SEEN);
-    server.intercept = ({ path }) => (path === PREFERENCES ? failure() : undefined);
-    await press("Personalization");
+    const { server } = await open(HOME, SEEN, ({ path }) =>
+      path === PREFERENCES ? failure() : undefined,
+    );
     expect(
       await screen.findByText("Your personalization settings could not be loaded."),
     ).toBeTruthy();

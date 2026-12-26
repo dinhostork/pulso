@@ -981,10 +981,13 @@ nothing.
 | `RECENT` | "Recent" |
 | `EXPLORATION` | "Something different from your usual" |
 | Dismiss a card | "Not interested", then "You will see fewer Stories like this." with "Undo" |
-| No signals yet | Latest order, with "Choose areas or save Stories to make this feed yours." |
+| Dismissal not confirmed | The card returns with "Pulso could not confirm “Not interested”. Try again." |
+| Undo not confirmed | The card stays hidden with "Pulso could not undo this. Try again." and "Undo" |
+| No signals yet | Latest order, with "Choose areas or save Stories to make this feed yours." and "Choose areas" |
 | Paused | Latest only, with "Personalization is paused." and "Resume" |
 | For you failed | "For you could not be loaded." with "Try again" and "Show Latest" |
 | End of the order | "You have reached the end of this selection." with "Refresh" and "Show Latest" |
+| Order expired | "This selection has expired. Refresh to get a new one." with "Refresh" and "Show Latest" |
 | Pause | "Pulso stops recording what you open and read, and stops using it. Pausing does not delete: what is already stored about your reading is deleted after 30 days. Your areas and "Not interested" choices stay." |
 | Reset | "Deletes your areas, your "Not interested" choices, what you opened and read, and the record of For you cards now. Your saved Stories and Opinions stay, but earlier ones no longer shape your feed." |
 | Reset while paused | The same, plus "Personalization stays paused." |

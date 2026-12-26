@@ -23,6 +23,8 @@ export const queryKeys = {
   account: (accountId: string) => ["account", accountScope(accountId)] as const,
   feed: (accountId: string) => [...queryKeys.account(accountId), "feed"] as const,
   forYou: (accountId: string) => [...queryKeys.account(accountId), "for-you"] as const,
+  /** The chosen mode and the "Not interested" cards of this session; never sent or stored. */
+  forYouState: (accountId: string) => [...queryKeys.account(accountId), "for-you-state"] as const,
   recommendationPreferences: (accountId: string) =>
     [...queryKeys.account(accountId), "recommendation-preferences"] as const,
   /** Mutation key: preference updates and reset share it, so they run one at a time. */
@@ -109,7 +111,8 @@ type OpinionMutationKey = ReturnType<
     | "representsMeWrite"
     | "reportWrite"
     | "profileWrite"
-    | "recommendationWrite"]
+    | "recommendationWrite"
+    | "dismissalWrite"]
 >;
 
 /** The same resource/account writes run serially; failed writes never queue for later replay. */

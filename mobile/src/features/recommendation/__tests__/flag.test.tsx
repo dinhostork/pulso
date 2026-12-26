@@ -13,6 +13,8 @@ it.each(["/", "/personalization", "/personalization/notice", "/personalization/a
     expect(await screen.findByRole("header", { name: "Feed" })).toBeTruthy();
     await waitFor(() => expect(app.pathname()).toBe("/"));
     expect(screen.queryByRole("button", { name: "Personalization" })).toBeNull();
-    expect(runtime.productCalls.filter(({ path }) => path.includes("recommendation"))).toEqual([]);
+    expect(screen.queryByRole("tab", { name: "For you" })).toBeNull();
+    const recommendation = /recommendation|for-you|reading-events/;
+    expect(runtime.productCalls.filter(({ path }) => recommendation.test(path))).toEqual([]);
   },
 );

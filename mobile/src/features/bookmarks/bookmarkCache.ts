@@ -17,12 +17,13 @@ export function withFeedBookmark(data: FeedData, storyId: string, bookmarked: bo
     )
       return page;
     changed = true;
+    // The cards of either mode keep their own shape; only the viewer flag changes.
     return {
       ...page,
       results: page.results.map((story) =>
         story.id === storyId ? { ...story, viewer: { bookmarked } } : story,
       ),
-    };
+    } as typeof page;
   });
   return changed ? { ...data, pages } : data;
 }
@@ -43,7 +44,7 @@ export function withoutSavedEntry(data: SavedData, storyId: string): SavedData {
 }
 
 /**
- * Applies one server-confirmed Bookmark state to the account's Feed, Story
+ * Applies one server-confirmed Bookmark state to both Feed modes, the Story
  * detail and Saved caches, then marks Saved stale so its order and new rows
  * come from the server. Only confirmed states arrive here; nothing is inferred.
  */
@@ -54,9 +55,11 @@ export function applyConfirmedBookmark(
   bookmarked: boolean,
 ): void {
   recordConfirmation(client, accountId, storyId, bookmarked);
-  client.setQueryData<FeedData>(queryKeys.feed(accountId), (data) =>
-    data === undefined ? undefined : withFeedBookmark(data, storyId, bookmarked),
-  );
+  for (const queryKey of [queryKeys.feed(accountId), queryKeys.forYou(accountId)]) {
+    client.setQueryData<FeedData>(queryKey, (data) =>
+      data === undefined ? undefined : withFeedBookmark(data, storyId, bookmarked),
+    );
+  }
   client.setQueryData<StoryDetail>(queryKeys.story(accountId, storyId), (detail) =>
     detail === undefined || detail.viewer.bookmarked === bookmarked
       ? detail

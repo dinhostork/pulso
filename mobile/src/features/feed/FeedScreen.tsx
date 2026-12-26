@@ -18,26 +18,46 @@ import { Screen } from "@/components/Screen";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StatusState";
 import { FOR_YOU_ENABLED } from "@/config/features";
 import { useFeedExposure } from "@/features/impressions/FeedImpressions";
-import { PERSONALIZATION_HREF, storyHref, storySourcesHref } from "@/navigation/routes";
+import {
+  END_OF_SELECTION_TEXT,
+  NO_SIGNALS_TEXT,
+  SELECTION_EXPIRED_TEXT,
+} from "@/features/recommendation/copy";
+import { useForYouState, type FeedMode } from "@/features/recommendation/forYouState";
+import {
+  PERSONALIZATION_HREF,
+  personalizationAreasHref,
+  storyHref,
+  storySourcesHref,
+} from "@/navigation/routes";
 import { AccountActions } from "@/session/components/AccountActions";
 import { useAccountId } from "@/session/SessionProvider";
 import { spacing, useTheme } from "@/theme";
 
+import { FeedModes } from "./FeedModes";
 import type { FeedItem } from "./feedPages";
+import { ForYouCard } from "./ForYouCard";
+import { ForYouError } from "./ForYouError";
 import { StoryCard } from "./StoryCard";
 import { useFeed, type FeedController } from "./useFeed";
 import { FeedVisibilityTracker, type CardVisibility } from "./visibility";
 
 const VisibilityContext = createContext<FeedVisibilityTracker | null>(null);
 
+interface Row extends FeedItem {
+  /** The place of a "Not interested" card: it keeps its position but shows no Story. */
+  hidden: boolean;
+}
+
 /** Reports each laid-out card's geometry to the visibility seam; nothing else. */
-function FeedCell({ item, onLayout, children, ...props }: CellRendererProps<FeedItem>) {
+function FeedCell({ item, onLayout, children, ...props }: CellRendererProps<Row>) {
   const tracker = useContext(VisibilityContext);
-  const { story, position } = item;
+  const { story, position, hidden } = item;
   useEffect(() => {
     if (tracker === null) return;
+    if (hidden) tracker.removeCard(story.id);
     return () => tracker.removeCard(story.id);
-  }, [tracker, story.id]);
+  }, [tracker, story.id, hidden]);
   useEffect(() => tracker?.setPosition(story.id, position), [tracker, story.id, position]);
   return (
     <View
@@ -45,7 +65,7 @@ function FeedCell({ item, onLayout, children, ...props }: CellRendererProps<Feed
       onLayout={(event: LayoutChangeEvent) => {
         onLayout?.(event);
         const { y, height } = event.nativeEvent.layout;
-        tracker?.setCard(story.id, position, { top: y, height });
+        if (!hidden) tracker?.setCard(story.id, position, { top: y, height });
       }}
       testID={`feed-cell-${story.id}`}
     >
@@ -54,12 +74,13 @@ function FeedCell({ item, onLayout, children, ...props }: CellRendererProps<Feed
   );
 }
 
-function RefreshNotice({ feed }: { feed: FeedController }) {
+function RefreshNotice({ feed, mode }: { feed: FeedController; mode: FeedMode }) {
   if (feed.refreshStatus !== "failed") return null;
   return (
     <View style={styles.notice} testID="feed-refresh-error">
       <AppText accessibilityLiveRegion="polite" accessibilityRole="alert">
-        The Feed could not be refreshed. The Stories below were loaded earlier.
+        {mode === "for_you" ? "For you" : "The Feed"} could not be refreshed. The Stories below were
+        loaded earlier.
       </AppText>
       <Button
         label="Try refreshing again"
@@ -125,6 +146,53 @@ function Footer({ feed, onRestart }: { feed: FeedController; onRestart: () => vo
   }
 }
 
+/** The order was fixed when it was loaded, so its end always offers a new one. */
+function ForYouFooter({
+  feed,
+  onRestart,
+  onShowLatest,
+}: {
+  feed: FeedController;
+  onRestart: () => void;
+  onShowLatest: () => void;
+}) {
+  const { nextPageStatus } = feed;
+  if (nextPageStatus === "idle" || nextPageStatus === "loading" || nextPageStatus === "error")
+    return <Footer feed={feed} onRestart={onRestart} />;
+  const expired = nextPageStatus === "expired";
+  return (
+    <View style={styles.footer} testID={`for-you-footer-${expired ? "expired" : "end"}`}>
+      <AppText
+        accessibilityRole={expired ? "alert" : undefined}
+        tone={expired ? undefined : "muted"}
+      >
+        {expired ? SELECTION_EXPIRED_TEXT : END_OF_SELECTION_TEXT}
+      </AppText>
+      <Button
+        busy={feed.refreshStatus === "refreshing"}
+        label="Refresh"
+        onPress={onRestart}
+        variant="secondary"
+      />
+      <Button label="Show Latest" onPress={onShowLatest} variant="secondary" />
+    </View>
+  );
+}
+
+function NoSignalsInvitation() {
+  const router = useRouter();
+  return (
+    <View style={styles.notice} testID="for-you-no-signals">
+      <AppText>{NO_SIGNALS_TEXT}</AppText>
+      <Button
+        label="Choose areas"
+        onPress={() => router.push(personalizationAreasHref())}
+        variant="secondary"
+      />
+    </View>
+  );
+}
+
 function FeedHeaderActions() {
   const router = useRouter();
   return (
@@ -142,9 +210,9 @@ function FeedHeaderActions() {
 }
 
 /**
- * The paginated Story Feed. It renders the server's immutable chronological
- * order for the signed-in account and keeps its scroll position while Story
- * and source screens are pushed above it.
+ * The paginated Story Feed. It renders the server's order for the signed-in
+ * account, newest first in Latest or chosen for the reader in For you, and keeps
+ * its scroll position while Story and source screens are pushed above it.
  */
 export function FeedScreen({
   onVisibilityChange,
@@ -155,7 +223,15 @@ export function FeedScreen({
   const accountId = useAccountId();
   return (
     <Screen headerAction={<FeedHeaderActions />} scroll={false} title="Feed">
-      {accountId === null ? null : (
+      {accountId === null ? null : FOR_YOU_ENABLED ? (
+        <FeedModes
+          key={accountId}
+          accountId={accountId}
+          renderList={(list) => (
+            <FeedContent accountId={accountId} onVisibilityChange={onVisibilityChange} {...list} />
+          )}
+        />
+      ) : (
         <FeedContent
           key={accountId}
           accountId={accountId}
@@ -166,20 +242,43 @@ export function FeedScreen({
   );
 }
 
+const NOT_USED = () => {};
+
+/** One mode's list. `shown` is false while the other mode covers it, still mounted. */
 function FeedContent({
   accountId,
+  mode = "latest",
+  shown = true,
+  onShowLatest = NOT_USED,
   onVisibilityChange,
 }: {
   accountId: string;
+  mode?: FeedMode;
+  shown?: boolean;
+  onShowLatest?: () => void;
   onVisibilityChange?: (cards: CardVisibility[]) => void;
 }) {
   const router = useRouter();
-  const feed = useFeed(accountId);
+  const feed = useFeed(accountId, mode);
+  const { dismissals } = useForYouState(accountId);
   const { colors } = useTheme();
-  const list = useRef<FlatList<FeedItem>>(null);
+  const list = useRef<FlatList<Row>>(null);
+  const forYou = mode === "for_you";
+  const rows = useMemo(
+    () =>
+      feed.items.map((item): Row => {
+        const phase = forYou ? dismissals[item.story.id] : undefined;
+        return { ...item, hidden: phase !== undefined && phase !== "not_dismissed" };
+      }),
+    [feed.items, forYou, dismissals],
+  );
 
-  // Geometry feeds HOME_FEED exposure qualification (#51); rendering never waits on it.
-  const observeExposure = useFeedExposure(feed.refreshGeneration);
+  // Geometry feeds exposure qualification (#51); rendering never waits on it.
+  const observeExposure = useFeedExposure({
+    surface: forYou ? "FOR_YOU_FEED" : "HOME_FEED",
+    shown,
+    refreshGeneration: feed.refreshGeneration,
+  });
   const tracker = useMemo(
     () =>
       new FeedVisibilityTracker((cards) => {
@@ -202,9 +301,12 @@ function FeedContent({
     });
   }, [feed]);
 
-  if (feed.status === "loading") return <LoadingState label="Loading Stories" />;
+  if (feed.status === "loading")
+    return <LoadingState label={forYou ? "Loading For you" : "Loading Stories"} />;
   if (feed.status === "error") {
-    return (
+    return forYou ? (
+      <ForYouError onRetry={feed.retryFirstLoad} onShowLatest={onShowLatest} />
+    ) : (
       <ErrorState
         message="The Feed could not be loaded. Check your connection and try again."
         primary={{ label: "Try again", onPress: feed.retryFirstLoad }}
@@ -215,7 +317,7 @@ function FeedContent({
   if (feed.items.length === 0 && feed.nextPageStatus === "end") {
     return (
       <View style={styles.fill}>
-        <RefreshNotice feed={feed} />
+        <RefreshNotice feed={feed} mode={mode} />
         <EmptyState
           action={{
             label: feed.refreshStatus === "refreshing" ? "Refreshing…" : "Refresh",
@@ -233,11 +335,22 @@ function FeedContent({
       <FlatList
         CellRendererComponent={FeedCell}
         ItemSeparatorComponent={Separator}
-        ListFooterComponent={<Footer feed={feed} onRestart={restart} />}
-        ListHeaderComponent={<RefreshNotice feed={feed} />}
-        data={feed.items}
+        ListFooterComponent={
+          forYou ? (
+            <ForYouFooter feed={feed} onRestart={restart} onShowLatest={onShowLatest} />
+          ) : (
+            <Footer feed={feed} onRestart={restart} />
+          )
+        }
+        ListHeaderComponent={
+          <>
+            <RefreshNotice feed={feed} mode={mode} />
+            {forYou && !feed.personalized ? <NoSignalsInvitation /> : null}
+          </>
+        }
+        data={rows}
         keyExtractor={(item) => item.story.id}
-        onEndReached={feed.loadMore}
+        onEndReached={shown ? feed.loadMore : undefined}
         onEndReachedThreshold={0.5}
         onLayout={(event) => {
           viewportHeight.current = event.nativeEvent.layout.height;
@@ -253,24 +366,35 @@ function FeedContent({
         ref={list}
         refreshControl={
           <RefreshControl
-            accessibilityLabel="Refresh the Feed"
+            accessibilityLabel={forYou ? "Refresh For you" : "Refresh the Feed"}
             colors={[colors.accent]}
             onRefresh={() => void feed.refresh()}
             refreshing={feed.refreshStatus === "refreshing"}
             tintColor={colors.accent}
           />
         }
-        renderItem={({ item }) => (
-          <StoryCard
-            accountId={accountId}
-            onOpen={openStory}
-            onOpenSources={openSources}
-            story={item.story}
-          />
-        )}
+        renderItem={({ item }) =>
+          forYou ? (
+            <ForYouCard
+              accountId={accountId}
+              onOpen={openStory}
+              onOpenSources={openSources}
+              phase={dismissals[item.story.id]}
+              recommendation={item.recommendation}
+              story={item.story}
+            />
+          ) : (
+            <StoryCard
+              accountId={accountId}
+              onOpen={openStory}
+              onOpenSources={openSources}
+              story={item.story}
+            />
+          )
+        }
         scrollEventThrottle={100}
         style={styles.fill}
-        testID="feed-list"
+        testID={forYou ? "for-you-list" : "feed-list"}
       />
     </VisibilityContext.Provider>
   );

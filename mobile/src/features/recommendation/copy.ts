@@ -1,4 +1,4 @@
-import type { InterestArea } from "@/api/types";
+import type { InterestArea, RecommendationReason, StoryRecommendation } from "@/api/types";
 
 /**
  * The notice version this app has the text of. It must match the text below and
@@ -52,6 +52,29 @@ export const AREA_LABELS: Record<InterestArea, string> = {
   HEALTH: "Health",
   CULTURE_SPORT: "Culture and sport",
 };
+
+/** General on purpose: people nearby may see the screen. */
+export const REASON_TEXT: Record<RecommendationReason, string> = {
+  INTEREST_AREA: "Close to your interest in {area}",
+  SIMILAR_TO_SAVED: "Similar to Stories you saved",
+  SIMILAR_TO_DISCUSSED: "Similar to Stories you discussed",
+  SIMILAR_TO_READ: "Similar to Stories you read",
+  RECENT: "Recent",
+  EXPLORATION: "Something different from your usual",
+};
+
+export function reasonText({ reason, area }: StoryRecommendation): string {
+  return REASON_TEXT[reason].replace("{area}", area === null ? "" : AREA_LABELS[area]);
+}
+
+export const DISMISSED_TEXT = "You will see fewer Stories like this.";
+export const NOT_DISMISSED_TEXT = "Pulso could not confirm “Not interested”. Try again.";
+export const NOT_UNDONE_TEXT = "Pulso could not undo this. Try again.";
+export const NO_SIGNALS_TEXT = "Choose areas or save Stories to make this feed yours.";
+export const PAUSED_TEXT = "Personalization is paused.";
+export const FOR_YOU_FAILED_TEXT = "For you could not be loaded.";
+export const END_OF_SELECTION_TEXT = "You have reached the end of this selection.";
+export const SELECTION_EXPIRED_TEXT = "This selection has expired. Refresh to get a new one.";
 
 export const PAUSE_TEXT =
   'Pulso stops recording what you open and read, and stops using it. Pausing does not delete: what is already stored about your reading is deleted after 30 days. Your areas and "Not interested" choices stay.';
