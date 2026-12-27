@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { act, fireEvent, screen, waitFor, within } from "expo-router/testing-library";
-import { AppState } from "react-native";
+import { AccessibilityInfo, AppState } from "react-native";
 
 import type { FeedImpressionEvent, RecommendationPreferences } from "@/api/types";
 import {
@@ -238,7 +238,8 @@ describe("reasons", () => {
 });
 
 describe("not interested", () => {
-  it("hides the card at once, announces it and offers Undo", async () => {
+  it("hides the card at once, moves the screen reader to it and offers Undo", async () => {
+    const focus = jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent");
     const { server, calls } = await open();
     await screen.findByTestId("for-you-card-5");
     const gate = holdOnce(server, ({ path }) => DISMISSAL.test(path));
@@ -246,7 +247,10 @@ describe("not interested", () => {
 
     const place = await screen.findByTestId("for-you-dismissed-5");
     expect(screen.queryByTestId("for-you-card-5")).toBeNull();
-    expect(within(place).getByText(DISMISSED_TEXT).props.accessibilityLiveRegion).toBe("polite");
+    expect(within(place).getByText(DISMISSED_TEXT)).toBeTruthy();
+    // Otherwise the focus falls on "Not interested" of the next card.
+    await waitFor(() => expect(focus).toHaveBeenCalledWith(expect.anything(), "focus"));
+    expect(focus).toHaveBeenCalledTimes(1);
     expect(within(place).getByRole("button", { name: "Undo" })).toBeBusy();
     await act(async () =>
       gate.resolve(json({ story_id: "5", dismissed: true, dismissed_at: "2026-12-24T10:00:00Z" })),
