@@ -6,6 +6,7 @@ import { POSITION_VALUES, type PositionValue } from "@/api/types";
 export const FEED_HREF = "/" as Href;
 export const DISPLAY_NAME_HREF = "/account/display-name" as Href;
 export const SAVED_HREF = "/saved" as Href;
+export const LICENCES_HREF = "/licences" as Href;
 export const PERSONALIZATION_HREF = "/personalization" as Href;
 export const PERSONALIZATION_NOTICE_HREF = "/personalization/notice" as Href;
 

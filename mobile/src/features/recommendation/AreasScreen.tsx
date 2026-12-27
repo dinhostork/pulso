@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { InterestArea, RecommendationPreferences } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/Screen";
 import { useStayDuringWrite } from "@/features/opinions/form";
 import { FEED_HREF, PERSONALIZATION_NOTICE_HREF } from "@/navigation/routes";
@@ -41,10 +42,11 @@ function AreaOption({
         { borderColor: focused || checked ? colors.brandPrimary : colors.borderStrong },
       ]}
     >
-      <AppText>
-        {checked ? "☑ " : "☐ "}
-        {AREA_LABELS[area]}
-      </AppText>
+      <Icon
+        color={checked ? "brandPrimary" : "borderStrong"}
+        name={checked ? "square-check-big" : "square"}
+      />
+      <AppText style={styles.optionText}>{AREA_LABELS[area]}</AppText>
     </Pressable>
   );
 }
@@ -136,10 +138,13 @@ const styles = StyleSheet.create({
   options: { gap: spacing[4] },
   option: {
     minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[8],
     paddingHorizontal: spacing[8],
     paddingVertical: spacing[4],
     borderWidth: 2,
     borderRadius: radius.md,
   },
+  optionText: { flexShrink: 1 },
 });

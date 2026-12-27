@@ -34,6 +34,7 @@ describe("src/app route discovery", () => {
       "(app)/(tabs)/saved.tsx",
       "(app)/_layout.tsx",
       "(app)/account/display-name.tsx",
+      "(app)/licences.tsx",
       "(app)/opinions/[opinionId].tsx",
       "(app)/personalization/areas.tsx",
       "(app)/personalization/index.tsx",

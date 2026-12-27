@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { PublishedOpinion } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { Icon } from "@/components/Icon";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
 import { useRepresentsMe } from "./useRepresentsMe";
@@ -68,7 +69,10 @@ export function RepresentsMeButton({
           { borderColor: focused || selected ? colors.brandPrimary : colors.borderStrong },
         ]}
       >
-        <AppText variant="label">{selected ? "✓ " : ""}Represents me</AppText>
+        {selected ? <Icon color="brandPrimary" name="check" /> : null}
+        <AppText style={styles.buttonText} variant="label">
+          Represents me
+        </AppText>
       </Pressable>
       {own ? (
         <AppText variant="caption" tone="secondary">
@@ -115,9 +119,12 @@ const styles = StyleSheet.create({
   button: {
     alignSelf: "flex-start",
     minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[4],
     paddingHorizontal: spacing[8],
     borderWidth: 2,
     borderRadius: radius.md,
   },
+  buttonText: { flexShrink: 1 },
 });
