@@ -565,11 +565,13 @@ grouping quality is measured on repository-owned synthetic corpora, not on
 production data. The ranking model did not beat the simpler rule it was compared
 with, and neither result shows that readers are satisfied.
 
-Mobile Feed and the Opinion Engine were accepted on a physical Android device;
+Mobile Feed and the Opinion Engine were accepted on a physical Android device,
+and Recommendation on an Android emulator only;
 iOS was not validated and is recorded as a platform exception. See the
 [Phase 3 acceptance record](docs/acceptance/phase-3-mobile-feed.md) for Mobile
 Feed, the [Phase 4 acceptance record](docs/acceptance/phase-4-opinion-core.md) for Opinion Core verification and open device checks,
 and the [Phase 5 acceptance record](docs/acceptance/phase-5-opinion-engine.md) for the Opinion Engine and its known limitations.
+The [Phase 6 acceptance record](docs/acceptance/phase-6-recommendation.md) covers Recommendation.
 
 The wireframes represent the current product hypothesis and are not final visual design.
 

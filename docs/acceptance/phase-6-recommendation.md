@@ -86,34 +86,35 @@ both titles carry a year. The Story stays out of the feed, as designed.
 
 ## Device matrix
 
-**The run on a physical phone is still pending, and #142 stays open until it is
-recorded here.** The results below are a rehearsal on an Android 14 emulator.
-They do not replace the phone, and TalkBack was not tried.
+**No physical phone was used.** The project owner decided on 2026-12-26 to close
+the phase without that run, which #142 had asked for. Everything below comes from
+an Android 14 emulator, so it does not show speed, touch or speech on real
+hardware.
 
-Build: a release APK made from a copy of this branch with these differences: its
-own application ID, name and scheme, and plain HTTP allowed, because release
-builds refuse HTTP and the local API has no TLS. Stored rows were read after each
-step.
+Build: a release APK of a copy of this branch with these differences: its own
+application ID, name and scheme, and plain HTTP allowed, because release builds
+refuse HTTP and the local API has no TLS. Stored rows were read after the steps
+that write.
 
-| Step | Emulator | Phone |
-| --- | --- | --- |
-| First-use notice before any For you request | Pass, after the fix below. | Pending |
-| Choosing areas | Pass: reasons name the chosen area. | Pending |
-| Skipping areas | Pass: the first cards were those of Latest. | Pending |
-| Two accounts, different order | Pass: different first cards and reasons. | Pending |
-| Reading events | Pass: opening a Story, leaving for the home screen and opening its sources each closed the reading time. | Pending |
-| Save, "Not interested", Undo | Pass. | Pending |
-| Opinion changes the reasons | Pass, after the fix below: "Similar to Stories you discussed". | Pending |
-| Latest and For you keep their own scroll place | Pass. | Pending |
-| Pause and resume | Pass: reading a Story while paused stored nothing; the Feed showed Latest and a notice. | Pending |
-| Reset | Pass: areas, reading events and For you impressions were gone; the save and the Opinions stayed; the order was that of Latest. | Pending |
-| Airplane mode | Pass: the earlier cards stayed under "For you could not be refreshed", and "Try refreshing again" recovered. A start without network offered "Try again", which also recovered. | Pending |
-| Account switch | Pass: the second account got its own notice and no signal of the first. | Pending |
-| Largest font scale (2.0) | Not reviewed: the screens opened without a crash, but the layout was not judged. | Pending |
-| TalkBack | Not run. | Pending |
-| iOS | Not run; no iOS device or simulator was used. | |
+| Step | Result on the emulator |
+| --- | --- |
+| First-use notice before any For you request | Pass, after the first fix below. |
+| Choosing areas | Pass: reasons name the chosen area. |
+| Skipping areas | Pass: the first cards were those of Latest. |
+| Two accounts, different order | Pass: different first cards and reasons. |
+| Reading events | Pass: leaving for the home screen and opening the sources each closed the reading time. |
+| Save, "Not interested", Undo | Pass. |
+| Opinion changes the reasons | Pass, after the first fix below: "Similar to Stories you discussed". |
+| Latest and For you keep their own scroll place | Pass. |
+| Pause and resume | Pass: reading a Story while paused stored nothing; the Feed showed Latest and a notice. |
+| Reset | Pass: areas, reading events and For you impressions were gone; the save and the Opinions stayed; the order was that of Latest. |
+| Airplane mode | Pass: the earlier cards stayed under "For you could not be refreshed", and "Try refreshing again" recovered. A start without network offered "Try again", which also recovered. |
+| Account switch | Pass: the second account got its own notice and no signal of the first. |
+| Largest font scale (2.0) | Pass: on the Feed, areas, Personalization and notice screens nothing was cut off and the last button was reachable. |
+| TalkBack 14.2 | Pass, after the second fix below: a card is one item that starts with its reason; For you and Latest are tabs with their selected state; areas are check boxes with their state; "Undo" follows the dismissal text. Android sends two focus events for that text, so it is spoken twice. The speech was read from TalkBack's own log, not heard, and the focus was moved with keyboard shortcuts, not gestures. |
+| iOS | Not run; no iOS device or simulator was used. |
 
-On the rehearsal database every error check of `recommendation_integrity`
+On the acceptance database every error check of `recommendation_integrity`
 reported 0. `active_account_without_recent_profile`, which is informational,
 reported 9, because no scheduler was running to rebuild profiles.
 
@@ -153,7 +154,7 @@ age: rule 0.692 (0.649 to 0.730) and model 0.693 (0.649 to 0.731). The
 - The held-out parts of both datasets were used. A later model needs new data.
 - Reading events are claims of the app and are lost if the system ends it before
   they are sent.
-- iOS was not validated.
+- Nothing was validated on a physical phone or on iOS.
 
 ## Defects found
 
@@ -167,6 +168,9 @@ age: rule 0.692 (0.649 to 0.730) and model 0.693 (0.649 to 0.731). The
   left four times, and seven Opinions were published, one edited, one deleted and
   one draft discarded, without a crash. Jest cannot reproduce the native error;
   the test checks the order of the two steps.
+- **TalkBack lost its place after "Not interested", fixed here.** The focus fell on
+  "Not interested" of the next card, so one more tap hid another Story. It now
+  moves to the dismissal text.
 - [#160](https://github.com/dinhostork/pulso/issues/160), open: a chosen area can
   explain an unrelated Story.
 
