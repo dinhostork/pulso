@@ -534,6 +534,74 @@ def test_only_an_area_reason_names_an_area_and_only_a_chosen_one():
     )
 
 
+# --- close enough to be a reason (#160) ------------------------------------------------
+
+
+def at(story_id, **similarities):
+    """A Story with these cosines to the area axes; fewer than 30 are not centred."""
+
+    values = np.zeros(DIMENSIONS)
+    for name, similarity in similarities.items():
+        values[AREAS.index(InterestArea[name])] = similarity
+    values[len(AREAS) + story_id] = np.sqrt(1 - (values**2).sum())
+    return candidate(story_id, vector=tuple(values))
+
+
+def only_reason(story, reader):
+    return run([story], reader).cards[0].reason
+
+
+@pytest.mark.parametrize(("similarity", "reason"), [(0.11, "INTEREST_AREA"), (0.09, "RECENT")])
+def test_a_chosen_area_explains_only_a_story_close_to_it(similarity, reason):
+    assert only_reason(at(1, HEALTH=similarity), CHOSE_HEALTH) == reason
+
+
+def test_a_chosen_area_does_not_explain_a_story_nearer_to_another_area():
+    story = at(1, HEALTH=0.5, WAR_CONFLICT=0.6)
+    assert only_reason(story, CHOSE_HEALTH) is Reason.RECENT
+    (card,) = run([story], ReaderSignals(areas=(HEALTH, WAR))).cards
+    assert (card.reason, card.area) == (Reason.INTEREST_AREA, WAR)
+
+
+@pytest.mark.parametrize(("similarity", "similar"), [(0.16, True), (0.14, False)])
+@pytest.mark.parametrize(
+    ("kind", "weight", "days"),
+    [
+        (ProfileEntryKind.SAVED, STRONG_WEIGHT, 1),
+        # Weight and age lower the score, not the bar.
+        (ProfileEntryKind.DISCUSSED, STRONG_WEIGHT, 80),
+        (ProfileEntryKind.READ, OPEN_WEIGHT, 25),
+    ],
+)
+def test_a_signal_explains_only_stories_similar_to_it(similarity, similar, kind, weight, days):
+    axis = tuple(np.eye(DIMENSIONS)[AREAS.index(HEALTH)])
+    reader = ReaderSignals(
+        stories=(replace(signal(HEALTH, kind=kind, weight=weight, days=days), vector=axis),)
+    )
+    expected = Reason(f"SIMILAR_TO_{kind.value}") if similar else Reason.RECENT
+    assert only_reason(at(1, HEALTH=similarity), reader) is expected
+
+
+def test_a_signal_too_far_neither_scores_nor_hides_one_that_matches():
+    far, close = at(1, HEALTH=0.05, WAR_CONFLICT=0.9), at(2, HEALTH=0.9)
+    axis = tuple(np.eye(DIMENSIONS)[AREAS.index(WAR)])
+    saved = ReaderSignals(stories=(replace(signal(WAR), vector=axis),))
+    both = replace(saved, areas=(HEALTH,))
+    assert only_reason(far, both) is Reason.SIMILAR_TO_SAVED
+    assert scores([far], both, AREA_MATRIX) == pytest.approx(scores([far], saved, AREA_MATRIX))
+    assert only_reason(close, both) is Reason.INTEREST_AREA
+
+
+def test_recent_stories_take_the_places_nothing_is_close_enough_for():
+    stories = [at(1, HEALTH=0.9), *(at(n, HEALTH=0.05, WAR_CONFLICT=0.04) for n in range(2, 13))]
+    ranking = run(stories, CHOSE_HEALTH)
+    assert ranking.personalized
+    assert [card.story_id for card in ranking.cards if card.area is HEALTH] == [1]
+    assert ranking.filled[Place.AFFINITY] == 1
+    assert ranking.shortfalls[Place.AFFINITY] >= 6
+    assert sorted(ids(ranking)) == list(range(1, 13))
+
+
 # --- ranking_key ---------------------------------------------------------------------
 
 

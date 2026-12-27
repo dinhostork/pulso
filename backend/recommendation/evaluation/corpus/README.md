@@ -88,26 +88,27 @@ How to read them:
 Precision at 10 of the rule of #135, next to the baselines. *Affinity* is the
 order of the rule's score before the mix: it shows what the rule believes about
 interest, so it is the column to compare with the single mean vector. *Affinity,
-raw* is the same without subtracting the mean candidate. *Page* is what a reader
+raw* is the same without subtracting the mean candidate and without a minimum
+similarity (#160). *Page* is what a reader
 gets, as the mean of 30 refreshes. Only 6 of its first 10 places are chosen by
 affinity, so it cannot come close to 1.
 
 | Persona | Split | Latest | Random | Single mean | Affinity, raw | Affinity | Page |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `gadget-reader` | calibration | 0.10 | 0.15 | 0.80 | 0.70 | 0.80 | 0.50 |
+| `gadget-reader` | calibration | 0.10 | 0.15 | 0.80 | 0.70 | 0.70 | 0.50 |
 | `ward-and-front` | calibration | 0.40 | 0.30 | 1.00 | 1.00 | 1.00 | 0.70 |
 | `quiet-chooser` | calibration | 0.10 | 0.28 | 0.10 | 1.00 | 1.00 | 0.61 |
-| **Mean** | calibration | 0.20 | 0.24 | 0.63 | 0.90 | 0.93 | 0.61 |
-| `field-naturalist` | held-out | 0.30 | 0.15 | 0.80 | 0.60 | 0.70 | 0.50 |
-| `courts-and-cinema` | held-out | 0.20 | 0.25 | 0.50 | 0.40 | 1.00 | 0.62 |
-| `civic-generalist` | held-out | 0.20 | 0.44 | 1.00 | 1.00 | 1.00 | 0.72 |
-| `war-weary` | held-out | 0.40 | 0.30 | 0.80 | 0.90 | 1.00 | 0.61 |
-| **Mean** | held-out | 0.28 | 0.29 | 0.78 | 0.72 | 0.93 | 0.61 |
+| **Mean** | calibration | 0.20 | 0.24 | 0.63 | 0.90 | 0.90 | 0.61 |
+| `field-naturalist` | held-out | 0.30 | 0.15 | 0.80 | 0.60 | 0.80 | 0.50 |
+| `courts-and-cinema` | held-out | 0.20 | 0.25 | 0.50 | 0.40 | 0.90 | 0.62 |
+| `civic-generalist` | held-out | 0.20 | 0.44 | 1.00 | 0.90 | 1.00 | 0.72 |
+| `war-weary` | held-out | 0.40 | 0.30 | 0.80 | 1.00 | 1.00 | 0.71 |
+| **Mean** | held-out | 0.28 | 0.29 | 0.78 | 0.72 | 0.93 | 0.64 |
 
 - On both splits the affinity order beats the three baselines on average, and
-  centring beats raw similarities. The page beats Latest and random, and no
+  centring beats raw similarities when neither has a minimum. The page beats Latest and random, and no
   persona gets a worse page than Latest.
-- The rule is not better for everyone: `field-naturalist` is served better by a
+- The rule is not better for everyone: `gadget-reader` is served better by a
   single mean vector, 0.80 against 0.70. It has one interest, where one mean is
   enough.
 - The page is less precise than the single mean vector for most personas. That
@@ -131,7 +132,38 @@ discussions, reorders too little to matter here. The personas, held-out ones
 included, were also used to decide that the model must not score recency, so
 they are no longer independent for that.
 
-`test_ranking_quality.py` checks these figures for the rule and for the model.
+## Reasons (#160)
+
+Of the cards that name a signal, how many are about it: the chosen area, or an
+area of the one saved Story. Each area row is a reader who only chose that area.
+The last row adds up 32 readers who each saved one Story of the history.
+
+| Signal | First 20 cards | First 60 cards |
+| --- | --- | --- |
+| `WORLD_POLITICS` | 11 of 11 | 11 of 11 |
+| `WAR_CONFLICT` | 11 of 11 | 11 of 11 |
+| `CRIME_JUSTICE` | 10 of 10 | 10 of 10 |
+| `BUSINESS_ECONOMY` | 8 of 8 | 8 of 8 |
+| `TECHNOLOGY` | 9 of 10 | 9 of 10 |
+| `SCIENCE_ENVIRONMENT` | 8 of 8 | 8 of 8 |
+| `HEALTH` | 11 of 11 | 11 of 11 |
+| `CULTURE_SPORT` | 10 of 10 | 10 of 10 |
+| **All areas** | 78 of 79 | 78 of 79 |
+| One saved Story | 163 of 211 | 163 of 211 |
+
+Before the minimum similarity, at commit `7c5be9a`, all areas had 80 of 96 and
+95 of 267, and one saved Story had 227 of 384 and 343 of 1,111.
+
+- The cost is fewer explained cards, right ones included. In the affinity order
+  `gadget-reader` went from 0.80 to 0.70 and `courts-and-cinema` from 1.00 to
+  0.90, while `field-naturalist` went from 0.70 to 0.80. No page got less
+  precise, and `war-weary` went from 0.61 to 0.71.
+- **These figures are not independent.** The two minimums were chosen on these
+  Stories, held-out personas included, and on 176 real ones.
+- Sharing an area is a rough stand-in for "similar to a Story you saved".
+
+`test_ranking_quality.py` checks the figures of this section and of the previous
+one for the rule and for the model, which are the same.
 
 ## Interest areas
 

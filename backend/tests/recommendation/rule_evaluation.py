@@ -16,21 +16,26 @@ import numpy as np
 
 from recommendation.application.area_vectors import area_vectors
 from recommendation.domain.affinity import affinities
+from recommendation.domain.areas import InterestArea
+from recommendation.domain.profiles import ProfileEntryKind
 from recommendation.domain.ranking import (
     RULE_WEIGHTS,
     KindWeights,
     Ranking,
     RankingParameters,
+    Reason,
     affinity_order,
     affinity_scores,
     rank,
 )
 from recommendation.domain.signals import (
+    STRONG_WEIGHT,
     Candidate,
     ReaderSignals,
+    StorySignal,
 )
 from recommendation.evaluation.personas import reader_signals
-from recommendation.evaluation.ranking_corpus import Persona, RankingCorpus
+from recommendation.evaluation.ranking_corpus import AREAS, Persona, RankingCorpus
 from semantic.local_embeddings import LocalEmbeddingProvider
 from tests.recommendation.ranking_baselines import baseline_precision, precision
 
@@ -38,8 +43,12 @@ NOW = datetime(2026, 12, 24, 12, tzinfo=UTC)
 SEEDS = range(30)
 AREA_MATRIX = area_vectors(LocalEmbeddingProvider.identity.model_key).matrix
 RULE = RankingParameters()
+#: Every similarity counts, so that two orders are compared and not two cuts (#160).
+NO_MINIMUM = replace(RULE, min_area_similarity=-1, min_story_similarity=-1)
 #: The same rule on plain similarities, to confirm that centring helps.
-RAW = replace(RULE, affinity=replace(RULE.affinity, min_centred_candidates=10_000))
+RAW = replace(NO_MINIMUM, affinity=replace(RULE.affinity, min_centred_candidates=10_000))
+#: The first page, and three of them: weak matches used to pile up after the first.
+REASON_LIMITS = (20, 60)
 
 
 class CorpusRanker:
@@ -86,6 +95,46 @@ class CorpusRanker:
         names = [self.names[pool[index].story_id] for index in order]
         return [name for name in names if name not in persona.dismissed]
 
+    def right_reasons(self, reader: ReaderSignals, areas: set[str], limit: int) -> tuple[int, int]:
+        """Of the cards explained by a signal, how many are about one of `areas`; and how many."""
+
+        ranking = rank(
+            self.candidates,
+            reader,
+            areas=AREA_MATRIX,
+            now=NOW,
+            seed=0,
+            limit=limit,
+            weights=self.weights,
+        )
+        explained = [
+            card for card in ranking.cards if card.reason not in (Reason.RECENT, Reason.EXPLORATION)
+        ]
+        stories = [self.corpus.stories[self.names[card.story_id]] for card in explained]
+        return sum(bool(areas & set(story.areas)) for story in stories), len(stories)
+
+    def area_reasons(self, area: str, limit: int) -> tuple[int, int]:
+        """`right_reasons` for a reader who only chose `area`."""
+
+        return self.right_reasons(ReaderSignals(areas=(InterestArea(area),)), {area}, limit)
+
+    def saved_reasons(self, limit: int) -> tuple[int, int]:
+        """`right_reasons` summed over readers who only saved one Story of the history."""
+
+        results = []
+        for story in self.corpus.stories.values():
+            if story.set == "HISTORY":
+                saved = StorySignal(
+                    kind=ProfileEntryKind.SAVED,
+                    story_id=self.ids[story.id],
+                    weight=STRONG_WEIGHT,
+                    evidence_at=NOW - timedelta(days=3),
+                    vector=self.vectors[story.id],
+                )
+                reader = ReaderSignals(stories=(saved,))
+                results.append(self.right_reasons(reader, set(story.areas), limit))
+        return sum(right for right, _ in results), sum(shown for _, shown in results)
+
     def figures(self, persona: Persona) -> dict[str, float]:
         """Precision at 10 of every order, without the Stories already signalled."""
 
@@ -108,6 +157,25 @@ def readme_row(name: str, split: str, figures: dict[str, float]) -> str:
 
 def mean_figures(figures: Sequence[dict[str, float]]) -> dict[str, float]:
     return {key: fmean(item[key] for item in figures) for key in COLUMNS}
+
+
+def reasons_table(ranker: CorpusRanker) -> str:
+    """Right reasons of all explained cards, for each area and for one saved Story."""
+
+    def row(name: str, results: Sequence[tuple[int, int]]) -> str:
+        return f"| {name} | {' | '.join(f'{right} of {shown}' for right, shown in results)} |"
+
+    by_area = {
+        area: [ranker.area_reasons(area, limit) for limit in REASON_LIMITS] for area in AREAS
+    }
+    totals = [tuple(map(sum, zip(*column, strict=True))) for column in zip(*by_area.values())]
+    return "\n".join(
+        [
+            *(row(f"`{area}`", results) for area, results in by_area.items()),
+            row("**All areas**", totals),
+            row("One saved Story", [ranker.saved_reasons(limit) for limit in REASON_LIMITS]),
+        ]
+    )
 
 
 def readme_table(ranker: CorpusRanker) -> str:

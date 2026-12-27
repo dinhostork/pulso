@@ -87,21 +87,21 @@
             }
           },
           {
-            "id": "7000072",
+            "id": "7000066",
             "language": "en",
-            "created_at": "2026-12-26T06:30:00Z",
-            "first_published_at": "2026-12-26T06:30:00Z",
-            "last_published_at": "2026-12-26T06:30:00Z",
+            "created_at": "2026-12-23T12:30:00Z",
+            "first_published_at": "2026-12-23T12:30:00Z",
+            "last_published_at": "2026-12-23T12:30:00Z",
             "content_state": "CURRENT",
             "synthesis_id": "2",
-            "synthesized_at": "2026-12-26T06:30:30Z",
-            "title": "Smart glasses return with a smaller display",
+            "synthesized_at": "2026-12-23T12:30:30Z",
+            "title": "Carmaker tests solid batteries on public roads",
             "elements": [
               {
                 "id": "3",
                 "kind": "TITLE",
                 "position": 0,
-                "text": "Smart glasses return with a smaller display",
+                "text": "Carmaker tests solid batteries on public roads",
                 "article_ids": [
                   "2"
                 ]
@@ -110,7 +110,7 @@
                 "id": "4",
                 "kind": "SUMMARY",
                 "position": 0,
-                "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
+                "text": "Twenty vehicles will drive for a year with the new cells. Engineers want to know how they behave in the cold.",
                 "article_ids": [
                   "2"
                 ]
@@ -179,21 +179,21 @@
             }
           },
           {
-            "id": "7000066",
+            "id": "7000072",
             "language": "en",
-            "created_at": "2026-12-23T12:30:00Z",
-            "first_published_at": "2026-12-23T12:30:00Z",
-            "last_published_at": "2026-12-23T12:30:00Z",
+            "created_at": "2026-12-26T06:30:00Z",
+            "first_published_at": "2026-12-26T06:30:00Z",
+            "last_published_at": "2026-12-26T06:30:00Z",
             "content_state": "CURRENT",
             "synthesis_id": "4",
-            "synthesized_at": "2026-12-23T12:30:30Z",
-            "title": "Carmaker tests solid batteries on public roads",
+            "synthesized_at": "2026-12-26T06:30:30Z",
+            "title": "Smart glasses return with a smaller display",
             "elements": [
               {
                 "id": "7",
                 "kind": "TITLE",
                 "position": 0,
-                "text": "Carmaker tests solid batteries on public roads",
+                "text": "Smart glasses return with a smaller display",
                 "article_ids": [
                   "4"
                 ]
@@ -202,7 +202,7 @@
                 "id": "8",
                 "kind": "SUMMARY",
                 "position": 0,
-                "text": "Twenty vehicles will drive for a year with the new cells. Engineers want to know how they behave in the cold.",
+                "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
                 "article_ids": [
                   "4"
                 ]
@@ -508,21 +508,21 @@
             }
           },
           {
-            "id": "7000095",
+            "id": "7000099",
             "language": "en",
-            "created_at": "2026-12-24T09:30:00Z",
-            "first_published_at": "2026-12-24T09:30:00Z",
-            "last_published_at": "2026-12-24T09:30:00Z",
+            "created_at": "2026-12-22T15:30:00Z",
+            "first_published_at": "2026-12-22T15:30:00Z",
+            "last_published_at": "2026-12-22T15:30:00Z",
             "content_state": "CURRENT",
             "synthesis_id": "11",
-            "synthesized_at": "2026-12-24T09:30:30Z",
-            "title": "Malaria vaccine protects most children in a large trial",
+            "synthesized_at": "2026-12-22T15:30:30Z",
+            "title": "Measles outbreak closes three schools",
             "elements": [
               {
                 "id": "21",
                 "kind": "TITLE",
                 "position": 0,
-                "text": "Malaria vaccine protects most children in a large trial",
+                "text": "Measles outbreak closes three schools",
                 "article_ids": [
                   "11"
                 ]
@@ -531,7 +531,7 @@
                 "id": "22",
                 "kind": "SUMMARY",
                 "position": 0,
-                "text": "Three doses prevented severe illness in eight of ten children. Health ministries will review the data.",
+                "text": "Nurses are checking vaccination records of every pupil. Parents should watch for fever and a rash.",
                 "article_ids": [
                   "11"
                 ]
@@ -554,21 +554,21 @@
             }
           },
           {
-            "id": "7000067",
+            "id": "7000091",
             "language": "en",
-            "created_at": "2026-12-22T09:30:00Z",
-            "first_published_at": "2026-12-22T09:30:00Z",
-            "last_published_at": "2026-12-22T09:30:00Z",
+            "created_at": "2026-12-02T12:00:00Z",
+            "first_published_at": "2026-12-02T12:00:00Z",
+            "last_published_at": "2026-12-02T12:00:00Z",
             "content_state": "CURRENT",
             "synthesis_id": "12",
-            "synthesized_at": "2026-12-22T09:30:30Z",
-            "title": "Language model runs offline on an ordinary laptop",
+            "synthesized_at": "2026-12-02T12:00:30Z",
+            "title": "Flu season starts early and fills waiting rooms",
             "elements": [
               {
                 "id": "23",
                 "kind": "TITLE",
                 "position": 0,
-                "text": "Language model runs offline on an ordinary laptop",
+                "text": "Flu season starts early and fills waiting rooms",
                 "article_ids": [
                   "12"
                 ]
@@ -577,7 +577,7 @@
                 "id": "24",
                 "kind": "SUMMARY",
                 "position": 0,
-                "text": "The team compressed the model without losing much accuracy. It can summarize documents with no connection.",
+                "text": "Clinics reported twice as many cases as in the same week last year. Doctors advise older people to get vaccinated now.",
                 "article_ids": [
                   "12"
                 ]
@@ -596,7 +596,7 @@
             },
             "recommendation": {
               "reason": "INTEREST_AREA",
-              "area": "TECHNOLOGY"
+              "area": "HEALTH"
             }
           },
           {
@@ -646,21 +646,21 @@
             }
           },
           {
-            "id": "7000099",
+            "id": "7000095",
             "language": "en",
-            "created_at": "2026-12-22T15:30:00Z",
-            "first_published_at": "2026-12-22T15:30:00Z",
-            "last_published_at": "2026-12-22T15:30:00Z",
+            "created_at": "2026-12-24T09:30:00Z",
+            "first_published_at": "2026-12-24T09:30:00Z",
+            "last_published_at": "2026-12-24T09:30:00Z",
             "content_state": "CURRENT",
             "synthesis_id": "14",
-            "synthesized_at": "2026-12-22T15:30:30Z",
-            "title": "Measles outbreak closes three schools",
+            "synthesized_at": "2026-12-24T09:30:30Z",
+            "title": "Malaria vaccine protects most children in a large trial",
             "elements": [
               {
                 "id": "27",
                 "kind": "TITLE",
                 "position": 0,
-                "text": "Measles outbreak closes three schools",
+                "text": "Malaria vaccine protects most children in a large trial",
                 "article_ids": [
                   "14"
                 ]
@@ -669,7 +669,7 @@
                 "id": "28",
                 "kind": "SUMMARY",
                 "position": 0,
-                "text": "Nurses are checking vaccination records of every pupil. Parents should watch for fever and a rash.",
+                "text": "Three doses prevented severe illness in eight of ten children. Health ministries will review the data.",
                 "article_ids": [
                   "14"
                 ]
@@ -797,21 +797,21 @@
       "personalized": true,
       "results": [
         {
-          "id": "7000072",
+          "id": "7000066",
           "language": "en",
-          "created_at": "2026-12-26T06:30:00Z",
-          "first_published_at": "2026-12-26T06:30:00Z",
-          "last_published_at": "2026-12-26T06:30:00Z",
+          "created_at": "2026-12-23T12:30:00Z",
+          "first_published_at": "2026-12-23T12:30:00Z",
+          "last_published_at": "2026-12-23T12:30:00Z",
           "content_state": "CURRENT",
           "synthesis_id": "2",
-          "synthesized_at": "2026-12-26T06:30:30Z",
-          "title": "Smart glasses return with a smaller display",
+          "synthesized_at": "2026-12-23T12:30:30Z",
+          "title": "Carmaker tests solid batteries on public roads",
           "elements": [
             {
               "id": "3",
               "kind": "TITLE",
               "position": 0,
-              "text": "Smart glasses return with a smaller display",
+              "text": "Carmaker tests solid batteries on public roads",
               "article_ids": [
                 "2"
               ]
@@ -820,7 +820,7 @@
               "id": "4",
               "kind": "SUMMARY",
               "position": 0,
-              "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
+              "text": "Twenty vehicles will drive for a year with the new cells. Engineers want to know how they behave in the cold.",
               "article_ids": [
                 "2"
               ]
@@ -843,21 +843,21 @@
           }
         },
         {
-          "id": "7000066",
+          "id": "7000072",
           "language": "en",
-          "created_at": "2026-12-23T12:30:00Z",
-          "first_published_at": "2026-12-23T12:30:00Z",
-          "last_published_at": "2026-12-23T12:30:00Z",
+          "created_at": "2026-12-26T06:30:00Z",
+          "first_published_at": "2026-12-26T06:30:00Z",
+          "last_published_at": "2026-12-26T06:30:00Z",
           "content_state": "CURRENT",
           "synthesis_id": "4",
-          "synthesized_at": "2026-12-23T12:30:30Z",
-          "title": "Carmaker tests solid batteries on public roads",
+          "synthesized_at": "2026-12-26T06:30:30Z",
+          "title": "Smart glasses return with a smaller display",
           "elements": [
             {
               "id": "7",
               "kind": "TITLE",
               "position": 0,
-              "text": "Carmaker tests solid batteries on public roads",
+              "text": "Smart glasses return with a smaller display",
               "article_ids": [
                 "4"
               ]
@@ -866,7 +866,7 @@
               "id": "8",
               "kind": "SUMMARY",
               "position": 0,
-              "text": "Twenty vehicles will drive for a year with the new cells. Engineers want to know how they behave in the cold.",
+              "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
               "article_ids": [
                 "4"
               ]
@@ -935,32 +935,32 @@
           }
         },
         {
-          "id": "7000074",
+          "id": "7000071",
           "language": "en",
-          "created_at": "2026-12-24T14:00:00Z",
-          "first_published_at": "2026-12-24T14:00:00Z",
-          "last_published_at": "2026-12-24T14:00:00Z",
+          "created_at": "2026-12-25T11:00:00Z",
+          "first_published_at": "2026-12-25T11:00:00Z",
+          "last_published_at": "2026-12-25T11:00:00Z",
           "content_state": "CURRENT",
-          "synthesis_id": "6",
-          "synthesized_at": "2026-12-24T14:00:30Z",
-          "title": "Laboratory halves the error rate of a quantum computer",
+          "synthesis_id": "7",
+          "synthesized_at": "2026-12-25T11:00:30Z",
+          "title": "Popular programming language gets a faster compiler",
           "elements": [
             {
-              "id": "11",
+              "id": "13",
               "kind": "TITLE",
               "position": 0,
-              "text": "Laboratory halves the error rate of a quantum computer",
+              "text": "Popular programming language gets a faster compiler",
               "article_ids": [
-                "6"
+                "7"
               ]
             },
             {
-              "id": "12",
+              "id": "14",
               "kind": "SUMMARY",
               "position": 0,
-              "text": "The method spreads each unit of information over many circuits. Useful calculations remain years away.",
+              "text": "The release halves the build time of large projects. Older code runs without changes.",
               "article_ids": [
-                "6"
+                "7"
               ]
             }
           ],
@@ -1027,21 +1027,67 @@
           }
         },
         {
-          "id": "7000095",
+          "id": "7000074",
           "language": "en",
-          "created_at": "2026-12-24T09:30:00Z",
-          "first_published_at": "2026-12-24T09:30:00Z",
-          "last_published_at": "2026-12-24T09:30:00Z",
+          "created_at": "2026-12-24T14:00:00Z",
+          "first_published_at": "2026-12-24T14:00:00Z",
+          "last_published_at": "2026-12-24T14:00:00Z",
+          "content_state": "CURRENT",
+          "synthesis_id": "6",
+          "synthesized_at": "2026-12-24T14:00:30Z",
+          "title": "Laboratory halves the error rate of a quantum computer",
+          "elements": [
+            {
+              "id": "11",
+              "kind": "TITLE",
+              "position": 0,
+              "text": "Laboratory halves the error rate of a quantum computer",
+              "article_ids": [
+                "6"
+              ]
+            },
+            {
+              "id": "12",
+              "kind": "SUMMARY",
+              "position": 0,
+              "text": "The method spreads each unit of information over many circuits. Useful calculations remain years away.",
+              "article_ids": [
+                "6"
+              ]
+            }
+          ],
+          "topics": [
+            {
+              "slug": "public-policy",
+              "label": "Public Policy"
+            }
+          ],
+          "article_count": 1,
+          "source_count": 1,
+          "viewer": {
+            "bookmarked": false
+          },
+          "recommendation": {
+            "reason": "INTEREST_AREA",
+            "area": "TECHNOLOGY"
+          }
+        },
+        {
+          "id": "7000099",
+          "language": "en",
+          "created_at": "2026-12-22T15:30:00Z",
+          "first_published_at": "2026-12-22T15:30:00Z",
+          "last_published_at": "2026-12-22T15:30:00Z",
           "content_state": "CURRENT",
           "synthesis_id": "11",
-          "synthesized_at": "2026-12-24T09:30:30Z",
-          "title": "Malaria vaccine protects most children in a large trial",
+          "synthesized_at": "2026-12-22T15:30:30Z",
+          "title": "Measles outbreak closes three schools",
           "elements": [
             {
               "id": "21",
               "kind": "TITLE",
               "position": 0,
-              "text": "Malaria vaccine protects most children in a large trial",
+              "text": "Measles outbreak closes three schools",
               "article_ids": [
                 "11"
               ]
@@ -1050,7 +1096,7 @@
               "id": "22",
               "kind": "SUMMARY",
               "position": 0,
-              "text": "Three doses prevented severe illness in eight of ten children. Health ministries will review the data.",
+              "text": "Nurses are checking vaccination records of every pupil. Parents should watch for fever and a rash.",
               "article_ids": [
                 "11"
               ]
@@ -1070,52 +1116,6 @@
           "recommendation": {
             "reason": "INTEREST_AREA",
             "area": "HEALTH"
-          }
-        },
-        {
-          "id": "7000071",
-          "language": "en",
-          "created_at": "2026-12-25T11:00:00Z",
-          "first_published_at": "2026-12-25T11:00:00Z",
-          "last_published_at": "2026-12-25T11:00:00Z",
-          "content_state": "CURRENT",
-          "synthesis_id": "7",
-          "synthesized_at": "2026-12-25T11:00:30Z",
-          "title": "Popular programming language gets a faster compiler",
-          "elements": [
-            {
-              "id": "13",
-              "kind": "TITLE",
-              "position": 0,
-              "text": "Popular programming language gets a faster compiler",
-              "article_ids": [
-                "7"
-              ]
-            },
-            {
-              "id": "14",
-              "kind": "SUMMARY",
-              "position": 0,
-              "text": "The release halves the build time of large projects. Older code runs without changes.",
-              "article_ids": [
-                "7"
-              ]
-            }
-          ],
-          "topics": [
-            {
-              "slug": "public-policy",
-              "label": "Public Policy"
-            }
-          ],
-          "article_count": 1,
-          "source_count": 1,
-          "viewer": {
-            "bookmarked": false
-          },
-          "recommendation": {
-            "reason": "INTEREST_AREA",
-            "area": "TECHNOLOGY"
           }
         },
         {
@@ -1343,26 +1343,26 @@
             "first_published_at": "2026-12-26T06:30:00Z",
             "last_published_at": "2026-12-26T06:30:00Z",
             "content_state": "CURRENT",
-            "synthesis_id": "2",
+            "synthesis_id": "4",
             "synthesized_at": "2026-12-26T06:30:30Z",
             "title": "Smart glasses return with a smaller display",
             "elements": [
               {
-                "id": "3",
+                "id": "7",
                 "kind": "TITLE",
                 "position": 0,
                 "text": "Smart glasses return with a smaller display",
                 "article_ids": [
-                  "2"
+                  "4"
                 ]
               },
               {
-                "id": "4",
+                "id": "8",
                 "kind": "SUMMARY",
                 "position": 0,
                 "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
                 "article_ids": [
-                  "2"
+                  "4"
                 ]
               }
             ],
@@ -1714,26 +1714,26 @@
             "first_published_at": "2026-12-26T06:30:00Z",
             "last_published_at": "2026-12-26T06:30:00Z",
             "content_state": "CURRENT",
-            "synthesis_id": "2",
+            "synthesis_id": "4",
             "synthesized_at": "2026-12-26T06:30:30Z",
             "title": "Smart glasses return with a smaller display",
             "elements": [
               {
-                "id": "3",
+                "id": "7",
                 "kind": "TITLE",
                 "position": 0,
                 "text": "Smart glasses return with a smaller display",
                 "article_ids": [
-                  "2"
+                  "4"
                 ]
               },
               {
-                "id": "4",
+                "id": "8",
                 "kind": "SUMMARY",
                 "position": 0,
                 "text": "The new model shows directions and messages at the edge of the lens. It lasts a full day on one charge.",
                 "article_ids": [
-                  "2"
+                  "4"
                 ]
               }
             ],

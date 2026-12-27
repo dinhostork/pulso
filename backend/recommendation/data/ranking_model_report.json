@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "ranking_key": "model-v1:189c0cd349eb0e20",
+  "ranking_key": "model-v1:7d230506648261b4",
   "measures": [
     "similar_age_auc",
     "auc",

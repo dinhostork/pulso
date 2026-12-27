@@ -6,7 +6,9 @@ the order used when the model cannot be. The model (#139) differs in the
 `KindWeights` of the affinity score and in nothing else.
 
 Each block of 20 has 12 affinity, 4 recent and 4 exploration places at fixed
-positions. Every card gets the reason of the group it was taken from.
+positions. Every card gets the reason of the group it was taken from. A Story
+that is not close enough to any signal takes no affinity place (#160); a recent
+one does.
 """
 
 import hashlib
@@ -63,6 +65,10 @@ _FALLBACKS = {
 @dataclass(frozen=True)
 class RankingParameters:
     affinity: AffinityParameters = AffinityParameters()
+    #: Below these similarities a signal neither scores nor explains a Story. A
+    #: chosen area must also be the area nearest to the Story.
+    min_area_similarity: float = 0.10
+    min_story_similarity: float = 0.15
     recency_half_life_hours: float = 48
     #: The most a similar dismissed Story can take from a score.
     dismissal_penalty: float = 0.3
@@ -133,16 +139,31 @@ def ranking_key(
     return f"{RULE_VERSION if weights is None else MODEL_VERSION}:{digest}"
 
 
+def matching(found: Affinities, parameters: RankingParameters) -> np.ndarray:
+    """`by_kind` with a zero wherever the signal is too far to be a reason for the Story."""
+
+    area = KINDS.index(ProfileEntryKind.AREA)
+    close = found.closest >= parameters.min_story_similarity
+    close[:, area] = (found.closest[:, area] >= parameters.min_area_similarity) & np.array(
+        [
+            chosen is not None and chosen is nearest
+            for chosen, nearest in zip(found.chosen_area, found.nearest_area, strict=True)
+        ],
+        dtype=bool,
+    )
+    return np.where(close, np.clip(found.by_kind, 0, None), 0)
+
+
 def affinity_scores(
     found: Affinities, parameters: RankingParameters, weights: KindWeights = RULE_WEIGHTS
 ) -> np.ndarray:
-    """The weighted sum of the positive affinities, less a penalty near dismissed Stories.
+    """The weighted sum of the affinities that match, less a penalty near dismissed Stories.
 
     Two kinds that agree count more than one. A negative affinity to one kind
     never cancels another: a reader may have unrelated interests.
     """
 
-    return np.clip(found.by_kind, 0, None) @ weights.by_kind() - penalties(found, parameters)
+    return matching(found, parameters) @ weights.by_kind() - penalties(found, parameters)
 
 
 def penalties(found: Affinities, parameters: RankingParameters) -> np.ndarray:
@@ -259,19 +280,22 @@ def _exploration(found: Affinities, reader: ReaderSignals, repeated, seed) -> li
 
 
 def _card(
-    candidate: Candidate, index: int, group: Place, found: Affinities, weights: KindWeights
+    candidate: Candidate, group: Place, matched: np.ndarray, area: InterestArea | None
 ) -> RankedCard:
+    """`matched` is the Story's weighted affinity to each kind, `area` its closest chosen area."""
+
     if group is Place.RECENT:
         return RankedCard(candidate.story_id, Reason.RECENT)
     if group is Place.EXPLORATION:
         return RankedCard(candidate.story_id, Reason.EXPLORATION)
-    kind = KINDS[int((found.by_kind[index] * weights.by_kind()).argmax())]
-    area = found.chosen_area[index] if kind is ProfileEntryKind.AREA else None
-    return RankedCard(candidate.story_id, _KIND_REASONS[kind], area)
+    kind = KINDS[int(matched.argmax())]
+    return RankedCard(
+        candidate.story_id, _KIND_REASONS[kind], area if kind is ProfileEntryKind.AREA else None
+    )
 
 
 def affinity_order(scores: np.ndarray, repeated: np.ndarray) -> list[int]:
-    """Candidates by score, best first; ties keep Latest order. Only real affinity takes part."""
+    """Candidates by score, best first; ties keep Latest order. Only a match takes part."""
 
     order = np.argsort(-scores, kind="stable")
     return [int(index) for index in order if scores[index] > 0 and not repeated[index]]
@@ -325,8 +349,12 @@ def rank(
     visible = set(shown)
     groups = {place: [i for i in order if i in visible] for place, order in groups.items()}
     order, shortfalls = _Mix(pool, found, groups, parameters).fill(min(limit, len(shown)))
+    matched = matching(found, parameters) * weights.by_kind()
     return Ranking(
-        cards=tuple(_card(pool[index], index, group, found, weights) for index, group in order),
+        cards=tuple(
+            _card(pool[index], group, matched[index], found.chosen_area[index])
+            for index, group in order
+        ),
         personalized=True,
         filled=dict(Counter(group for _, group in order)),
         shortfalls=dict(shortfalls),
