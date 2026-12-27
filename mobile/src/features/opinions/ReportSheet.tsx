@@ -146,7 +146,7 @@ export function ReportSheet({
                     }}
                     style={[
                       styles.option,
-                      { borderColor: reason === value ? colors.accent : colors.border },
+                      { borderColor: reason === value ? colors.brandPrimary : colors.borderStrong },
                     ]}
                   >
                     <AppText>
@@ -183,11 +183,11 @@ export function ReportSheet({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  options: { gap: spacing.xs },
+  options: { gap: spacing[4] },
   option: {
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing[8],
     borderWidth: 1,
     borderRadius: radius.md,
   },

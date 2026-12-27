@@ -12,7 +12,7 @@ export function AccountActions() {
   return (
     <View style={styles.container}>
       {state.status === "authenticated" ? (
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           Signed in as {state.account.username}
         </AppText>
       ) : null}
@@ -22,5 +22,5 @@ export function AccountActions() {
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
+  container: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing[8] },
 });

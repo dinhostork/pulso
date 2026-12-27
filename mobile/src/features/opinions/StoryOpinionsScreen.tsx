@@ -59,17 +59,16 @@ function PositionFilters({
               styles.chip,
               {
                 borderColor:
-                  focused === filter.label
-                    ? colors.focus
-                    : selected
-                      ? colors.accent
-                      : colors.border,
+                  focused === filter.label || selected ? colors.brandPrimary : colors.borderStrong,
               },
-              selected && { backgroundColor: colors.accent },
+              selected && { backgroundColor: colors.brandPrimary },
               pressed && styles.pressed,
             ]}
           >
-            <AppText variant="label" style={selected ? { color: colors.onAccent } : undefined}>
+            <AppText
+              variant="label"
+              style={selected ? { color: colors.brandOnPrimary } : undefined}
+            >
               {filter.label}
             </AppText>
           </Pressable>
@@ -92,10 +91,10 @@ function ParticipationBanner({
   if (opinion?.state === "REMOVED") {
     const reason = "moderation" in opinion ? opinion.moderation.reason : null;
     return (
-      <View style={[styles.banner, { borderColor: colors.border }]}>
+      <View style={[styles.banner, { borderColor: colors.borderSubtle }]}>
         <AppText variant="label">Your Opinion was removed.</AppText>
         {reason ? <AppText>Reason: {reason.replace(/_/g, " ")}</AppText> : null}
-        <AppText tone="muted">Delete to post again.</AppText>
+        <AppText tone="secondary">Delete to post again.</AppText>
         {onCompose ? (
           <Button label="Manage Opinion" onPress={onCompose} variant="secondary" />
         ) : null}
@@ -104,7 +103,7 @@ function ParticipationBanner({
   }
   if (opinion?.state === "PUBLISHED") {
     return (
-      <View style={[styles.banner, { borderColor: colors.border }]}>
+      <View style={[styles.banner, { borderColor: colors.borderSubtle }]}>
         <AppText variant="label">Your Opinion · {POSITION_LABELS[opinion.position]}</AppText>
         {onCompose ? <Button label="Edit" onPress={onCompose} variant="secondary" /> : null}
       </View>
@@ -179,7 +178,7 @@ function DiscussionPanel({
     ) : pageStatus === "idle" ? (
       <Button label="Load more Opinions" onPress={() => data.loadMore()} variant="secondary" />
     ) : data.items.length ? (
-      <AppText tone="muted">You’ve reached the end of the Opinions.</AppText>
+      <AppText tone="secondary">You’ve reached the end of the Opinions.</AppText>
     ) : null;
   return (
     <Screen edges={[...EDGES]} scroll={false}>
@@ -215,8 +214,8 @@ function DiscussionPanel({
         ListFooterComponent={footer ? <View style={styles.listEdge}>{footer}</View> : null}
         refreshing={data.refreshing}
         onRefresh={() => void reload()}
-        progressViewOffset={spacing.md}
-        style={[styles.fill, { backgroundColor: colors.background }]}
+        progressViewOffset={spacing[16]}
+        style={[styles.fill, { backgroundColor: colors.bgCanvas }]}
       />
     </Screen>
   );
@@ -236,8 +235,8 @@ function Discussion({
   const participation = useStoryParticipation(accountId, storyId);
   const header = (
     <View style={styles.header}>
-      <AppText variant="title">Opinions from Pulso users</AppText>
-      <AppText tone="muted">
+      <AppText variant="screenTitle">Opinions from Pulso users</AppText>
+      <AppText tone="secondary">
         These are people&apos;s views, not facts about the Story. Newest first.
       </AppText>
       <ParticipationBanner
@@ -283,17 +282,17 @@ export function StoryOpinionsScreen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  header: { gap: spacing.sm },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  header: { gap: spacing[8] },
+  filters: { flexDirection: "row", flexWrap: "wrap", gap: spacing[8] },
   chip: {
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing[8],
     borderRadius: radius.md,
     borderWidth: 2,
     justifyContent: "center",
   },
   pressed: { opacity: 0.7 },
-  banner: { gap: spacing.xs, padding: spacing.sm, borderWidth: 1, borderRadius: radius.md },
-  listEdge: { paddingVertical: spacing.sm, gap: spacing.sm },
-  separator: { height: spacing.sm },
+  banner: { gap: spacing[4], padding: spacing[8], borderWidth: 1, borderRadius: radius.md },
+  listEdge: { paddingVertical: spacing[8], gap: spacing[8] },
+  separator: { height: spacing[8] },
 });

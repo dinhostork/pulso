@@ -51,21 +51,21 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         stretch ? styles.stretch : styles.hug,
-        variant === "primary" && { backgroundColor: colors.accent },
-        variant === "secondary" && { borderColor: colors.border, borderWidth: 1 },
+        variant === "primary" && { backgroundColor: colors.brandPrimary },
+        variant === "secondary" && { borderColor: colors.borderStrong, borderWidth: 1 },
         pressed && styles.pressed,
         inactive && styles.inactive,
-        focused && { borderColor: colors.focus, borderWidth: 2 },
+        focused && { borderColor: colors.brandPrimary, borderWidth: 2 },
       ]}
       testID={testID}
     >
       <AppText
         style={[
           styles.label,
-          variant === "primary" && { color: colors.onAccent },
+          variant === "primary" && { color: colors.brandOnPrimary },
           variant === "link" && styles.link,
         ]}
-        tone="accent"
+        tone="brand"
         variant="label"
       >
         {label}
@@ -80,8 +80,8 @@ const styles = StyleSheet.create({
     minWidth: MIN_TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing[16],
+    paddingVertical: spacing[8],
     borderRadius: radius.md,
   },
   hug: { alignSelf: "flex-start" },

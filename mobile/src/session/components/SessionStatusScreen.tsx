@@ -15,7 +15,7 @@ const RESTORE_MESSAGES: Partial<Record<SessionErrorCode, string>> = {
 function StatusFrame({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   return (
-    <SafeAreaView style={{ flex: 1, padding: spacing.lg, backgroundColor: colors.background }}>
+    <SafeAreaView style={{ flex: 1, padding: spacing[24], backgroundColor: colors.bgCanvas }}>
       {children}
     </SafeAreaView>
   );

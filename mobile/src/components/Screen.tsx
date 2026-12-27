@@ -30,7 +30,7 @@ export function Screen({
     title || headerAction ? (
       <View style={styles.header} testID="screen-header">
         {title ? (
-          <AppText style={styles.title} variant="title">
+          <AppText style={styles.title} variant="screenTitle">
             {title}
           </AppText>
         ) : null}
@@ -38,7 +38,7 @@ export function Screen({
       </View>
     ) : null;
   return (
-    <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.bgCanvas }]}>
       {scroll ? (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -60,13 +60,13 @@ export function Screen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { flexGrow: 1, gap: spacing.md, padding: spacing.md },
+  content: { flexGrow: 1, gap: spacing[16], padding: spacing[16] },
   header: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: spacing.sm,
+    gap: spacing[8],
   },
   title: { flexShrink: 1 },
 });

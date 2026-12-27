@@ -13,6 +13,7 @@ import type {
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
+import { SectionHeading } from "@/components/SectionHeading";
 import { ErrorState, LoadingState } from "@/components/StatusState";
 import { OpinionCard } from "@/features/opinions/OpinionCard";
 import { useStoryParticipation } from "@/features/opinions/useStoryOpinions";
@@ -77,7 +78,7 @@ function Distribution({ pulse }: { pulse: Pulse }) {
   const showPercent = (entry: PulseEntry) => pulse.percentages_shown && entry.percent !== null;
   return (
     <View style={styles.section}>
-      <AppText variant="heading">Distribution</AppText>
+      <SectionHeading>Distribution</SectionHeading>
       <AppText testID="pulse-participants">
         {plural(pulse.participant_count, "participant", "participants")}
       </AppText>
@@ -99,11 +100,11 @@ function Distribution({ pulse }: { pulse: Pulse }) {
               </AppText>
             </View>
             {showPercent(entry) ? (
-              <View style={[styles.track, { backgroundColor: colors.border }]}>
+              <View style={[styles.track, { backgroundColor: colors.borderSubtle }]}>
                 <View
                   style={[
                     styles.bar,
-                    { backgroundColor: colors.accent, width: `${entry.percent ?? 0}%` },
+                    { backgroundColor: colors.brandPrimary, width: `${entry.percent ?? 0}%` },
                   ]}
                 />
               </View>
@@ -111,8 +112,8 @@ function Distribution({ pulse }: { pulse: Pulse }) {
           </View>
         ))}
       </View>
-      {pulse.percentages_shown ? null : <AppText tone="muted">{SMALL_SAMPLE_NOTE}</AppText>}
-      <AppText tone="muted" variant="caption">
+      {pulse.percentages_shown ? null : <AppText tone="secondary">{SMALL_SAMPLE_NOTE}</AppText>}
+      <AppText tone="secondary" variant="caption">
         {PULSE_DISCLOSURE}
       </AppText>
     </View>
@@ -120,22 +121,22 @@ function Distribution({ pulse }: { pulse: Pulse }) {
 }
 
 function PerspectiveRow({ item, mine }: { item: PerspectiveSummary; mine: boolean }) {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
   const terms = item.label_terms;
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }]}
       testID={`perspective-${item.id}`}
     >
       <View accessible accessibilityLabel={termsLabel(terms)} style={styles.terms}>
         <AppText variant="label">{termsText(terms)}</AppText>
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           {SYSTEM_LABEL}
         </AppText>
       </View>
       <AppText>{plural(item.member_count, "Opinion", "Opinions")}</AppText>
       {item.representative ? <OpinionCard opinion={item.representative} variant="quote" /> : null}
-      {item.has_counterpoint ? <AppText tone="muted">Has a counterpoint</AppText> : null}
+      {item.has_counterpoint ? <AppText tone="secondary">Has a counterpoint</AppText> : null}
       {mine ? <AppText variant="label">{OWN_MEMBERSHIP}</AppText> : null}
       <Link
         href={perspectiveHref(item.id)}
@@ -143,7 +144,7 @@ function PerspectiveRow({ item, mine }: { item: PerspectiveSummary; mine: boolea
         accessibilityLabel={
           terms.length ? `Open Perspective: ${terms.join(", ")}` : "Open Perspective"
         }
-        style={[styles.link, { color: colors.accent }]}
+        style={[styles.link, typography.label, { color: colors.brandPrimary }]}
       >
         Open Perspective
       </Link>
@@ -160,16 +161,18 @@ function PositionPerspectives({
   group: PulsePositionGroup;
   viewerPerspective: string | null;
 }) {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
   const name = PULSE_POSITION_LABELS[group.position];
   if (group.items.length === 0 && group.unassigned_count === 0) return null;
   return (
     <View style={styles.section} testID={`pulse-position-${group.position}`}>
-      <AppText variant="heading">{name}</AppText>
+      <AppText accessibilityRole="header" variant="label">
+        {name}
+      </AppText>
       {group.items.map((item) => (
         <PerspectiveRow key={item.id} item={item} mine={item.id === viewerPerspective} />
       ))}
-      {group.more_count > 0 ? <AppText tone="muted">+{group.more_count} more</AppText> : null}
+      {group.more_count > 0 ? <AppText tone="secondary">+{group.more_count} more</AppText> : null}
       {group.unassigned_count > 0 ? (
         <View style={styles.unassigned}>
           <AppText>
@@ -178,7 +181,7 @@ function PositionPerspectives({
           <Link
             href={storyOpinionsHref(storyId, group.position)}
             accessibilityRole="link"
-            style={[styles.link, { color: colors.accent }]}
+            style={[styles.link, typography.label, { color: colors.brandPrimary }]}
           >
             {`See all ${name} Opinions`}
           </Link>
@@ -194,16 +197,16 @@ function Perspectives({ pulse }: { pulse: Pulse }) {
   const none = by_position.every((group) => group.items.length === 0);
   return (
     <View style={styles.section}>
-      <AppText variant="heading">Perspectives</AppText>
+      <SectionHeading>Perspectives</SectionHeading>
       {state === "UPDATING" ? (
         <View
           accessibilityLiveRegion="polite"
-          style={[styles.banner, { borderColor: colors.border }]}
+          style={[styles.banner, { borderColor: colors.borderSubtle }]}
         >
           <AppText>{UPDATING_PERSPECTIVES}</AppText>
         </View>
       ) : null}
-      {none ? <AppText tone="muted">{NO_PERSPECTIVES}</AppText> : null}
+      {none ? <AppText tone="secondary">{NO_PERSPECTIVES}</AppText> : null}
       {by_position.map((group) => (
         <PositionPerspectives
           key={group.position}
@@ -265,10 +268,10 @@ function PulseContent({ accountId, storyId }: { accountId: string; storyId: stri
       <ScrollView
         testID="pulse-scroll"
         contentContainerStyle={styles.content}
-        style={[styles.fill, { backgroundColor: colors.background }]}
+        style={[styles.fill, { backgroundColor: colors.bgCanvas }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}
       >
-        <AppText variant="title">The Pulse</AppText>
+        <AppText variant="screenTitle">The Pulse</AppText>
         {query.isRefetchError ? (
           <ErrorState
             message="Could not refresh the Pulse. The earlier figures are still shown."
@@ -294,26 +297,26 @@ export function PulseScreen({ storyIdParam }: { storyIdParam: unknown }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { flexGrow: 1, gap: spacing.md, padding: spacing.md },
-  section: { gap: spacing.sm },
-  rows: { gap: spacing.sm },
-  row: { gap: spacing.xs },
+  content: { flexGrow: 1, gap: spacing[16], padding: spacing[16] },
+  section: { gap: spacing[8] },
+  rows: { gap: spacing[8] },
+  row: { gap: spacing[4] },
   rowText: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    gap: spacing.sm,
+    gap: spacing[8],
   },
   rowLabel: { flexShrink: 1 },
   track: { height: 8, borderRadius: radius.sm, overflow: "hidden" },
   bar: { height: 8 },
-  card: { padding: spacing.md, borderWidth: 1, borderRadius: radius.md, gap: spacing.sm },
-  terms: { gap: spacing.xs },
-  banner: { padding: spacing.sm, borderWidth: 1, borderRadius: radius.md },
+  card: { padding: spacing[16], borderWidth: 1, borderRadius: radius.md, gap: spacing[8] },
+  terms: { gap: spacing[4] },
+  banner: { padding: spacing[8], borderWidth: 1, borderRadius: radius.md },
   unassigned: { flexDirection: "row", flexWrap: "wrap", alignItems: "center" },
   link: {
     minHeight: MIN_TOUCH_TARGET,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing[8],
     textDecorationLine: "underline",
   },
 });

@@ -44,7 +44,7 @@ export const StoryCard = memo(function StoryCard({
   const topics = story.topics.map((topic) => topic.label).join(" · ");
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }]}
       testID={`${testIDPrefix}-card-${story.id}`}
     >
       <Pressable
@@ -56,35 +56,35 @@ export const StoryCard = memo(function StoryCard({
         style={({ pressed }) => [
           styles.body,
           pressed && styles.pressed,
-          focused && { borderColor: colors.focus, borderWidth: 2 },
+          focused && { borderColor: colors.brandPrimary, borderWidth: 2 },
         ]}
         testID={`${testIDPrefix}-open-${story.id}`}
       >
         {reason ? (
-          <AppText testID={`${testIDPrefix}-reason-${story.id}`} tone="muted" variant="caption">
+          <AppText testID={`${testIDPrefix}-reason-${story.id}`} tone="secondary" variant="caption">
             {reason}
           </AppText>
         ) : null}
         {topics ? (
-          <AppText accessibilityLabel={`Topics: ${topics}`} tone="muted" variant="caption">
+          <AppText accessibilityLabel={`Topics: ${topics}`} tone="secondary" variant="caption">
             {topics}
           </AppText>
         ) : null}
-        <AppText variant="heading">{story.title}</AppText>
+        <AppText variant="cardTitle">{story.title}</AppText>
         {summary ? <AppText>{summary.text}</AppText> : null}
         {context ? (
           <View style={styles.context}>
-            <AppText tone="muted" variant="caption">
+            <AppText tone="secondary" variant="caption">
               Context
             </AppText>
             <AppText>{context.text}</AppText>
           </View>
         ) : null}
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           {publication ?? "Publication time not available"}
         </AppText>
         {story.content_state !== "PREPARING" ? (
-          <AppText tone="muted" variant="caption">
+          <AppText tone="secondary" variant="caption">
             {countLabel(story.source_count, "source", "sources")} ·{" "}
             {countLabel(story.article_count, "article", "articles")}
           </AppText>
@@ -130,18 +130,18 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    padding: spacing.sm,
-    gap: spacing.xs,
+    padding: spacing[8],
+    gap: spacing[4],
   },
   body: {
-    gap: spacing.xs,
-    padding: spacing.sm,
+    gap: spacing[4],
+    padding: spacing[8],
     borderRadius: radius.sm,
     borderWidth: 2,
     borderColor: "transparent",
   },
   pressed: { opacity: 0.7 },
   context: { gap: 2 },
-  labels: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  labels: { flexDirection: "row", flexWrap: "wrap", gap: spacing[4] },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing[8] },
 });

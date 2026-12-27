@@ -8,17 +8,18 @@ import { useReducedMotion, useTheme } from "@/theme";
  * (and Android's system back) pops to the tabs; iOS keeps its edge swipe.
  */
 export function ReadingStack() {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
+  const { fontFamily, fontWeight } = typography.label;
   const reduceMotion = useReducedMotion();
   return (
     <Stack
       screenOptions={{
         headerShown: false,
         animation: reduceMotion ? "none" : "default",
-        contentStyle: { backgroundColor: colors.background },
-        headerStyle: { backgroundColor: colors.surface },
-        headerTintColor: colors.accent,
-        headerTitleStyle: { color: colors.text },
+        contentStyle: { backgroundColor: colors.bgCanvas },
+        headerStyle: { backgroundColor: colors.bgSurface },
+        headerTintColor: colors.brandPrimary,
+        headerTitleStyle: { color: colors.textPrimary, fontFamily, fontWeight },
         headerBackButtonDisplayMode: "minimal",
       }}
     >

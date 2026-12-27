@@ -39,7 +39,7 @@ export function OpinionCard({
    */
   variant?: "row" | "quote";
 }) {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
   if (variant === "quote") return <OpinionQuote opinion={opinion} />;
   const replies = countLabel(opinion.reply_count, "reply", "replies");
   const meta =
@@ -53,7 +53,7 @@ export function OpinionCard({
       : null;
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.card, { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle }]}
       testID={`opinion-${opinion.id}`}
     >
       {opinion.state === "PUBLISHED" && meta ? (
@@ -65,24 +65,27 @@ export function OpinionCard({
           >
             <View style={styles.metadata}>
               <AppText variant="label">{meta.name}</AppText>
-              <AppText variant="caption" style={[styles.badge, { borderColor: colors.border }]}>
+              <AppText
+                variant="caption"
+                style={[styles.badge, { borderColor: colors.borderSubtle }]}
+              >
                 {meta.position}
               </AppText>
             </View>
-            <AppText tone="muted" variant="caption">
+            <AppText tone="secondary" variant="caption">
               {meta.time}
               {meta.edited ? " · Edited" : ""}
             </AppText>
             <AppText>{opinion.body}</AppText>
           </View>
-          <AppText tone="muted" variant="caption">
+          <AppText tone="secondary" variant="caption">
             {opinion.represents_count === 1
               ? "1 says this represents them"
               : `${opinion.represents_count} say this represents them`}
           </AppText>
         </>
       ) : opinion.state !== "PUBLISHED" ? (
-        <AppText accessibilityLabel={TOMBSTONES[opinion.state]} tone="muted">
+        <AppText accessibilityLabel={TOMBSTONES[opinion.state]} tone="secondary">
           {TOMBSTONES[opinion.state]}
         </AppText>
       ) : null}
@@ -91,12 +94,12 @@ export function OpinionCard({
         <Link
           href={replyHref}
           accessibilityLabel={replies}
-          style={[styles.link, { color: colors.accent }]}
+          style={[styles.link, typography.label, { color: colors.brandPrimary }]}
         >
           {replies}
         </Link>
       ) : (
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           {replies}
         </AppText>
       )}
@@ -113,13 +116,13 @@ function OpinionQuote({ opinion }: { opinion: Opinion }) {
     <View
       accessible
       accessibilityLabel={`Quote from ${name}, ${position.toLowerCase()}: ${opinion.body}`}
-      style={[styles.quote, { borderColor: colors.border }]}
+      style={[styles.quote, { borderColor: colors.borderSubtle }]}
       testID={`opinion-quote-${opinion.id}`}
     >
       <AppText>“{opinion.body}”</AppText>
       <View style={styles.metadata}>
         <AppText variant="label">{name}</AppText>
-        <AppText variant="caption" style={[styles.badge, { borderColor: colors.border }]}>
+        <AppText variant="caption" style={[styles.badge, { borderColor: colors.borderSubtle }]}>
           {position}
         </AppText>
       </View>
@@ -174,21 +177,21 @@ function OpinionActions({
 }
 
 const styles = StyleSheet.create({
-  card: { padding: spacing.md, borderWidth: 1, borderRadius: radius.md, gap: spacing.sm },
-  content: { gap: spacing.sm },
-  quote: { gap: spacing.xs, borderLeftWidth: 3, paddingLeft: spacing.sm },
-  metadata: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
+  card: { padding: spacing[16], borderWidth: 1, borderRadius: radius.md, gap: spacing[8] },
+  content: { gap: spacing[8] },
+  quote: { gap: spacing[4], borderLeftWidth: 3, paddingLeft: spacing[8] },
+  metadata: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing[8] },
   badge: {
     borderWidth: 1,
     borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing[8],
     paddingVertical: 2,
   },
   link: {
     minHeight: MIN_TOUCH_TARGET,
     minWidth: MIN_TOUCH_TARGET,
     alignSelf: "flex-start",
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing[8],
     textDecorationLine: "underline",
   },
 });

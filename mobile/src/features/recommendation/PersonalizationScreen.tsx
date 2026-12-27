@@ -6,6 +6,7 @@ import type { RecommendationPreferences } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
+import { SectionHeading } from "@/components/SectionHeading";
 import { personalizationAreasHref, PERSONALIZATION_NOTICE_HREF } from "@/navigation/routes";
 import { spacing } from "@/theme";
 
@@ -79,7 +80,7 @@ function Personalization({
     <Screen title="Personalization" edges={[...EDGES]}>
       {notice === "seen" ? (
         <View style={styles.section}>
-          <AppText variant="heading">Your areas</AppText>
+          <SectionHeading>Your areas</SectionHeading>
           <AppText testID="chosen-areas">
             {preferences.areas.length
               ? preferences.areas.map((area) => AREA_LABELS[area]).join(", ")
@@ -109,7 +110,7 @@ function Personalization({
       )}
 
       <View style={styles.section}>
-        <AppText variant="heading">{paused ? "Resume" : "Pause"}</AppText>
+        <SectionHeading>{paused ? "Resume" : "Pause"}</SectionHeading>
         <AppText accessibilityLiveRegion="polite" testID="personalization-state">
           {paused
             ? "Personalization is paused."
@@ -117,7 +118,7 @@ function Personalization({
               ? "Personalization is on."
               : "Personalization has not started."}
         </AppText>
-        <AppText tone="muted">{PAUSE_TEXT}</AppText>
+        <AppText tone="secondary">{PAUSE_TEXT}</AppText>
         <WriteFailure failed={failed} />
         <Button
           label={paused ? "Resume personalization" : "Pause personalization"}
@@ -128,8 +129,8 @@ function Personalization({
       </View>
 
       <View style={styles.section}>
-        <AppText variant="heading">Reset</AppText>
-        <AppText tone="muted">{RESET_TEXT}</AppText>
+        <SectionHeading>Reset</SectionHeading>
+        <AppText tone="secondary">{RESET_TEXT}</AppText>
         {resetDone ? (
           <AppText accessibilityLiveRegion="polite">Your recommendations were reset.</AppText>
         ) : null}
@@ -147,7 +148,7 @@ function Personalization({
 
       {notice === "seen" ? (
         <View style={styles.section}>
-          <AppText variant="title">How For you works</AppText>
+          <AppText variant="screenTitle">How For you works</AppText>
           <NoticeText />
         </View>
       ) : null}
@@ -180,5 +181,5 @@ export function PersonalizationScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  section: { gap: spacing.sm },
+  section: { gap: spacing[8] },
 });

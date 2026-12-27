@@ -58,7 +58,9 @@ function Menu({
           ) : null}
           {report ? (
             <>
-              {report.target.reported ? <AppText tone="muted">You reported this</AppText> : null}
+              {report.target.reported ? (
+                <AppText tone="secondary">You reported this</AppText>
+              ) : null}
               <Button
                 label={report.target.reported ? "Change report reason" : "Report"}
                 onPress={() => choose(() => setSheet(true))}

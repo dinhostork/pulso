@@ -16,7 +16,7 @@ describe("AppText", () => {
   it("exposes titles as headers and keeps dynamic text scaling", async () => {
     await render(
       <>
-        <AppText variant="title">Feed</AppText>
+        <AppText variant="screenTitle">Feed</AppText>
         <AppText>Body</AppText>
       </>,
     );
@@ -70,7 +70,7 @@ describe("Button", () => {
     await fireEvent(button, "focus");
     expect(flat(screen.getByRole("button", { name: "Retry" }))).toMatchObject({
       borderWidth: 2,
-      borderColor: palettes.light.focus,
+      borderColor: palettes.light.brandPrimary,
     });
     await fireEvent(button, "blur");
     expect(flat(screen.getByRole("button", { name: "Retry" })).borderWidth).toBe(1);

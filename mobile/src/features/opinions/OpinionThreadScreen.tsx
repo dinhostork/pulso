@@ -16,6 +16,7 @@ import type { Reply } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
+import { SectionHeading } from "@/components/SectionHeading";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StatusState";
 import { DISPLAY_NAME_HREF, FEED_HREF } from "@/navigation/routes";
 import { useSession } from "@/session/SessionProvider";
@@ -241,7 +242,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
           variant="secondary"
         />
       ) : thread.rows.length ? (
-        <AppText tone="muted">You’ve reached the newest replies.</AppText>
+        <AppText tone="secondary">You’ve reached the newest replies.</AppText>
       ) : null}
     </View>
   );
@@ -264,7 +265,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
           onRefresh={busy ? undefined : () => void reload()}
           ListHeaderComponent={
             <View style={styles.section}>
-              <AppText variant="title">Opinion and replies</AppText>
+              <AppText variant="screenTitle">Opinion and replies</AppText>
               {archived ? (
                 <Notice>This Story is no longer available.</Notice>
               ) : parent ? (
@@ -283,7 +284,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
               {!archived && thread.refreshError ? (
                 <Notice>Could not refresh the conversation. Try again.</Notice>
               ) : null}
-              <AppText variant="heading">Replies</AppText>
+              <SectionHeading>Replies</SectionHeading>
             </View>
           }
           ListEmptyComponent={
@@ -322,7 +323,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
         />
         <View style={styles.section}>
           {parent && closed && !archived ? (
-            <AppText accessibilityLiveRegion="polite" tone="muted">
+            <AppText accessibilityLiveRegion="polite" tone="secondary">
               Replies are closed.
             </AppText>
           ) : null}
@@ -431,8 +432,8 @@ export function OpinionThreadScreen({ opinionIdParam }: { opinionIdParam: unknow
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, gap: spacing.sm },
-  list: { gap: spacing.sm },
-  section: { gap: spacing.sm },
+  fill: { flex: 1, gap: spacing[8] },
+  list: { gap: spacing[8] },
+  section: { gap: spacing[8] },
   argument: { minHeight: 56, maxHeight: 104, textAlignVertical: "top" },
 });

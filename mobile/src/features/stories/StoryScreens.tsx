@@ -7,6 +7,7 @@ import type { SourceArticle, StoryDetail, StoryElement } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
+import { SectionHeading } from "@/components/SectionHeading";
 import { SourceRow } from "@/components/SourceRow";
 import { ErrorState, LoadingState, StatusLabel } from "@/components/StatusState";
 import { BookmarkButton } from "@/features/bookmarks/BookmarkButton";
@@ -140,7 +141,7 @@ function Citations({
   const publishers = [...new Set(cited.map((article) => article.source.name))].join(", ");
   return (
     <View style={styles.citations} testID={`citations-${element.id}`}>
-      <AppText tone="muted" variant="caption">
+      <AppText tone="secondary" variant="caption">
         Cited: {publishers}
       </AppText>
       <Button
@@ -164,7 +165,7 @@ function Citations({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
-      <AppText variant="heading">{title}</AppText>
+      <SectionHeading>{title}</SectionHeading>
       {children}
     </View>
   );
@@ -183,7 +184,7 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
   return (
     <View style={styles.detail}>
       {story.content_state === "UPDATING" ? (
-        <View style={[styles.notice, { borderColor: colors.border }]} testID="story-updating">
+        <View style={[styles.notice, { borderColor: colors.borderSubtle }]} testID="story-updating">
           <StatusLabel label="Updating" />
           <AppText>
             Newer reporting on this Story is being processed. The summary below was generated{" "}
@@ -193,7 +194,10 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
         </View>
       ) : null}
       {preparing ? (
-        <View style={[styles.notice, { borderColor: colors.border }]} testID="story-preparing">
+        <View
+          style={[styles.notice, { borderColor: colors.borderSubtle }]}
+          testID="story-preparing"
+        >
           <StatusLabel label="Preparing" />
           <AppText>
             A summary of this Story is being prepared. Its current sources are available now.
@@ -203,13 +207,13 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
       {story.topics.length > 0 ? (
         <AppText
           accessibilityLabel={`Topics: ${story.topics.map((topic) => topic.label).join(", ")}`}
-          tone="muted"
+          tone="secondary"
           variant="caption"
         >
           {story.topics.map((topic) => topic.label).join(" · ")}
         </AppText>
       ) : null}
-      <AppText variant="title">{story.title}</AppText>
+      <AppText variant="storyTitle">{story.title}</AppText>
       <View style={styles.bookmark}>
         {story.viewer.bookmarked ? <StatusLabel label="Saved" /> : null}
         <BookmarkButton
@@ -220,13 +224,13 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
         />
       </View>
       {!preparing ? (
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           {synthesisLabel(story.synthesized_at!)}
         </AppText>
       ) : null}
       {titleElement ? <Citations citations={story.citations} element={titleElement} /> : null}
       {publication ? (
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           {publication}
         </AppText>
       ) : null}
@@ -234,7 +238,7 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
       {!preparing ? (
         <Section title="Summary">
           {summaries.length === 0 ? (
-            <AppText tone="muted">This Story has no summary text.</AppText>
+            <AppText tone="secondary">This Story has no summary text.</AppText>
           ) : (
             summaries.map((element) => (
               <View key={element.id} style={styles.element}>
@@ -267,7 +271,7 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
 
       <Section title="Sources">
         {!preparing ? (
-          <AppText tone="muted">
+          <AppText tone="secondary">
             This summary cites {articlesFromSources(story.article_count, story.source_count)}.
           </AppText>
         ) : null}
@@ -275,7 +279,7 @@ function StoryDetailView({ accountId, story }: { accountId: string; story: Story
           Current sources:{" "}
           {articlesFromSources(story.current_article_count, story.current_source_count)}.
         </AppText>
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           {LINK_NOTE}
         </AppText>
         <Button
@@ -368,13 +372,13 @@ function SourceList({ accountId, story }: { accountId: string; story: StoryDetai
 
   const header = (
     <View style={styles.detail}>
-      <AppText variant="heading">{story.title}</AppText>
+      <AppText variant="cardTitle">{story.title}</AppText>
       <AppText>
         Current sources:{" "}
         {articlesFromSources(story.current_article_count, story.current_source_count)}. Each
         publication is listed separately, including several from the same publisher.
       </AppText>
-      <AppText tone="muted" variant="caption">
+      <AppText tone="secondary" variant="caption">
         {LINK_NOTE}
       </AppText>
       {sources.contextStatus === "restarted" ? (
@@ -384,7 +388,7 @@ function SourceList({ accountId, story }: { accountId: string; story: StoryDetai
       ) : null}
       {earlierCitations.length > 0 ? (
         <Section title="Cited earlier, no longer current">
-          <AppText tone="muted" variant="caption">
+          <AppText tone="secondary" variant="caption">
             The summary cites these publications, which are no longer among this Story&apos;s
             current sources.
           </AppText>
@@ -393,7 +397,7 @@ function SourceList({ accountId, story }: { accountId: string; story: StoryDetai
           ))}
         </Section>
       ) : null}
-      <AppText variant="heading">Current sources</AppText>
+      <SectionHeading>Current sources</SectionHeading>
     </View>
   );
 
@@ -438,7 +442,10 @@ function SourceList({ accountId, story }: { accountId: string; story: StoryDetai
           </View>
         ) : sources.pageStatus === "loading" ? (
           <View style={styles.footer} testID="sources-footer-loading">
-            <ActivityIndicator accessibilityLabel="Loading more sources" color={colors.accent} />
+            <ActivityIndicator
+              accessibilityLabel="Loading more sources"
+              color={colors.brandPrimary}
+            />
           </View>
         ) : sources.pageStatus === "error" ? (
           <View style={styles.footer} testID="sources-footer-error">
@@ -447,7 +454,7 @@ function SourceList({ accountId, story }: { accountId: string; story: StoryDetai
           </View>
         ) : sources.pageStatus === "end" ? (
           <View style={styles.footer} testID="sources-footer-end">
-            <AppText tone="muted">
+            <AppText tone="secondary">
               {sources.articles.length === 0
                 ? "No current sources are listed."
                 : "All current sources are listed."}
@@ -468,12 +475,12 @@ function SourceList({ accountId, story }: { accountId: string; story: StoryDetai
 }
 
 const styles = StyleSheet.create({
-  detail: { gap: spacing.md },
-  bookmark: { gap: spacing.xs },
-  notice: { gap: spacing.sm, borderWidth: 1, borderRadius: 8, padding: spacing.sm },
-  section: { gap: spacing.sm },
-  element: { gap: spacing.xs },
-  citations: { gap: spacing.xs },
-  list: { gap: spacing.sm, padding: spacing.md },
-  footer: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.lg },
+  detail: { gap: spacing[16] },
+  bookmark: { gap: spacing[4] },
+  notice: { gap: spacing[8], borderWidth: 1, borderRadius: 8, padding: spacing[8] },
+  section: { gap: spacing[8] },
+  element: { gap: spacing[4] },
+  citations: { gap: spacing[4] },
+  list: { gap: spacing[8], padding: spacing[16] },
+  footer: { alignItems: "center", gap: spacing[8], paddingVertical: spacing[24] },
 });
