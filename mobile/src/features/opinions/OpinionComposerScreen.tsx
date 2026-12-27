@@ -16,6 +16,7 @@ import { ApiError } from "@/api/errors";
 import type { Participation, PositionValue } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/Screen";
 import { ErrorState, LoadingState } from "@/components/StatusState";
 import { InvalidStoryLink } from "@/features/stories/StoryScreens";
@@ -359,9 +360,11 @@ function Composer({
                   { borderColor: position === value ? colors.brandPrimary : colors.borderStrong },
                 ]}
               >
-                <AppText>
-                  {position === value ? "◉" : "○"} {label}
-                </AppText>
+                <Icon
+                  color={position === value ? "brandPrimary" : "borderStrong"}
+                  name={position === value ? "circle-dot" : "circle"}
+                />
+                <AppText style={styles.radioText}>{label}</AppText>
               </Pressable>
             ))}
           </View>
@@ -525,7 +528,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     minHeight: MIN_TOUCH_TARGET,
     padding: spacing[8],
-    justifyContent: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[8],
   },
+  radioText: { flexShrink: 1 },
   argument: { minHeight: 120, textAlignVertical: "top" },
 });

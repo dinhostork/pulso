@@ -52,6 +52,7 @@ export function ReadingStack() {
         name="account/display-name"
         options={{ headerShown: true, title: "Display name" }}
       />
+      <Stack.Screen name="licences" options={{ headerShown: true, title: "Licences" }} />
       <Stack.Screen name="opinions/[opinionId]" options={{ headerShown: true, title: "Replies" }} />
       <Stack.Screen
         name="personalization/index"

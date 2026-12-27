@@ -7,6 +7,7 @@ import { useMobileApi } from "@/api/MobileApiProvider";
 import type { ReportReason } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/Screen";
 import { queryKeys } from "@/server-state/query";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
@@ -149,10 +150,11 @@ export function ReportSheet({
                       { borderColor: reason === value ? colors.brandPrimary : colors.borderStrong },
                     ]}
                   >
-                    <AppText>
-                      {reason === value ? "◉ " : "○ "}
-                      {label}
-                    </AppText>
+                    <Icon
+                      color={reason === value ? "brandPrimary" : "borderStrong"}
+                      name={reason === value ? "circle-dot" : "circle"}
+                    />
+                    <AppText style={styles.optionText}>{label}</AppText>
                   </Pressable>
                 ))}
               </View>
@@ -186,9 +188,12 @@ const styles = StyleSheet.create({
   options: { gap: spacing[4] },
   option: {
     minHeight: MIN_TOUCH_TARGET,
-    justifyContent: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[8],
     paddingHorizontal: spacing[8],
     borderWidth: 1,
     borderRadius: radius.md,
   },
+  optionText: { flexShrink: 1 },
 });

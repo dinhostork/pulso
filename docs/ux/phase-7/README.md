@@ -3,7 +3,8 @@
 These are the approved screens of Phase 7, Branding and UI (v0.8.0), approved on
 2026-12-26. They redesign the screens that already exist, in light and dark.
 **The app does not follow them yet**: issues #165 to #180 apply them, one part at a
-time. The tokens below are applied (#165).
+time. The tokens below (#165), the logo, the icons and the splash screen (#166)
+are applied.
 
 - Copy and behavior are in the [UX README](../README.md#phase-7-interaction-boundary).
   When a board disagrees with it, the README wins.

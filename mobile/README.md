@@ -157,6 +157,7 @@ src/
     delivery/         the in-memory delivery queue shared by impressions and reading events (#137)
     reading/          reading sessions, their clock and what may be collected (#137)
     opinions/         Opinion list, composer, threads, marks and reports (Phase 4)
+    licences/         licence texts of the fonts and icons, and their screen (#166)
     recommendation/   notice, areas and Personalization screens, their copy and writes (#134)
     perspectives/     the Pulse and Perspective screens and queries, Opinion Engine cache helpers (#89, #93, #99)
   navigation/         tab bar, stack, route parsing/hrefs and the external publisher seam
@@ -165,8 +166,10 @@ src/
   test-utils/         test-only helpers and wire-shaped builders (outside src/app and __tests__)
   theme/              color, spacing, type and touch-target tokens, and font loading
 assets/
+  brand/              the wordmark outlines, and the SVG source of every image
   fonts/              Newsreader and Inter, each with its licence text
-  images/             app icon and splash images
+  icons/lucide/       the Lucide icons in use, with their licence text
+  images/             app icon, splash and favicon, exported from brand/
 ```
 
 ## Navigation and reading UI
@@ -185,6 +188,7 @@ fabricated, and there are no explore, search, audio or sharing affordances.
 | `/saved`                | Saved tab               | Authenticated            | Feed tab (`backBehavior: firstRoute`) |
 | `/stories/{id}`         | Story                   | Authenticated; resumable | Previous screen, else Feed            |
 | `/stories/{id}/sources` | Story sources           | Authenticated; resumable | Story if opened from it, else Feed    |
+| `/licences`             | Licences                | Authenticated            | Previous screen, else Feed            |
 | anything else           | Not found               | Anyone                   | “Go to Feed” action                   |
 
 - **Protection.** All reading routes live in `(app)/`, whose layout renders
@@ -260,6 +264,26 @@ colors and the type variants of the system's light or dark setting.
   screen, while the session is restored. If one fails, the whole app opens with the
   system font. Each weight is its own family, so a style must not set `fontWeight`.
   Only the weights in use ship: about 1.5 MB, or 0.7 MB compressed.
+
+### Logo, icons and images
+
+- **`Icon`** draws a Lucide icon in 16, 20 or 24 points (`sm`, `md`, `lg`), always
+  with the same stroke. It is hidden from screen readers unless it gets a `label`;
+  inside a control, the control has the name. To add one, copy its shapes from Lucide
+  into `assets/icons/lucide/icons.ts`. Emoji and text characters are never icons, and a
+  test rejects them.
+- **`Logo`** draws the symbol, or the symbol with the wordmark, in the colors of the
+  theme.
+- **Images.** `assets/images/` holds PNG exports of the SVG files in `assets/brand/`.
+  Export the SVG again at 1024 by 1024 (48 for the favicon) instead of editing a PNG.
+  - The Android icon uses an adaptive foreground and a monochrome layer. The mark
+    stays inside the area that no launcher mask cuts.
+  - The splash screen has a light and a dark version, on the canvas color of each
+    theme. Android 12 and later show only a circle of 192 dp, so the mark is a little
+    smaller there than on iOS.
+- **Licences.** `/licences` shows the texts of `src/features/licences/`. See
+  [Fonts and icons](../docs/licenses/fonts-and-icons.md) before adding a font or an
+  icon set.
 
 ## Story Feed
 
@@ -831,8 +855,7 @@ helper appears elsewhere in `src/app`. Verify discovery with:
 
 ```bash
 npx expo export --platform web --output-dir /tmp/pulso-web
-# "Static routes" must list only /, /saved, /sign-in, /stories/[storyId],
-# /stories/[storyId]/sources, +not-found and _sitemap (plus their group aliases).
+# "Static routes" must match the list in .github/workflows/ci.yml.
 ```
 
 ## Quality and testing

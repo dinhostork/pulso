@@ -19,10 +19,10 @@ async function signedIn(initialUrl = "/") {
   const store = createWebMemoryRefreshTokenStore();
   await store.write("refresh-reader");
   const runtime = testSession(store, readingProduct);
-  const { controller } = runtime;
+  const { controller, productCalls } = runtime;
   const app = await renderReadingApp(runtime, initialUrl);
   await waitFor(() => expect(controller.snapshot().status).toBe("authenticated"));
-  return { app, controller };
+  return { app, controller, productCalls };
 }
 
 /** Android delivers the system back press to the most recent listener first. */
@@ -79,6 +79,33 @@ describe("reading navigation", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(controller.snapshot().status).toBe("signed_out"));
     expect(await screen.findByText("Sign in to Pulso")).toBeTruthy();
+  });
+
+  it("opens the licences from the account area of both tabs, without a request", async () => {
+    const pressBack = captureHardwareBack();
+    const { app, productCalls } = await signedIn();
+    await screen.findByRole("header", { name: "Feed" });
+    for (const tab of ["tab-feed", "tab-saved"]) {
+      await fireEvent.press(screen.getByTestId(tab));
+      const from = app.pathname();
+      const link = await screen.findByRole("button", { name: "Licences" });
+      const before = productCalls.length;
+      await fireEvent.press(link);
+      expect(await screen.findByRole("header", { name: "Inter" })).toBeTruthy();
+      expect(app.pathname()).toBe("/licences");
+      expect(productCalls.length).toBe(before);
+      expect(await pressBack()).toBe(true);
+      await waitFor(() => expect(app.pathname()).toBe(from));
+    }
+  });
+
+  it("returns to the Feed from a deep link to the licences", async () => {
+    const pressBack = captureHardwareBack();
+    const { app } = await signedIn("/licences");
+    expect(await screen.findByRole("header", { name: "Newsreader" })).toBeTruthy();
+    expect(await pressBack()).toBe(true);
+    expect(await screen.findByRole("header", { name: "Feed" })).toBeTruthy();
+    expect(app.pathname()).toBe("/");
   });
 
   it("pushes Story and source screens above the tabs and pops back through them", async () => {

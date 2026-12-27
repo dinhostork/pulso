@@ -55,6 +55,15 @@ describe("approved colors", () => {
   });
 });
 
+it("starts the native splash screen on the canvas color of each theme", () => {
+  const { expo } = JSON.parse(fs.readFileSync(`${SRC}/../app.json`, "utf8"));
+  const plugin = expo.plugins.find((entry: unknown) => Array.isArray(entry));
+  expect(plugin[0]).toBe("expo-splash-screen");
+  expect(plugin[1].backgroundColor).toBe(palettes.light.bgCanvas);
+  expect(plugin[1].dark.backgroundColor).toBe(palettes.dark.bgCanvas);
+  expect(expo.android.adaptiveIcon.backgroundColor).toBe(palettes.light.brandPrimary);
+});
+
 // WCAG 2.2 AA: 4.5:1 for text, 3:1 for borders and symbols that carry meaning.
 describe.each([
   ["light", 3],
@@ -92,6 +101,11 @@ describe("source files", () => {
   it("never stop text from following the system size", () => {
     const FIXED = /allowFontScaling|maxFontSizeMultiplier|adjustsFontSizeToFit/;
     expect(files.filter(({ code }) => FIXED.test(code)).map(({ file }) => file)).toEqual([]);
+  });
+
+  it("draw icons, never emoji or text characters", () => {
+    const GLYPH = /[\p{Extended_Pictographic}\u2190-\u21ff\u2500-\u27bf]/u;
+    expect(files.filter(({ code }) => GLYPH.test(code)).map(({ file }) => file)).toEqual([]);
   });
 
   it("keep the serif for the titles of Stories", () => {

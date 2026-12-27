@@ -13,6 +13,7 @@ import { ImpressionQueueProvider } from "@/features/impressions/FeedImpressions"
 import { ReadingProvider } from "@/features/reading/ReadingProvider";
 
 import DisplayNameRoute from "@/app/(app)/account/display-name";
+import LicencesRoute from "@/app/(app)/licences";
 import OpinionThreadRoute from "@/app/(app)/opinions/[opinionId]";
 import PersonalizationAreasRoute from "@/app/(app)/personalization/areas";
 import PersonalizationRoute from "@/app/(app)/personalization/index";
@@ -187,6 +188,7 @@ export function readingRoutes(
     "(app)/stories/[storyId]/opinions/index": StoryOpinionsRoute,
     "(app)/stories/[storyId]/opinions/compose": OpinionComposerRoute,
     "(app)/account/display-name": DisplayNameRoute,
+    "(app)/licences": LicencesRoute,
     "(app)/opinions/[opinionId]": OpinionThreadRoute,
     "(app)/perspectives/[perspectiveId]": PerspectiveRoute,
     "(app)/personalization/index": PersonalizationRoute,

@@ -1026,8 +1026,8 @@ Still outside this phase:
 Phase 7 gives the existing screens a visual identity, in light and dark. The
 [approved screens](phase-7/README.md) show them, and
 [ADR-0022](../adr/0022-engagement-is-a-habit-with-an-end.md) sets the limits of
-engagement. No API contract changes. This section is approved and **not
-implemented yet**: each item names its issue. Copy from earlier phases stays the
+engagement. No API contract changes. This section is approved, and each item names
+its issue. **Implemented so far:** Licences (#166). Copy from earlier phases stays the
 same unless this section changes it.
 
 ### Position names
@@ -1047,10 +1047,19 @@ beside an author or on a Perspective.
 
 ### Phase 7 behavior
 
-One route is added, `/licences`.
+One route is added, `/licences`:
+
+```mermaid
+flowchart LR
+    Account["Account area of Feed and Saved"] -->|Licences| Licences["Licences /licences"]
+    Licences -. back .-> Account
+```
+
+A cold link to it needs a signed-in account, like Personalization, and has Feed
+beneath it.
 
 - **Licences (#166).** A screen with the copyright notice and the full licence text of
-  each font and of the icons in the app, readable offline. It opens from the account
+  each font and icon set in the app, readable offline once the app is open. It opens from the account
   area, and from the account sheet once #169 is done. It has no board and uses the
   shared components.
 - **Account sheet (#169).** The user icon on Feed and Saved opens a sheet with the
