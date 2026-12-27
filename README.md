@@ -662,13 +662,20 @@ default must be reviewed.
 This phase ranks English content only. Support for Portuguese is planned as a
 separate later phase.
 
-### Phase 7 — Pulse Evolution
+### Phase 7 — Branding and UI (v0.8.0)
+
+- logo and app icon;
+- visual identity: colors, typography, spacing;
+- shared mobile components;
+- existing screens redesigned, in light and dark.
+
+### Phase 8 — Pulse Evolution (v0.9.0)
 
 - position history;
 - Pulse snapshots;
 - evolution views.
 
-### Phase 8 — Production / Demo
+### Phase 9 — Production / Demo (v0.10.0)
 
 - observability;
 - deployment;

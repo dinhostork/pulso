@@ -11,7 +11,7 @@ Every Pulse read counts the Story's `ACTIVE` Positions grouped by value, with
 an index on `(story, state, value)`. There is no aggregate table, counter,
 cache or task. Percentages are largest-remainder integers that sum to 100,
 shown only from 10 participants. The participant count is always shown
-(D-4 = A). Snapshots are left to Phase 7. The Pulse is identical for every
+(D-4 = A). Snapshots are left to Phase 8. The Pulse is identical for every
 viewer and is not used by Feed ordering.
 
 ## Alternatives

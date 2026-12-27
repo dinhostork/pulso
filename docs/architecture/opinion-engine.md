@@ -70,7 +70,7 @@ transaction, using the index `(story, state, value)` on `opinions_position`
 count is `COUNT(*)`, so it reads nothing outside the index and runs as an
 index-only scan.
 There is no aggregate table, counter, cache or snapshot; `PulseSnapshot`
-belongs to Phase 7. `SUSPENDED` (moderation) and `WITHDRAWN` Positions do not
+belongs to Phase 8. `SUSPENDED` (moderation) and `WITHDRAWN` Positions do not
 count. Replies, marks and memberships never change it.
 
 Percentages use the largest-remainder method over integers. Floors are taken
@@ -881,7 +881,7 @@ and delete invalidate the Story's Pulse. There is no background polling.
 | Consumer | Guarantee |
 | --- | --- |
 | Recommendation (Phase 6) | Only "user participated in Story", through `opinions.application.ranking_signals` (#132). Never the position value or Perspective membership (ADR-0008). |
-| Pulse Evolution (Phase 7) | The live Pulse read can back `PulseSnapshot` without a schema change here; `PositionEvent` is complete. |
+| Pulse Evolution (Phase 8) | The live Pulse read can back `PulseSnapshot` without a schema change here; `PositionEvent` is complete. |
 | Recurring arguments (later) | Generations and memberships can host a second level keyed by Perspective. |
 | Generated labels (later) | A new `PerspectiveLabeler` and a new `labeler_key`; rows and DTOs stay. |
 
