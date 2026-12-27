@@ -266,8 +266,7 @@ why it is there.
 
 ### For you and Latest
 
-While `FOR_YOU_ENABLED` is `false` the tab shows Latest alone, as described in
-the rest of this section. With it on (#136), a control at the top switches
+A control at the top (#136) switches
 between **For you** (default) and **Latest**:
 
 |             | For you                            | Latest           |
@@ -454,8 +453,7 @@ reports. The server keeps accepted rows for 30 days (#43).
 ## Reading events
 
 What the app reports about reading a Story, for For you only (#137). Collected
-only while `FOR_YOU_ENABLED` is `true` **and** the account is active and saw the
-current notice. If the app does not know that, or its answer is out of date, it
+only while the account is active and saw the current notice. If the app does not know that, or its answer is out of date, it
 collects nothing. The contract is in
 [`recommendation.md`](../docs/architecture/recommendation.md#reading-events-128-137).
 
@@ -910,7 +908,9 @@ a citation's publisher hand-off, sources, save, Saved, token expiry and
 refresh during removal, a prior-generation citation, exposure delivery failure
 and retry, logout and account switch — using
 [`reading-loop.json`](../docs/contracts/mobile-feed/README.md), which the
-backend produces from the recorded Story corpus.
+backend produces from the recorded Story corpus. `recommendationLoop.test.tsx`
+does the same for the notice, For you and its controls with
+[`recommendation-loop.json`](../docs/contracts/recommendation/README.md).
 
 CI also runs `npx expo export --platform web` and fails if the exported route
 set differs from the Phase 3 routes (see the mobile job in
@@ -986,10 +986,8 @@ drift from the docs.
 ## Recommendation API boundary
 
 The client reads and writes the Phase 6 contracts (#130). The
-[personalization screens](#personalization) and
-[For you](#for-you-and-latest) use them, and they stay hidden:
-`FOR_YOU_ENABLED` in `src/config/features.ts` is `false`, and while it is
-off the app must not call any of these endpoints. #142 deletes the flag.
+[personalization screens](#personalization), [For you](#for-you-and-latest) and
+[reading events](#reading-events) use them.
 
 | Function                                                            | Request                                                            |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -1024,9 +1022,7 @@ them. The tests import the wire examples straight from
 ## Personalization
 
 `src/features/recommendation/` holds the notice, the choice of areas and the
-Personalization screen (#134). The routes and the button in the Feed header exist
-only while `FOR_YOU_ENABLED` is `true`; with it off, a link to them opens the
-Feed.
+Personalization screen (#134). A button in the Feed header opens it.
 
 | Route                     | What the reader can do                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |

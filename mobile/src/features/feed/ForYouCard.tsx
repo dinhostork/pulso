@@ -1,4 +1,5 @@
-import { StyleSheet, View } from "react-native";
+import { useEffect, useRef } from "react";
+import { AccessibilityInfo, Platform, StyleSheet, View } from "react-native";
 
 import type { StoryCard as StoryCardData, StoryRecommendation } from "@/api/types";
 import { AppText } from "@/components/AppText";
@@ -42,7 +43,7 @@ export function ForYouCard({
         style={[styles.dismissed, { borderColor: colors.border }]}
         testID={`for-you-dismissed-${story.id}`}
       >
-        <AppText accessibilityLiveRegion="polite">{DISMISSED_TEXT}</AppText>
+        <DismissedText justNow={phase === "dismissing"} />
         {phase === "not_undone" ? <Failure text={NOT_UNDONE_TEXT} /> : null}
         <Button
           busy={phase === "dismissing" || phase === "undoing"}
@@ -67,6 +68,30 @@ export function ForYouCard({
         testIDPrefix="for-you"
       />
       {phase === "not_dismissed" ? <Failure text={NOT_DISMISSED_TEXT} /> : null}
+    </View>
+  );
+}
+
+/**
+ * The button that had the screen reader's focus is gone. Without a new place,
+ * the focus falls on "Not interested" of the next card, one tap away from
+ * hiding another Story; here the next item is "Undo". The focus also reads the
+ * text, so only the web, where the focus stays, needs a live region.
+ */
+function DismissedText({ justNow }: { justNow: boolean }) {
+  const text = useRef<View>(null);
+  const takesFocus = useRef(justNow && Platform.OS !== "web");
+  useEffect(() => {
+    if (!takesFocus.current) return;
+    const frame = requestAnimationFrame(() => {
+      takesFocus.current = false;
+      if (text.current) AccessibilityInfo.sendAccessibilityEvent(text.current, "focus");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <View accessibilityLiveRegion={Platform.OS === "web" ? "polite" : "none"} accessible ref={text}>
+      <AppText>{DISMISSED_TEXT}</AppText>
     </View>
   );
 }

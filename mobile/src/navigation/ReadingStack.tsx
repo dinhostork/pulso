@@ -1,6 +1,5 @@
 import { Stack } from "expo-router";
 
-import { FOR_YOU_ENABLED } from "@/config/features";
 import { useReducedMotion, useTheme } from "@/theme";
 
 /**
@@ -53,20 +52,15 @@ export function ReadingStack() {
         options={{ headerShown: true, title: "Display name" }}
       />
       <Stack.Screen name="opinions/[opinionId]" options={{ headerShown: true, title: "Replies" }} />
-      <Stack.Protected guard={FOR_YOU_ENABLED}>
-        <Stack.Screen
-          name="personalization/index"
-          options={{ headerShown: true, title: "Personalization" }}
-        />
-        <Stack.Screen
-          name="personalization/notice"
-          options={{ headerShown: true, title: "For you" }}
-        />
-        <Stack.Screen
-          name="personalization/areas"
-          options={{ headerShown: true, title: "Areas" }}
-        />
-      </Stack.Protected>
+      <Stack.Screen
+        name="personalization/index"
+        options={{ headerShown: true, title: "Personalization" }}
+      />
+      <Stack.Screen
+        name="personalization/notice"
+        options={{ headerShown: true, title: "For you" }}
+      />
+      <Stack.Screen name="personalization/areas" options={{ headerShown: true, title: "Areas" }} />
     </Stack>
   );
 }

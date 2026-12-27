@@ -557,17 +557,21 @@ Publish
 
 ## Project status
 
-> **Current stage: Opinion Engine implemented; Recommendation in progress.**
+> **Current stage: Recommendation implemented.**
 
-The Foundation, News Core, Story Engine, Mobile Feed, Opinion Core and Opinion
-Engine are implemented and tested. Story and Perspective grouping quality is
-measured on repository-owned synthetic corpora, not on production data.
+The Foundation, News Core, Story Engine, Mobile Feed, Opinion Core, Opinion
+Engine and Recommendation are implemented and tested. Story and Perspective
+grouping quality is measured on repository-owned synthetic corpora, not on
+production data. The ranking model did not beat the simpler rule it was compared
+with, and neither result shows that readers are satisfied.
 
-Mobile Feed and the Opinion Engine were accepted on a physical Android device;
+Mobile Feed and the Opinion Engine were accepted on a physical Android device,
+and Recommendation on an Android emulator only;
 iOS was not validated and is recorded as a platform exception. See the
 [Phase 3 acceptance record](docs/acceptance/phase-3-mobile-feed.md) for Mobile
 Feed, the [Phase 4 acceptance record](docs/acceptance/phase-4-opinion-core.md) for Opinion Core verification and open device checks,
 and the [Phase 5 acceptance record](docs/acceptance/phase-5-opinion-engine.md) for the Opinion Engine and its known limitations.
+The [Phase 6 acceptance record](docs/acceptance/phase-6-recommendation.md) covers Recommendation.
 
 The wireframes represent the current product hypothesis and are not final visual design.
 
@@ -644,7 +648,10 @@ will be scheduled in a later phase.
 
 ### Phase 6 — Recommendation
 
-In progress, not visible in the app yet: [Recommendation design](docs/architecture/recommendation.md) · [contracts](docs/contracts/recommendation/README.md).
+Implemented: [Recommendation design](docs/architecture/recommendation.md) · [contracts](docs/contracts/recommendation/README.md) · [acceptance record](docs/acceptance/phase-6-recommendation.md).
+
+Before real readers use it, the legal basis for collecting reading events by
+default must be reviewed.
 
 - "For you" as the default order, with "Latest" one tap away;
 - interest areas, "Not interested", pause and reset;

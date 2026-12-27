@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import { usePreventRemove } from "expo-router/react-navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   findNodeHandle,
@@ -25,7 +25,7 @@ import type { SessionAccount } from "@/session/types";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
 import type { OpinionWriteFailure } from "./errors";
-import { useInputStyle } from "./form";
+import { useDeparture, useInputStyle } from "./form";
 import { newOpinionRequestId } from "./requestIds";
 import { checkDiscussionText, type DiscussionTextError } from "./text";
 import { useOpinionWrite, type OpinionIntent } from "./useOpinionWrite";
@@ -124,7 +124,7 @@ function Composer({
   const [reloading, setReloading] = useState(false);
   const [reloadError, setReloadError] = useState(false);
   const [discard, setDiscard] = useState<(() => void) | null>(null);
-  const [departure, setDeparture] = useState<(() => void) | null>(null);
+  const { leaving, depart } = useDeparture();
   const [forcedNameFor, setForcedNameFor] = useState<SessionAccount | null>(null);
   const nameOpenedFor = useRef<SessionAccount | null>(null);
   const argument = useRef<TextInput>(null);
@@ -156,7 +156,7 @@ function Composer({
     !stranded &&
     !deleting &&
     !discard;
-  const leave = () => setDeparture(() => () => router.dismissTo(storyOpinionsHref(storyId)));
+  const leave = () => depart(() => router.dismissTo(storyOpinionsHref(storyId)));
 
   const openName = useCallback(() => {
     nameOpenedFor.current = account;
@@ -168,13 +168,10 @@ function Composer({
     }, [account, openName, requiresName, unavailable]),
   );
 
-  usePreventRemove(departure === null && (busy || dirty || retry !== null), ({ data }) => {
+  usePreventRemove(!leaving && (busy || dirty || retry !== null), ({ data }) => {
     if (busy || writeGuard.current) return;
     setDiscard(() => () => navigation.dispatch(data.action));
   });
-  useEffect(() => {
-    if (departure) departure();
-  }, [departure]);
 
   function adopt(latest: Participation) {
     const published = latest.opinion?.state === "PUBLISHED" ? latest.opinion : null;
@@ -450,7 +447,7 @@ function Composer({
       {discard ? (
         <View style={styles.group}>
           <Notice>Leave and discard your unsaved changes?</Notice>
-          <Button label="Discard changes" onPress={() => setDeparture(() => discard)} />
+          <Button label="Discard changes" onPress={() => depart(discard)} />
           <Button label="Keep editing" variant="secondary" onPress={() => setDiscard(null)} />
         </View>
       ) : null}

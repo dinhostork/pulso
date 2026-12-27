@@ -1,9 +1,10 @@
 # Recommendation (Phase 6)
 
-Status: **in progress**. #125 defined the contracts, #127 the module and its
-schema, #128 the intake of reading events, #131 the reader's controls, #138
-the stored profiles, #139 the ranking model, #140 the For you endpoint, and #141
-the operator commands. The app does not show it before #142. Each section names the issue
+Status: **implemented**, with its [acceptance
+record](../acceptance/phase-6-recommendation.md). #125 defined the contracts,
+#127 the module and its schema, #128 the intake of reading events, #131 the
+reader's controls, #138 the stored profiles, #139 the ranking model, #140 the
+For you endpoint, and #141 the operator commands. Each section names the issue
 that implements it. This document is the single source of truth for Phase 6
 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
@@ -200,7 +201,7 @@ Article. The app converts time to a range on the device and counts only while
 the Story or its sources are focused and the app is active. Reports are client
 claims: they can be forged or lost.
 
-The app side is **implemented** (#137) and hidden until #142. The app stops the
+The app side is **implemented** (#137). The app stops the
 clock after 60 seconds without a touch, so people who listen, or read long
 without touching the screen, are counted short. The rules of the app are in
 [`mobile/README.md`](../../mobile/README.md#reading-events).
@@ -509,6 +510,9 @@ cursor may outlive a deployment.
 
 **The cursor is not encrypted.** It shows readers their own order and reasons. A
 deployment must not keep the query string of this endpoint in its access logs.
+Django's development server logs whole request lines, so
+`config.logging.ForYouQueryFilter` cuts it there (#142). Another server or a
+proxy needs the same rule in its own configuration.
 
 ### Errors
 
@@ -715,7 +719,8 @@ reasons, scores and cursors.
 
 **Open before real readers:** an interest in politics or health may be
 sensitive personal data. The legal basis for collecting reading events by
-default needs a legal review. #142 records its state.
+default needs a legal review. As of #142 it was not done, and it blocks real
+readers, not the milestone.
 
 ## Out of scope
 

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "expo-router/testing-library";
 
-import { json, renderReadingApp, storedSession } from "@/test-utils/readingApp";
+import { json, renderReadingApp, showLatest, storedSession } from "@/test-utils/readingApp";
 import { feedPage, storyCard } from "@/test-utils/stories";
 
 describe("Feed route", () => {
@@ -11,6 +11,7 @@ describe("Feed route", () => {
         : json({}, 404),
     );
     await renderReadingApp(runtime);
+    await showLatest();
 
     expect(await screen.findByRole("header", { name: "Feed" })).toBeTruthy();
     expect(await screen.findByText("Transit plan published")).toBeTruthy();

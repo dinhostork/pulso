@@ -15,6 +15,7 @@ import { AppState, type AppStateStatus } from "react-native";
 import type { FeedImpressionEvent } from "@/api/types";
 import {
   renderReadingApp,
+  showLatest,
   testSession,
   TEST_USERS,
   type TestRuntime,
@@ -79,6 +80,7 @@ describe("Phase 3 reading loop", () => {
     const server = readingServer({ stories: [loop.story], sources: { [STORY]: loop.sources } });
     const runtime = await coldStart(server);
     await signIn("reader");
+    await showLatest();
 
     // Feed: one card for the multi-source Story, from the server's facts.
     const card = within(await screen.findByTestId(`story-card-${STORY}`));
@@ -129,12 +131,14 @@ describe("Phase 3 reading loop", () => {
     await waitFor(() => expect(feedCard().getByLabelText("Status: Saved")).toBeTruthy());
     await signOut();
     await signIn("other");
+    await showLatest();
     await screen.findByTestId(`story-card-${STORY}`);
     expect(screen.queryByLabelText("Status: Saved")).toBeNull();
     await fireEvent.press(screen.getByTestId("tab-saved"));
     expect(await screen.findByText("No saved Stories")).toBeTruthy();
     expect(server.savedIds("reader")).toEqual([STORY]);
     expect(productPaths(runtime).filter((call) => call.endsWith(" other"))).toEqual([
+      "GET /api/recommendation/preferences other",
       "GET /api/feed other",
       "GET /api/bookmarks other",
     ]);
@@ -211,6 +215,7 @@ describe("Phase 3 exposure delivery", () => {
     const server = readingServer({ stories: [loop.story, second] });
     const runtime = await coldStart(server);
     await signIn("reader");
+    await showLatest();
     await screen.findByTestId("story-card-777");
     jest.useFakeTimers({ now: new Date("2026-09-20T12:10:00Z") });
 
@@ -248,6 +253,7 @@ describe("Phase 3 exposure delivery", () => {
     await signOut();
     expect(runtime.impressions.size()).toBe(0);
     await signIn("other");
+    await showLatest();
     await screen.findByTestId("story-card-777");
     expect(deliveries(runtime).every((delivery) => delivery.user === "reader")).toBe(true);
     expect(deliveries(runtime)).toHaveLength(2);

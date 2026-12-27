@@ -22,7 +22,6 @@ import {
   UPDATE_APP_TEXT,
 } from "../copy";
 
-jest.mock("@/config/features", () => ({ FOR_YOU_ENABLED: true }));
 jest.mock("@/navigation/external", () => ({ openPublisherUrl: jest.fn() }));
 
 const HOME = "/personalization";

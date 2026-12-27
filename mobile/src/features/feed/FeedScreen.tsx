@@ -16,7 +16,6 @@ import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
 import { EmptyState, ErrorState, LoadingState } from "@/components/StatusState";
-import { FOR_YOU_ENABLED } from "@/config/features";
 import { useFeedExposure } from "@/features/impressions/FeedImpressions";
 import {
   END_OF_SELECTION_TEXT,
@@ -197,13 +196,11 @@ function FeedHeaderActions() {
   const router = useRouter();
   return (
     <>
-      {FOR_YOU_ENABLED ? (
-        <Button
-          label="Personalization"
-          onPress={() => router.push(PERSONALIZATION_HREF)}
-          variant="secondary"
-        />
-      ) : null}
+      <Button
+        label="Personalization"
+        onPress={() => router.push(PERSONALIZATION_HREF)}
+        variant="secondary"
+      />
       <AccountActions />
     </>
   );
@@ -223,7 +220,7 @@ export function FeedScreen({
   const accountId = useAccountId();
   return (
     <Screen headerAction={<FeedHeaderActions />} scroll={false} title="Feed">
-      {accountId === null ? null : FOR_YOU_ENABLED ? (
+      {accountId === null ? null : (
         <FeedModes
           key={accountId}
           accountId={accountId}
@@ -231,31 +228,23 @@ export function FeedScreen({
             <FeedContent accountId={accountId} onVisibilityChange={onVisibilityChange} {...list} />
           )}
         />
-      ) : (
-        <FeedContent
-          key={accountId}
-          accountId={accountId}
-          onVisibilityChange={onVisibilityChange}
-        />
       )}
     </Screen>
   );
 }
 
-const NOT_USED = () => {};
-
 /** One mode's list. `shown` is false while the other mode covers it, still mounted. */
 function FeedContent({
   accountId,
-  mode = "latest",
-  shown = true,
-  onShowLatest = NOT_USED,
+  mode,
+  shown,
+  onShowLatest,
   onVisibilityChange,
 }: {
   accountId: string;
-  mode?: FeedMode;
-  shown?: boolean;
-  onShowLatest?: () => void;
+  mode: FeedMode;
+  shown: boolean;
+  onShowLatest: () => void;
   onVisibilityChange?: (cards: CardVisibility[]) => void;
 }) {
   const router = useRouter();

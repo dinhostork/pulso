@@ -9,14 +9,31 @@ export function useInputStyle() {
   return [styles.input, { color: colors.text, borderColor: colors.border }];
 }
 
-/** Defer a confirmed navigation until the navigator sees an unblocked render. */
-export function useStayDuringWrite(busy: boolean) {
+/**
+ * Defer a confirmed navigation until the navigator sees an unblocked render, and
+ * then one frame more. Unblocking changes the native header; when the screen is
+ * replaced in that same frame, react-native-screens updates the header of a
+ * removed screen and Android closes the app (#142). A screen that prevents its
+ * removal stops doing so while `leaving`.
+ */
+export function useDeparture() {
   const [departure, setDeparture] = useState<(() => void) | null>(null);
-  usePreventRemove(busy && departure === null, () => {});
   useEffect(() => {
-    if (departure) departure();
+    if (!departure) return;
+    const frame = requestAnimationFrame(() => departure());
+    return () => cancelAnimationFrame(frame);
   }, [departure]);
-  return (navigate: () => void) => setDeparture(() => navigate);
+  return {
+    leaving: departure !== null,
+    depart: (navigate: () => void) => setDeparture(() => navigate),
+  };
+}
+
+/** Keep the reader on the screen during a write; returns how to leave after it. */
+export function useStayDuringWrite(busy: boolean) {
+  const { leaving, depart } = useDeparture();
+  usePreventRemove(busy && !leaving, () => {});
+  return depart;
 }
 
 const styles = StyleSheet.create({

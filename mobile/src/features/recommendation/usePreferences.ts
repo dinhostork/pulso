@@ -19,12 +19,11 @@ export function noticeStatus(preferences: RecommendationPreferences): NoticeStat
 }
 
 /** The server's preferences, read once for each session and then replaced by confirmed writes. */
-export function usePreferences(accountId: string, enabled = true) {
+export function usePreferences(accountId: string) {
   const api = useMobileApi();
   return useQuery({
     queryKey: queryKeys.recommendationPreferences(accountId),
     queryFn: ({ signal }) => api.recommendationPreferences(signal),
-    enabled,
     staleTime: Infinity,
     gcTime: Infinity,
   });

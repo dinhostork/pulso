@@ -6,6 +6,7 @@ import type { FeedImpressionEvent } from "@/api/types";
 import {
   json,
   renderReadingApp,
+  showLatest,
   storedSession,
   TEST_USERS,
   type ProductRequest,
@@ -61,6 +62,7 @@ async function openFeed(feed: Response[], impressions?: () => Response | null) {
   const runtime = await storedSession("reader", api.handler);
   const app = await renderReadingApp(runtime);
   await waitFor(() => expect(runtime.controller.snapshot().status).toBe("authenticated"));
+  await showLatest();
   return { ...api, runtime, app };
 }
 
@@ -306,6 +308,7 @@ describe("FeedImpression account isolation", () => {
     await act(() => runtime.controller.logout());
     expect(runtime.impressions.size()).toBe(0);
     await act(() => runtime.controller.signIn("other", TEST_USERS.other.password));
+    await showLatest();
     await advance(60_000);
 
     expect(deliveries.filter((delivery) => delivery.user === "other")).toEqual([]);
@@ -321,6 +324,7 @@ describe("FeedImpression account isolation", () => {
       return api.handler(request);
     });
     await renderReadingApp(runtime);
+    await showLatest();
     await screen.findByTestId("story-card-3");
     await withFakeClock();
     await layOut(["3"]);
@@ -334,6 +338,7 @@ describe("FeedImpression account isolation", () => {
 
     await act(() => runtime.controller.logout());
     await act(() => runtime.controller.signIn("other", TEST_USERS.other.password));
+    await showLatest();
     await act(async () => releaseA());
     await advance(60_000);
 

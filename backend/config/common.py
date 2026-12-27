@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+from django.utils.log import DEFAULT_LOGGING
+
 from .environment import log_level
 
 INSTALLED_APPS = [
@@ -330,7 +332,8 @@ OPINIONS_DISCUSSION_RECONCILE_BATCH = 200
 
 # Structured operational logging (issue #20). Only the `pulso` tree is
 # configured: Django's and Celery's own loggers keep their default behavior,
-# including their tracebacks. Records are JSON lines carrying operational
+# including their tracebacks. The one exception is `django.server`, which keeps
+# its format and loses the For you query string (#142). Records are JSON lines carrying operational
 # identifiers, statuses and counts — never publication content (see
 # config/logging.py's allowlist).
 LOG_LEVEL = log_level("LOG_LEVEL")
@@ -339,11 +342,20 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {
         "pulso_json": {"()": "config.logging.JsonLinesFormatter"},
+        "django_server": DEFAULT_LOGGING["formatters"]["django.server"],
+    },
+    "filters": {
+        "for_you_query": {"()": "config.logging.ForYouQueryFilter"},
     },
     "handlers": {
         "pulso_console": {
             "class": "logging.StreamHandler",
             "formatter": "pulso_json",
+        },
+        "django_server": {
+            "class": "logging.StreamHandler",
+            "formatter": "django_server",
+            "filters": ["for_you_query"],
         },
     },
     "loggers": {
@@ -353,6 +365,11 @@ LOGGING = {
             # Structured records must not also reach the root handler as plain
             # text. Tests attach their own handler to this logger instead of
             # relying on propagation (see tests/news/conftest.py).
+            "propagate": False,
+        },
+        "django.server": {
+            "handlers": ["django_server"],
+            "level": "INFO",
             "propagate": False,
         },
     },

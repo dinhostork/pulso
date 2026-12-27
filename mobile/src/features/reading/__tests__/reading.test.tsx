@@ -7,7 +7,6 @@ import type { ReadingEvent, RecommendationPreferences } from "@/api/types";
 import { preferencesServer, PREFERENCES } from "@/test-utils/preferencesServer";
 import { json, renderReadingApp, storedSession, TEST_USERS } from "@/test-utils/readingApp";
 
-jest.mock("@/config/features", () => ({ FOR_YOU_ENABLED: true }));
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn(() => crypto.randomUUID()) }));
 jest.mock("expo-linking", () => ({
   ...jest.requireActual("expo-linking"),
