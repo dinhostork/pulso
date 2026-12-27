@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "ranking_key": "model-v1:189c0cd349eb0e20",
+  "ranking_key": "model-v1:7d230506648261b4",
   "model_key": "fastembed:BAAI/bge-small-en-v1.5@52398278842e",
   "feature_key": "features-v1:3f925ca1b3e38c2b",
   "weights": {

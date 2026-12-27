@@ -31,6 +31,11 @@ fewer when there are more than six interests, so a strong interest cannot hide
 the others. The area limit wins over the mix, and the mix wins over the limit
 on consecutive cards.
 
+**A reason needs a match (added with #160).** A chosen area explains a Story only
+when it is the area nearest to it and the similarity is at least 0.10. A saved,
+discussed or read Story needs 0.15. Anything else takes no affinity place, so 12
+is the most a block can hold, not a promise; recent Stories fill the rest.
+
 **The model scores the affinity cards; it cannot change the mix.** A
 deterministic rule with the same inputs is the baseline and the fallback. Every
 parameter is part of a versioned `ranking_key`.
@@ -55,6 +60,11 @@ the reader chose.
 - **No minimum for each interest:** a synthetic reader with three interests saw
   all of them in the first 20 cards in 43 of 200 refreshes. That persona was
   held out, so the corpus cannot confirm the minimum independently.
+- **One minimum similarity for areas, without the nearest area:** at 0.15 it was
+  right less often (0.90 against 0.99 on the corpus, 0.85 against 0.89 on 176
+  real Stories).
+- **An affinity card without a reason:** installed apps refuse a personalized page
+  with a card that has none.
 - **Scoring each page:** needs no long cursor, but repeats and skips cards.
 - **Storing the frozen order in the database:** a write in a GET, and one more
   record of behaviour to erase.
@@ -63,7 +73,9 @@ the reader chose.
 - **Popularity as a feature:** starts the feedback loop described in ADR-0008.
 
 ## Consequences
-Exploration has a guaranteed share, at the cost of some relevance. New Stories
+Exploration has a guaranteed share, at the cost of some relevance. A reader whose
+area has little news gets a page close to Latest, and "Recent" further down can
+mean a few days old when little was published. New Stories
 appear only after a refresh, and a chain ends after 200 cards. The cursor is
 signed, not encrypted: it shows readers their own order and reasons, so request
 logs must not keep the query string. The number of sources is not used as a

@@ -37,6 +37,9 @@ class Affinities:
 
     #: Columns follow `KINDS`.
     by_kind: np.ndarray
+    #: The highest plain similarity to one signal of each kind, before weights and
+    #: age; -inf without one. Columns follow `KINDS`.
+    closest: np.ndarray
     #: The chosen area closest to each candidate, or None without chosen areas.
     chosen_area: tuple[InterestArea | None, ...]
     #: An internal estimate, used for diversity and exploration only; never sent.
@@ -80,6 +83,7 @@ def affinities(
     count = len(candidates)
     has_vector = np.array([item.vector is not None for item in candidates], dtype=bool)
     by_kind = np.zeros((count, len(KINDS)))
+    closest = np.full((count, len(KINDS)), -np.inf)
     dismissed, closeness = np.zeros(count), np.full(count, -np.inf)
     chosen: list[InterestArea | None] = [None] * count
     nearest: list[InterestArea | None] = [None] * count
@@ -106,9 +110,11 @@ def affinities(
                 columns = [place for place, area in enumerate(_AREAS) if area in reader.areas]
                 best = similar[:, columns].argmax(axis=1)
                 highest = similar[:, columns].max(axis=1)
-                for row, column in zip(rows, best, strict=True):
-                    chosen[row] = _AREAS[columns[column]]
-                by_kind[rows, KINDS.index(ProfileEntryKind.AREA)] = highest * parameters.area_weight
+                for row, place in zip(rows, best, strict=True):
+                    chosen[row] = _AREAS[columns[place]]
+                column = KINDS.index(ProfileEntryKind.AREA)
+                by_kind[rows, column] = highest * parameters.area_weight
+                closest[rows, column] = highest
                 near = np.maximum(near, highest)
 
         if signals:
@@ -125,6 +131,7 @@ def affinities(
             for column, kind in enumerate(KINDS):
                 mine = kinds == kind.value
                 if mine.any():
+                    closest[rows, column] = similar[:, mine].max(axis=1)
                     by_kind[rows, column] = _mean_of_closest(
                         similar[:, mine] * strength[mine], parameters.closest_signals
                     )
@@ -143,6 +150,7 @@ def affinities(
         closeness[rows] = near
     return Affinities(
         by_kind=by_kind,
+        closest=closest,
         chosen_area=tuple(chosen),
         nearest_area=tuple(nearest),
         dismissed=dismissed,
