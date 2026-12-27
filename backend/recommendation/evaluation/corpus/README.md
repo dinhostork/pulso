@@ -198,8 +198,8 @@ The margin is the distance between the two highest similarities:
   placed all 120. Three Stories are too few to justify 40 vectors instead of 8.
 - Real news is harder. On 176 real Stories, labelled by hand, one phrase for each
   area placed 82%. Several phrases were not measured there. The review of #142
-  found areas explaining unrelated Stories when there is little news about them
-  ([#160](https://github.com/dinhostork/pulso/issues/160)).
+  found areas explaining unrelated Stories when there is little news about them;
+  see [Reasons](#reasons-160).
 
 `test_area_vectors.py` checks these figures.
 

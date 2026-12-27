@@ -171,8 +171,10 @@ age: rule 0.692 (0.649 to 0.730) and model 0.693 (0.649 to 0.731). The
 - **TalkBack lost its place after "Not interested", fixed here.** The focus fell on
   "Not interested" of the next card, so one more tap hid another Story. It now
   moves to the dismissal text.
-- [#160](https://github.com/dinhostork/pulso/issues/160), open: a chosen area can
-  explain an unrelated Story.
+- [#160](https://github.com/dinhostork/pulso/issues/160), **reduced after this
+  record**: a chosen area could explain an unrelated Story. The
+  [design](../architecture/recommendation.md#ranking-rule-135) has the figures
+  before and after. The figures in this record are from before.
 
 ## Quality gates
 

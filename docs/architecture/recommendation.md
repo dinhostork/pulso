@@ -26,7 +26,7 @@ tap away. A Story reads the same in both.
 | D-3 Profile | Stored on the server, derived, checked at every read. |
 | D-4 First use | Eight curated areas, all optional. |
 | D-5 Ranking | A trained linear model, with a deterministic rule as baseline and fallback. The target is demonstrated interest. Recency is not part of the model's score (decided with #139). |
-| D-6 Mix | 12 affinity, 4 recent and 4 exploration cards in each block of 20. |
+| D-6 Mix | Up to 12 affinity, 4 recent and 4 exploration cards in each block of 20; recent ones fill what affinity leaves (#160). |
 | D-7 Contract | A new endpoint, with the order frozen in the cursor. |
 | D-8 Evaluation | A synthetic corpus with personas, and Deskdrop. |
 
@@ -295,10 +295,11 @@ up or an account keeps failing. Requests stay correct in the meantime.
 4. For each kind of signal, take the mean of the two highest similarities,
    weighted by the age of the evidence (30-day half-life). A Story is never
    compared with itself.
-5. Score affinity cards with the model, or with the rule.
+5. Score affinity cards with the model, or with the rule. A signal that is not
+   close enough to the Story neither scores nor explains it (#160).
 6. Demote a Story exposed in three or more feed sessions without a save,
    discussion or read over 30 seconds. Similar Stories are not affected.
-7. Fill 12 affinity, 4 recent (48-hour half-life) and 4 exploration places in
+7. Fill up to 12 affinity, 4 recent (48-hour half-life) and 4 exploration places in
    each block of 20, then apply the diversity limits.
 8. Give each card one reason.
 
@@ -327,6 +328,8 @@ interests.
 | Weight of a read over 30 seconds or a source open | 0.7 |
 | Weight of an open or a shorter read | 0.35 |
 | Weight of a chosen area; it does not age | 0.8 |
+| Lowest similarity to a chosen area, which must also be the area nearest to the Story | 0.10 |
+| Lowest similarity to a saved, discussed or read Story | 0.15 |
 | Largest penalty near a dismissed Story | 0.3 |
 | Repeated exposure | From 3 sessions: no affinity or exploration place, and half the recency |
 | Places in a block of 20 | `AARAE` four times |
@@ -344,6 +347,34 @@ another group had to fill, so the caller can log them. A card always carries the
 reason of the group it came from: a recent Story that fills an affinity place
 says `RECENT`.
 
+**Close enough to be a reason (#160).** The two minimums apply to the highest
+plain similarity, before weights and age: an old signal scores less, but what is
+similar to it stays the same. When nothing passes, recent Stories take the
+affinity places, so a reader of an area with little news gets a page close to
+Latest instead of false reasons. The log counts those places in
+`affinity_shortfall`.
+
+Of the cards explained by the one area a reader chose, the share about that area,
+over the eight areas:
+
+| Stories | Cards | Before | With the minimum |
+| --- | --- | --- | --- |
+| Synthetic corpus | First 20 | 80 of 96 | 78 of 79 |
+| Synthetic corpus | First 60 | 95 of 267 | 78 of 79 |
+| 134 real Stories of 2026-12-26 | First 20 | 64 of 96 (0.67) | 59 of 73 (0.81) |
+| 134 real Stories of 2026-12-26 | First 60 | 118 of 288 (0.41) | 76 of 104 (0.73) |
+
+- The minimums were chosen on the corpus and on 176 older real Stories. The 134
+  are new: they were ingested after the values were committed, and labelled from
+  the titles before any similarity was computed. The target of 0.80 for the first
+  20 cards was set before as well. It passed narrowly.
+- One reviewer, Claude, wrote the labels, so they are one opinion about 134 Stories.
+- **Areas differ.** Business had 4 of 12 right, because its phrases also attract
+  board elections and product names. Health had 1 of 2, and only one of the 134
+  Stories was about health. Better area phrases are separate work.
+- The minimum for saved, discussed and read Stories was measured on the corpus
+  only: 163 of 211 instead of 343 of 1,111 in the first 60 cards.
+
 ### Ranking model (#139)
 
 **Implemented.** The model is the rule
@@ -353,6 +384,9 @@ Stories counts 0.91, against 1 for saved and discussed ones.** In the rule both
 are 1. The weights of areas, long reads, source opens, dismissals and repeated
 exposure have no evidence in the data. They are the rule's, listed under
 `hand_set` in `recommendation/data/ranking_model.json`.
+
+**The figures below were measured without the minimum of #160.** It does not
+change the affinities the model learned from, so the weights stay.
 
 **The model and the rule are tied.** On the held-out part, among articles of a
 similar age, the difference is +0.001 (-0.001 to +0.003). On the corpus
