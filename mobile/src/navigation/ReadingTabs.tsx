@@ -2,10 +2,10 @@ import { Tabs } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { spacing, typography, useTheme } from "@/theme";
+import { spacing, typeScale, useTheme } from "@/theme";
 
 /** Indicator bar plus vertical padding around the label, before text scaling. */
-const TAB_CHROME = 4 + spacing.xs + spacing.sm * 2;
+const TAB_CHROME = 4 + spacing[4] + spacing[8] * 2;
 const DEFAULT_TAB_BAR_HEIGHT = 49;
 
 /**
@@ -13,7 +13,7 @@ const DEFAULT_TAB_BAR_HEIGHT = 49;
  * labels are never clipped, and never shrinks below the platform size.
  */
 export function tabBarHeight(fontScale: number, bottomInset: number): number {
-  const labelHeight = Math.ceil(typography.caption.lineHeight * Math.max(1, fontScale));
+  const labelHeight = Math.ceil(typeScale.caption.lineHeight * Math.max(1, fontScale));
   return Math.max(DEFAULT_TAB_BAR_HEIGHT, TAB_CHROME + labelHeight) + bottomInset;
 }
 
@@ -22,7 +22,7 @@ export function tabBarHeight(fontScale: number, bottomInset: number): number {
  * profile, explore, search) get no tab until they exist.
  */
 export function ReadingTabs() {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
   const { fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   return (
@@ -31,12 +31,12 @@ export function ReadingTabs() {
       screenOptions={{
         headerShown: false,
         animation: "none",
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveTintColor: colors.brandPrimary,
+        tabBarInactiveTintColor: colors.textSecondary,
         tabBarLabelStyle: typography.caption,
         tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          backgroundColor: colors.bgSurface,
+          borderTopColor: colors.borderSubtle,
           height: tabBarHeight(fontScale, insets.bottom),
         },
         // The selected tab also shows a bar, so selection is not color-only.

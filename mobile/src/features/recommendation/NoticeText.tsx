@@ -12,7 +12,9 @@ export function NoticeText() {
       <AppText>{NOTICE_INTRO}</AppText>
       {NOTICE_SECTIONS.map(({ title, items, text }) => (
         <View key={title} style={styles.section}>
-          <AppText variant="heading">{title}</AppText>
+          <AppText accessibilityRole="header" variant="label">
+            {title}
+          </AppText>
           {items?.map((item) => (
             <AppText key={item} accessibilityLabel={item}>
               {`•  ${item}`}
@@ -26,6 +28,6 @@ export function NoticeText() {
 }
 
 const styles = StyleSheet.create({
-  notice: { gap: spacing.md },
-  section: { gap: spacing.xs },
+  notice: { gap: spacing[16] },
+  section: { gap: spacing[4] },
 });

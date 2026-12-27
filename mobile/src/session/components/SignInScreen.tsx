@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
-import { MIN_TOUCH_TARGET, radius, spacing, typography, useTheme } from "@/theme";
+import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
 import type { SessionErrorCode, SessionNotice, SessionState } from "../types";
 
@@ -52,7 +52,12 @@ export function SignInScreen({
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const passwordInput = useRef<TextInput>(null);
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
+  const inputStyle = [
+    styles.input,
+    typography.body,
+    { borderColor: colors.borderStrong, color: colors.textPrimary },
+  ];
   const busy = state.status === "signing_in";
   const canSubmit = !busy && username.trim().length > 0 && password.length > 0;
   const error = state.status === "sign_in_error" ? ERROR_MESSAGES[state.error.code] : undefined;
@@ -69,14 +74,14 @@ export function SignInScreen({
   }
 
   return (
-    <SafeAreaView style={[styles.fill, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.fill, { backgroundColor: colors.bgCanvas }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.fill}
       >
         {/* Scrolls under the keyboard and at large text so every control stays reachable. */}
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-          <AppText variant="title">Sign in to Pulso</AppText>
+          <AppText variant="screenTitle">Sign in to Pulso</AppText>
           {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
           {cleanupFailed ? (
             <Button
@@ -94,10 +99,10 @@ export function SignInScreen({
             onChangeText={setUsername}
             onSubmitEditing={() => passwordInput.current?.focus()}
             placeholder="Username"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.textSecondary}
             returnKeyType="next"
             submitBehavior="submit"
-            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+            style={inputStyle}
             textContentType="username"
             value={username}
           />
@@ -110,11 +115,11 @@ export function SignInScreen({
             onChangeText={setPassword}
             onSubmitEditing={() => void submit()}
             placeholder="Password"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.textSecondary}
             ref={passwordInput}
             returnKeyType="go"
             secureTextEntry
-            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+            style={inputStyle}
             textContentType="password"
             value={password}
           />
@@ -138,13 +143,12 @@ export function SignInScreen({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  container: { flexGrow: 1, justifyContent: "center", gap: spacing.md, padding: spacing.lg },
+  container: { flexGrow: 1, justifyContent: "center", gap: spacing[16], padding: spacing[24] },
   input: {
     borderWidth: 1,
     borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing[16],
+    paddingVertical: spacing[8],
     minHeight: MIN_TOUCH_TARGET,
-    ...typography.body,
   },
 });

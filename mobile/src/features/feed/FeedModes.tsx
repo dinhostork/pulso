@@ -35,7 +35,7 @@ function ModeControl({ mode, onChange }: { mode: FeedMode; onChange: (mode: Feed
     <View accessibilityLabel="Feed order" accessibilityRole="tablist" style={styles.control}>
       {MODES.map((option) => {
         const selected = option.mode === mode;
-        const border = selected ? colors.accent : colors.border;
+        const highlighted = selected || focused === option.mode;
         return (
           <Pressable
             key={option.mode}
@@ -46,12 +46,15 @@ function ModeControl({ mode, onChange }: { mode: FeedMode; onChange: (mode: Feed
             onPress={() => onChange(option.mode)}
             style={({ pressed }) => [
               styles.option,
-              { borderColor: focused === option.mode ? colors.focus : border },
-              selected && { backgroundColor: colors.accent },
+              { borderColor: highlighted ? colors.brandPrimary : colors.borderStrong },
+              selected && { backgroundColor: colors.brandPrimary },
               pressed && styles.pressed,
             ]}
           >
-            <AppText style={selected ? { color: colors.onAccent } : undefined} variant="label">
+            <AppText
+              style={selected ? { color: colors.brandOnPrimary } : undefined}
+              variant="label"
+            >
               {option.label}
             </AppText>
           </Pressable>
@@ -177,17 +180,17 @@ export function FeedModes({
 }
 
 const styles = StyleSheet.create({
-  modes: { flex: 1, gap: spacing.md },
+  modes: { flex: 1, gap: spacing[16] },
   fill: { flex: 1 },
   covered: { display: "none" },
-  control: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  control: { flexDirection: "row", flexWrap: "wrap", gap: spacing[8] },
   option: {
     minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing[16],
     borderRadius: radius.md,
     borderWidth: 2,
     justifyContent: "center",
   },
   pressed: { opacity: 0.7 },
-  banner: { gap: spacing.sm },
+  banner: { gap: spacing[8] },
 });

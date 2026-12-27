@@ -96,7 +96,10 @@ function Footer({ feed, onRestart }: { feed: FeedController; onRestart: () => vo
     case "loading":
       return (
         <View accessibilityLiveRegion="polite" style={styles.footer} testID="feed-footer-loading">
-          <ActivityIndicator accessibilityLabel="Loading more Stories" color={colors.accent} />
+          <ActivityIndicator
+            accessibilityLabel="Loading more Stories"
+            color={colors.brandPrimary}
+          />
         </View>
       );
     case "error":
@@ -123,7 +126,7 @@ function Footer({ feed, onRestart }: { feed: FeedController; onRestart: () => vo
     case "bound":
       return (
         <View style={styles.footer} testID="feed-footer-bound">
-          <AppText tone="muted">
+          <AppText tone="secondary">
             You have reached the most Stories the Feed keeps loaded at once.
           </AppText>
           <Button
@@ -137,7 +140,7 @@ function Footer({ feed, onRestart }: { feed: FeedController; onRestart: () => vo
     case "end":
       return (
         <View style={styles.footer} testID="feed-footer-end">
-          <AppText tone="muted">You have reached the end of the Feed.</AppText>
+          <AppText tone="secondary">You have reached the end of the Feed.</AppText>
         </View>
       );
     default:
@@ -163,7 +166,7 @@ function ForYouFooter({
     <View style={styles.footer} testID={`for-you-footer-${expired ? "expired" : "end"}`}>
       <AppText
         accessibilityRole={expired ? "alert" : undefined}
-        tone={expired ? undefined : "muted"}
+        tone={expired ? undefined : "secondary"}
       >
         {expired ? SELECTION_EXPIRED_TEXT : END_OF_SELECTION_TEXT}
       </AppText>
@@ -356,10 +359,10 @@ function FeedContent({
         refreshControl={
           <RefreshControl
             accessibilityLabel={forYou ? "Refresh For you" : "Refresh the Feed"}
-            colors={[colors.accent]}
+            colors={[colors.brandPrimary]}
             onRefresh={() => void feed.refresh()}
             refreshing={feed.refreshStatus === "refreshing"}
-            tintColor={colors.accent}
+            tintColor={colors.brandPrimary}
           />
         }
         renderItem={({ item }) =>
@@ -395,7 +398,7 @@ function Separator() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  separator: { height: spacing.md },
-  notice: { gap: spacing.sm, paddingBottom: spacing.md },
-  footer: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.lg },
+  separator: { height: spacing[16] },
+  notice: { gap: spacing[8], paddingBottom: spacing[16] },
+  footer: { alignItems: "center", gap: spacing[8], paddingVertical: spacing[24] },
 });

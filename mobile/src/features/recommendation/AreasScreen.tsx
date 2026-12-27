@@ -38,7 +38,7 @@ function AreaOption({
       onPress={onToggle}
       style={[
         styles.option,
-        { borderColor: focused ? colors.focus : checked ? colors.accent : colors.border },
+        { borderColor: focused || checked ? colors.brandPrimary : colors.borderStrong },
       ]}
     >
       <AppText>
@@ -133,12 +133,12 @@ export function AreasScreen() {
 }
 
 const styles = StyleSheet.create({
-  options: { gap: spacing.xs },
+  options: { gap: spacing[4] },
   option: {
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing[8],
+    paddingVertical: spacing[4],
     borderWidth: 2,
     borderRadius: radius.md,
   },

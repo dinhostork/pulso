@@ -29,7 +29,7 @@ export function ReplyCard({
   return (
     <View
       testID={`reply-${reply.id}`}
-      style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}
+      style={[styles.card, { borderColor: colors.borderSubtle, backgroundColor: colors.bgSurface }]}
     >
       {hideBody ? (
         <AppText>Your earlier reply · {time}</AppText>
@@ -40,7 +40,7 @@ export function ReplyCard({
           style={styles.content}
         >
           <AppText variant="label">{name}</AppText>
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" tone="secondary">
             {time}
             {edited ? " · Edited" : ""}
           </AppText>
@@ -71,6 +71,6 @@ export function ReplyCard({
 }
 
 const styles = StyleSheet.create({
-  card: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, gap: spacing.sm },
-  content: { gap: spacing.xs },
+  card: { padding: spacing[16], borderRadius: radius.md, borderWidth: 1, gap: spacing[8] },
+  content: { gap: spacing[4] },
 });

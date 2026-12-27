@@ -90,5 +90,5 @@ export function BookmarkButton({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.xs },
+  container: { gap: spacing[4] },
 });

@@ -163,8 +163,10 @@ src/
   server-state/       TanStack Query client, account-scoped keys and retry policy
   session/            credential storage, session controller, provider and session UI
   test-utils/         test-only helpers and wire-shaped builders (outside src/app and __tests__)
-  theme/              semantic color, spacing, type and touch-target tokens
-assets/               app icon and splash images
+  theme/              color, spacing, type and touch-target tokens, and font loading
+assets/
+  fonts/              Newsreader and Inter, each with its licence text
+  images/             app icon and splash images
 ```
 
 ## Navigation and reading UI
@@ -227,15 +229,37 @@ strings; #49 decides “Published” vs “First seen”).
   reachable with large text on small screens, and wraps its header action below
   the title. The tab bar grows with the text size instead of clipping labels,
   and the selected tab shows an indicator bar in addition to its color.
-- **Theme**: light and dark palettes follow the system setting; every text pair
-  meets 4.5:1 and borders/focus meet 3:1 (asserted in
-  `src/theme/__tests__/tokens.test.ts`). Stack transitions are disabled when
-  the platform's reduce-motion setting is on.
+- **Theme**: see [Theme](#theme). Stack transitions are disabled when the
+  platform's reduce-motion setting is on.
 - **Sign-in keyboard**: the form scrolls above the keyboard, “next” on the
   username moves to the password, and “go” on the password submits.
 
 Native screen-reader, large-text and small-screen results are recorded in the
 [Phase 3 acceptance record](../docs/acceptance/phase-3-mobile-feed.md).
+
+### Theme
+
+`src/theme/` holds the approved
+[Phase 7 tokens](../docs/ux/phase-7/README.md#tokens). `useTheme()` gives the
+colors and the type variants of the system's light or dark setting.
+
+- **Color.** Name a role (`textSecondary`, `positionOppose`), never a value. A test
+  compares both palettes with the design tables, checks every documented contrast
+  pair, and rejects a raw color anywhere else in `src/`.
+  - `borderStrong` limits a field or a control. `borderSubtle` is below 3:1 and only
+    separates cards and rows.
+  - `brandPulse`, the coral dot, is also below 3:1 on light backgrounds. It is
+    decorative and always comes with text.
+- **Type.** `AppText` takes a variant. `storyTitle` and `cardTitle` are the only ones
+  in Newsreader, for the title of a Story. Everything else, including what people
+  write, is Inter. Text always follows the system font size. Above 1.3 on Android, titles
+  use the font's own line height, because Android 14 would cut them.
+- **Spacing and radius.** Spacing is named by value (`spacing[16]`), from 4 to 40.
+  Radius is `sm` 6, `md` 12, `lg` 20 and `pill`.
+- **Fonts.** `ThemeFonts` loads the five files in `assets/fonts/` behind the splash
+  screen, while the session is restored. If one fails, the whole app opens with the
+  system font. Each weight is its own family, so a style must not set `fontWeight`.
+  Only the weights in use ship: about 1.5 MB, or 0.7 MB compressed.
 
 ## Story Feed
 

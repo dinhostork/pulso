@@ -40,7 +40,7 @@ export function ForYouCard({
   if (phase !== undefined && phase !== "not_dismissed") {
     return (
       <View
-        style={[styles.dismissed, { borderColor: colors.border }]}
+        style={[styles.dismissed, { borderColor: colors.borderSubtle }]}
         testID={`for-you-dismissed-${story.id}`}
       >
         <DismissedText justNow={phase === "dismissing"} />
@@ -105,12 +105,12 @@ function Failure({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.xs },
+  card: { gap: spacing[4] },
   dismissed: {
     alignItems: "flex-start",
     borderRadius: radius.md,
     borderWidth: 1,
-    gap: spacing.sm,
-    padding: spacing.sm,
+    gap: spacing[8],
+    padding: spacing[8],
   },
 });

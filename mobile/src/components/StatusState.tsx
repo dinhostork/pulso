@@ -26,8 +26,8 @@ export function LoadingState({ label }: { label: string }) {
   const { colors } = useTheme();
   return (
     <View accessibilityLiveRegion="polite" style={styles.container}>
-      <ActivityIndicator accessibilityLabel={label} color={colors.accent} size="large" />
-      <AppText style={styles.centered} tone="muted">
+      <ActivityIndicator accessibilityLabel={label} color={colors.brandPrimary} size="large" />
+      <AppText style={styles.centered} tone="secondary">
         {label}
       </AppText>
     </View>
@@ -52,7 +52,7 @@ export function ErrorState({
   return (
     <View style={styles.container}>
       {title ? (
-        <AppText style={styles.centered} variant="heading">
+        <AppText style={styles.centered} variant="screenTitle">
           {title}
         </AppText>
       ) : null}
@@ -80,11 +80,11 @@ export function EmptyState({
 }) {
   return (
     <View style={styles.container}>
-      <AppText style={styles.centered} variant="heading">
+      <AppText style={styles.centered} variant="screenTitle">
         {title}
       </AppText>
       {message ? (
-        <AppText style={styles.centered} tone="muted">
+        <AppText style={styles.centered} tone="secondary">
           {message}
         </AppText>
       ) : null}
@@ -105,9 +105,12 @@ export function StatusLabel({ label, tone = "neutral" }: { label: string; tone?:
     <View
       accessibilityLabel={`Status: ${label}`}
       accessible
-      style={[styles.status, { borderColor: tone === "attention" ? colors.danger : colors.border }]}
+      style={[
+        styles.status,
+        { borderColor: tone === "attention" ? colors.statusDanger : colors.borderStrong },
+      ]}
     >
-      <AppText tone={tone === "attention" ? "danger" : "muted"} variant="caption">
+      <AppText tone={tone === "attention" ? "danger" : "secondary"} variant="caption">
         {label}
       </AppText>
     </View>
@@ -119,16 +122,16 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.md,
-    paddingVertical: spacing.lg,
+    gap: spacing[16],
+    paddingVertical: spacing[24],
   },
   centered: { textAlign: "center" },
-  actions: { alignSelf: "stretch", gap: spacing.sm },
+  actions: { alignSelf: "stretch", gap: spacing[8] },
   status: {
     alignSelf: "flex-start",
     borderRadius: radius.sm,
     borderWidth: 1,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing[8],
     paddingVertical: 2,
   },
 });

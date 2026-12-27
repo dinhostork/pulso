@@ -2,11 +2,15 @@ import { usePreventRemove } from "expo-router/react-navigation";
 import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { MIN_TOUCH_TARGET, radius, spacing, typography, useTheme } from "@/theme";
+import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
 export function useInputStyle() {
-  const { colors } = useTheme();
-  return [styles.input, { color: colors.text, borderColor: colors.border }];
+  const { colors, typography } = useTheme();
+  return [
+    styles.input,
+    typography.body,
+    { color: colors.textPrimary, borderColor: colors.borderStrong },
+  ];
 }
 
 /**
@@ -41,7 +45,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.md,
     minHeight: MIN_TOUCH_TARGET,
-    padding: spacing.sm,
-    fontSize: typography.body.fontSize,
+    padding: spacing[8],
   },
 });

@@ -65,19 +65,19 @@ export function RepresentsMeButton({
         }}
         style={[
           styles.button,
-          { borderColor: focused ? colors.focus : selected ? colors.accent : colors.border },
+          { borderColor: focused || selected ? colors.brandPrimary : colors.borderStrong },
         ]}
       >
         <AppText variant="label">{selected ? "✓ " : ""}Represents me</AppText>
       </Pressable>
       {own ? (
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           Your own Opinion
         </AppText>
       ) : null}
       {outdated ? (
         <View style={styles.group}>
-          <AppText tone="muted">Edited after you marked it</AppText>
+          <AppText tone="secondary">Edited after you marked it</AppText>
           <Button
             label="Keep"
             variant="secondary"
@@ -111,12 +111,12 @@ export function RepresentsMeButton({
 }
 
 const styles = StyleSheet.create({
-  group: { gap: spacing.xs },
+  group: { gap: spacing[4] },
   button: {
     alignSelf: "flex-start",
     minHeight: MIN_TOUCH_TARGET,
     justifyContent: "center",
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing[8],
     borderWidth: 2,
     borderRadius: radius.md,
   },

@@ -7,6 +7,7 @@ import type { PerspectiveDetail, PerspectiveRef, PositionValue } from "@/api/typ
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
+import { SectionHeading } from "@/components/SectionHeading";
 import { ErrorState, LoadingState } from "@/components/StatusState";
 import { OpinionCard } from "@/features/opinions/OpinionCard";
 import { StoryLoadError } from "@/features/stories/StoryScreens";
@@ -63,8 +64,8 @@ function SystemTerms({ terms, title = false }: { terms: readonly string[]; title
       accessibilityLabel={`${termsLabel(terms)}, not written by a person`}
       style={styles.terms}
     >
-      <AppText variant={title ? "title" : "label"}>{termsText(terms)}</AppText>
-      <AppText tone="muted" variant="caption">
+      <AppText variant={title ? "screenTitle" : "label"}>{termsText(terms)}</AppText>
+      <AppText tone="secondary" variant="caption">
         {SYSTEM_LABEL}
       </AppText>
     </View>
@@ -94,14 +95,14 @@ function RelatedPerspective({
       onPress={() => router.push(perspectiveHref(item.id))}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.border },
+        { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle },
         pressed && styles.pressed,
       ]}
       testID={testID}
     >
       <AppText>{description}</AppText>
       <AppText variant="label">{termsText(item.label_terms)}</AppText>
-      <AppText tone="muted" variant="caption">
+      <AppText tone="secondary" variant="caption">
         {SYSTEM_LABEL}
       </AppText>
       <AppText>{opinionCount(item.member_count)}</AppText>
@@ -133,7 +134,7 @@ function Header({
       {perspective.state === "UPDATING" ? (
         <View
           accessibilityLiveRegion="polite"
-          style={[styles.banner, { borderColor: colors.border }]}
+          style={[styles.banner, { borderColor: colors.borderSubtle }]}
         >
           <AppText>{UPDATING_PERSPECTIVES}</AppText>
         </View>
@@ -148,7 +149,7 @@ function Header({
 
       {perspective.representatives.length ? (
         <View style={styles.section} testID="perspective-representatives">
-          <AppText variant="heading">Representative Opinions</AppText>
+          <SectionHeading>Representative Opinions</SectionHeading>
           {perspective.representatives.map((opinion) => (
             <OpinionCard
               key={opinion.id}
@@ -162,7 +163,7 @@ function Header({
 
       {perspective.counterpoint ? (
         <View style={styles.section}>
-          <AppText variant="heading">Counterpoint</AppText>
+          <SectionHeading>Counterpoint</SectionHeading>
           <RelatedPerspective
             item={perspective.counterpoint}
             label="Counterpoint"
@@ -174,7 +175,7 @@ function Header({
 
       {perspective.counterpoint_of.length ? (
         <View style={styles.section} testID="perspective-counterpoint-of">
-          <AppText variant="heading">Counterpoint of</AppText>
+          <SectionHeading>Counterpoint of</SectionHeading>
           {perspective.counterpoint_of.map((item) => (
             <RelatedPerspective
               key={item.id}
@@ -187,7 +188,7 @@ function Header({
         </View>
       ) : null}
 
-      <AppText variant="heading">All Opinions in this Perspective</AppText>
+      <SectionHeading>All Opinions in this Perspective</SectionHeading>
       {members}
     </View>
   );
@@ -307,7 +308,7 @@ function PerspectiveContent({
     ) : pageStatus === "idle" ? (
       <Button label="Load more Opinions" onPress={() => loadMore()} variant="secondary" />
     ) : items.length ? (
-      <AppText tone="muted">You’ve reached the end of this Perspective’s Opinions.</AppText>
+      <AppText tone="secondary">You’ve reached the end of this Perspective’s Opinions.</AppText>
     ) : null;
 
   return (
@@ -338,9 +339,9 @@ function PerspectiveContent({
         ListFooterComponent={footer ? <View style={styles.listEdge}>{footer}</View> : null}
         refreshing={refreshing}
         onRefresh={() => void refresh()}
-        progressViewOffset={spacing.md}
+        progressViewOffset={spacing[16]}
         contentContainerStyle={styles.content}
-        style={[styles.fill, { backgroundColor: colors.background }]}
+        style={[styles.fill, { backgroundColor: colors.bgCanvas }]}
       />
     </Screen>
   );
@@ -376,13 +377,13 @@ export function PerspectiveScreen({ perspectiveIdParam }: { perspectiveIdParam: 
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: spacing.md },
-  header: { gap: spacing.md },
-  section: { gap: spacing.sm },
-  terms: { gap: spacing.xs },
-  card: { padding: spacing.md, borderWidth: 1, borderRadius: radius.md, gap: spacing.xs },
+  content: { flexGrow: 1, paddingHorizontal: spacing[16] },
+  header: { gap: spacing[16] },
+  section: { gap: spacing[8] },
+  terms: { gap: spacing[4] },
+  card: { padding: spacing[16], borderWidth: 1, borderRadius: radius.md, gap: spacing[4] },
   pressed: { opacity: 0.7 },
-  banner: { padding: spacing.sm, borderWidth: 1, borderRadius: radius.md },
-  listEdge: { paddingVertical: spacing.sm, gap: spacing.sm },
-  separator: { height: spacing.sm },
+  banner: { padding: spacing[8], borderWidth: 1, borderRadius: radius.md },
+  listEdge: { paddingVertical: spacing[8], gap: spacing[8] },
+  separator: { height: spacing[8] },
 });

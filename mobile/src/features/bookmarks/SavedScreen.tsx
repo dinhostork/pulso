@@ -40,12 +40,17 @@ function UnavailableRow({ accountId, entry }: { accountId: string; entry: SavedE
   const { colors } = useTheme();
   return (
     <View
-      style={[styles.tombstone, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[
+        styles.tombstone,
+        { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle },
+      ]}
       testID={`saved-unavailable-${entry.story_id}`}
     >
       <StatusLabel label="Unavailable" tone="attention" />
-      <AppText variant="heading">This Story is no longer available</AppText>
-      <AppText tone="muted">
+      <AppText accessibilityRole="header" variant="label">
+        This Story is no longer available
+      </AppText>
+      <AppText tone="secondary">
         It was saved {formatTimestamp(entry.saved_at)}. Pulso no longer shows its summary or
         sources. You can remove it from Saved.
       </AppText>
@@ -83,7 +88,7 @@ function Footer({ saved }: { saved: SavedController }) {
         <View accessibilityLiveRegion="polite" style={styles.footer} testID="saved-footer-loading">
           <ActivityIndicator
             accessibilityLabel="Loading more saved Stories"
-            color={colors.accent}
+            color={colors.brandPrimary}
           />
         </View>
       );
@@ -109,7 +114,7 @@ function Footer({ saved }: { saved: SavedController }) {
     case "end":
       return (
         <View style={styles.footer} testID="saved-footer-end">
-          <AppText tone="muted">You have reached the end of Saved.</AppText>
+          <AppText tone="secondary">You have reached the end of Saved.</AppText>
         </View>
       );
     default:
@@ -165,10 +170,10 @@ function SavedContent({ accountId }: { accountId: string }) {
       refreshControl={
         <RefreshControl
           accessibilityLabel="Refresh Saved"
-          colors={[colors.accent]}
+          colors={[colors.brandPrimary]}
           onRefresh={() => void saved.refresh()}
           refreshing={saved.refreshStatus === "refreshing"}
-          tintColor={colors.accent}
+          tintColor={colors.brandPrimary}
         />
       }
       renderItem={({ item }) =>
@@ -196,13 +201,13 @@ function Separator() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  separator: { height: spacing.md },
-  notice: { gap: spacing.sm, paddingBottom: spacing.md },
-  footer: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.lg },
+  separator: { height: spacing[16] },
+  notice: { gap: spacing[8], paddingBottom: spacing[16] },
+  footer: { alignItems: "center", gap: spacing[8], paddingVertical: spacing[24] },
   tombstone: {
     borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    gap: spacing.xs,
-    padding: spacing.md,
+    gap: spacing[4],
+    padding: spacing[16],
   },
 });

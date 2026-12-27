@@ -31,18 +31,18 @@ export function SourceRow({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.row, { borderColor: colors.border }]} testID={testID}>
-      <AppText tone="muted" variant="caption">
+    <View style={[styles.row, { borderColor: colors.borderSubtle }]} testID={testID}>
+      <AppText tone="secondary" variant="caption">
         {publisher}
       </AppText>
       <AppText variant="label">{title}</AppText>
       {detail ? (
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           {detail}
         </AppText>
       ) : null}
       {notes.map((note) => (
-        <AppText key={note} tone="muted" variant="caption">
+        <AppText key={note} tone="secondary" variant="caption">
           {note}
         </AppText>
       ))}
@@ -54,7 +54,7 @@ export function SourceRow({
           variant="link"
         />
       ) : (
-        <AppText tone="muted" variant="caption">
+        <AppText tone="secondary" variant="caption">
           Link unavailable
         </AppText>
       )}
@@ -69,8 +69,8 @@ export function SourceRow({
 
 const styles = StyleSheet.create({
   row: {
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
+    gap: spacing[4],
+    paddingVertical: spacing[8],
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
 });

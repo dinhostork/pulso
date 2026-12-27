@@ -332,7 +332,7 @@ function Composer({
             You have one Opinion per Story. Your position counts once, however much you write.
           </AppText>
           <AppText>Comment on the event, not on other people.</AppText>
-          <AppText tone="muted">
+          <AppText tone="secondary">
             Your argument may be grouped with similar opinions to help represent the main
             Perspectives in the community.
           </AppText>
@@ -356,7 +356,7 @@ function Composer({
                 }}
                 style={[
                   styles.radio,
-                  { borderColor: position === value ? colors.accent : colors.border },
+                  { borderColor: position === value ? colors.brandPrimary : colors.borderStrong },
                 ]}
               >
                 <AppText>
@@ -519,12 +519,12 @@ export function OpinionComposerScreen({
 }
 
 const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
+  group: { gap: spacing[8] },
   radio: {
     borderWidth: 1,
     borderRadius: radius.md,
     minHeight: MIN_TOUCH_TARGET,
-    padding: spacing.sm,
+    padding: spacing[8],
     justifyContent: "center",
   },
   argument: { minHeight: 120, textAlignVertical: "top" },
