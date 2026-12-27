@@ -1047,10 +1047,14 @@ beside an author or on a Perspective.
 
 ### Phase 7 behavior
 
-No route is added.
+One route is added, `/licences`.
 
+- **Licences (#166).** A screen with the copyright notice and the full licence text of
+  each font and of the icons in the app, readable offline. It opens from the account
+  area, and from the account sheet once #169 is done. It has no board and uses the
+  shared components.
 - **Account sheet (#169).** The user icon on Feed and Saved opens a sheet with the
-  account, Personalization, Display name and Sign out. The logo takes the place of
+  account, Personalization, Display name, Licences and Sign out. The logo takes the place of
   the "Feed" title on screen; screen readers still announce "Feed".
 - **Feed card (#171).** Up to two Topics and the time of the latest publication,
   title, summary, sources and articles. Context stays in the Story. No participant,
@@ -1096,7 +1100,7 @@ flowchart TD
 | Opinion published | "Your Opinion is published." and "Your position counts once in the Pulse. Pulso will look for Opinions that make a similar point." |
 | Saved Story with news | "New reporting since you saved it" |
 | All Opinions of a position | "See all Opinions with this position" |
-| Account sheet | "Signed in as {username}"; "Personalization", "Display name" with "Shown beside your Opinions and replies", and "Sign out" |
+| Account sheet | "Signed in as {username}"; "Personalization", "Display name" with "Shown beside your Opinions and replies", "Licences" with "Fonts and icons used in Pulso", and "Sign out" |
 | Personalization settings | "How For you works" with "Read the full notice" |
 
 Outside this phase:

@@ -18,5 +18,5 @@ Checked on 2026-12-26 in the licence files of the packages used to draw the boar
 **What the licences ask for.** The OFL allows use inside an app, including a
 commercial one. The fonts cannot be sold on their own, and each copy keeps its
 notice and licence. ISC and MIT ask for the notice and the licence text to stay with
-the copies, so the app needs a place that shows them. This is a technical reading,
+the copies, so the app shows them on its Licences screen (#166). This is a technical reading,
 not legal advice.

@@ -47,6 +47,9 @@ and use the shared notice, full-screen state and options:
   it.", and a report already sent;
 - Sources: context changed and link unavailable.
 
+The Licences screen (#166) and its row in the account sheet were added after the
+approval and have no board either.
+
 Small phones, landscape, tablets and enlarged text were not drawn either. The
 issues check small phones and enlarged text.
 
