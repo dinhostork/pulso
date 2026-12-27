@@ -749,7 +749,7 @@ implementation reference
 
 and not as final visual design.
 
-Visual language, spacing, typography, component styling and animation remain implementation/design decisions.
+Visual language, spacing, typography, component styling and animation are defined by the [approved Phase 7 screens](phase-7/README.md).
 
 ---
 
@@ -758,6 +758,9 @@ Visual language, spacing, typography, component styling and animation remain imp
 ```text
 docs/ux/
 ├── README.md
+├── phase-7/
+│   ├── README.md
+│   └── boards/
 └── wireframes/
     ├── 01-feed.png
     ├── 02-story-details.png
@@ -781,6 +784,8 @@ docs/ux/
 - [ADR-0006 — Opinion != Perspective](../adr/0006-opinion-not-equal-perspective.md)
 - [ADR-0007 — Pulse Counts Unique Users](../adr/0007-pulse-counts-unique-users.md)
 - [ADR-0008 — Recommendation Personalizes Discovery, Not Truth](../adr/0008-recommend-stories-not-truth.md)
+- [ADR-0022 — Engagement Is a Habit with an End](../adr/0022-engagement-is-a-habit-with-an-end.md)
+- [Approved Phase 7 screens](phase-7/README.md)
 
 ## Phase 4 interaction boundary
 
@@ -1015,3 +1020,91 @@ Still outside this phase:
 - choosing how much of the feed is exploration;
 - search and notifications;
 - content in Portuguese.
+
+## Phase 7 interaction boundary
+
+Phase 7 gives the existing screens a visual identity, in light and dark. The
+[approved screens](phase-7/README.md) show them, and
+[ADR-0022](../adr/0022-engagement-is-a-habit-with-an-end.md) sets the limits of
+engagement. No API contract changes. This section is approved and **not
+implemented yet**: each item names its issue. Copy from earlier phases stays the
+same unless this section changes it.
+
+### Position names
+
+One set of names for the whole app (#167). It replaces "Partly", "Partial" and
+"Undecided".
+
+| Value | The position | What a person does |
+| --- | --- | --- |
+| `SUPPORT` | Support | Supports |
+| `OPPOSE` | Oppose | Opposes |
+| `PARTIAL` | Partly support | Partly supports |
+| `UNDECIDED` | Still forming a view | Still forming a view |
+
+The first form is for options, filters and the Pulse. The second is for the tag
+beside an author or on a Perspective.
+
+### Phase 7 behavior
+
+One route is added, `/licences`.
+
+- **Licences (#166).** A screen with the copyright notice and the full licence text of
+  each font and of the icons in the app, readable offline. It opens from the account
+  area, and from the account sheet once #169 is done. It has no board and uses the
+  shared components.
+- **Account sheet (#169).** The user icon on Feed and Saved opens a sheet with the
+  account, Personalization, Display name, Licences and Sign out. The logo takes the place of
+  the "Feed" title on screen; screen readers still announce "Feed".
+- **Feed card (#171).** Up to two Topics and the time of the latest publication,
+  title, summary, sources and articles. Context stays in the Story. No participant,
+  Opinion or popularity number. In For you, a strip at the foot joins the reason and
+  "Not interested".
+- **Saved (#172).** "New reporting since you saved it" appears when
+  `last_published_at` is later than `saved_at`. A new summary alone does not count.
+  An older publication that Pulso imports late does not trigger it.
+- **Pulse (#174).** "You" marks the reader's own position, and only the reader sees
+  it. "Give my Opinion" or "Edit my Opinion" stays fixed at the bottom.
+- **Counterpoint card (#176).** Position, key terms, system label and size. No
+  quote: the contract does not send one.
+- **After publishing (#177).** The reader returns to the Pulse with a confirmation
+  that appears once.
+- **Personalization (#179).** Settings link to the full notice instead of repeating
+  it.
+
+#### Position before the Pulse (#178)
+
+```mermaid
+flowchart TD
+    Open["Open the Pulse"] --> Has{"Position on this Story, zero participants, or participation unknown?"}
+    Has -->|yes| Pulse["The Pulse"]
+    Has -->|no| Ask["Where do you stand?"]
+    Ask -->|Show the Pulse| Pulse
+    Ask -->|Continue to my Opinion| Composer["Composer, with the choice filled in"]
+    Composer -->|Publish| Pulse
+```
+
+- No number, bar or Perspective is shown or announced before the choice.
+- No option is preselected, and "Show the Pulse" works without choosing.
+- Choosing publishes, sends and stores nothing. The choice stays in memory, never in
+  a route.
+- After "Show the Pulse", the question does not return for that Story until the app
+  restarts.
+
+### Phase 7 copy
+
+| State | Shown to the reader |
+| --- | --- |
+| Position before the Pulse | "Where do you stand?", "Choose before you see how others answered. Nothing is published yet." with "Continue to my Opinion" and "Show the Pulse" |
+| Reader's own position | "You" beside the position |
+| Opinion published | "Your Opinion is published." and "Your position counts once in the Pulse. Pulso will look for Opinions that make a similar point." |
+| Saved Story with news | "New reporting since you saved it" |
+| All Opinions of a position | "See all Opinions with this position" |
+| Account sheet | "Signed in as {username}"; "Personalization", "Display name" with "Shown beside your Opinions and replies", "Licences" with "Fonts and icons used in Pulso", and "Sign out" |
+| Personalization settings | "How For you works" with "Read the full notice" |
+
+Outside this phase:
+- endless scroll, streaks, rewards for time, urgency and notifications (ADR-0022);
+- Pulse history and position changes;
+- images, search, sharing and public profiles;
+- an interface in Portuguese.
