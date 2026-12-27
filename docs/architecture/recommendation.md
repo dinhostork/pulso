@@ -1,9 +1,10 @@
 # Recommendation (Phase 6)
 
-Status: **in progress**. #125 defined the contracts, #127 the module and its
-schema, #128 the intake of reading events, #131 the reader's controls, #138
-the stored profiles, #139 the ranking model, #140 the For you endpoint, and #141
-the operator commands. The app does not show it before #142. Each section names the issue
+Status: **implemented**, with its [acceptance
+record](../acceptance/phase-6-recommendation.md). #125 defined the contracts,
+#127 the module and its schema, #128 the intake of reading events, #131 the
+reader's controls, #138 the stored profiles, #139 the ranking model, #140 the
+For you endpoint, and #141 the operator commands. Each section names the issue
 that implements it. This document is the single source of truth for Phase 6
 behaviour. Decisions are recorded in
 [ADR-0019](../adr/0019-recommendation-signals-and-privacy.md),
@@ -718,7 +719,8 @@ reasons, scores and cursors.
 
 **Open before real readers:** an interest in politics or health may be
 sensitive personal data. The legal basis for collecting reading events by
-default needs a legal review. #142 records its state.
+default needs a legal review. As of #142 it was not done, and it blocks real
+readers, not the milestone.
 
 ## Out of scope
 

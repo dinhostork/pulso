@@ -908,7 +908,9 @@ a citation's publisher hand-off, sources, save, Saved, token expiry and
 refresh during removal, a prior-generation citation, exposure delivery failure
 and retry, logout and account switch — using
 [`reading-loop.json`](../docs/contracts/mobile-feed/README.md), which the
-backend produces from the recorded Story corpus.
+backend produces from the recorded Story corpus. `recommendationLoop.test.tsx`
+does the same for the notice, For you and its controls with
+[`recommendation-loop.json`](../docs/contracts/recommendation/README.md).
 
 CI also runs `npx expo export --platform web` and fails if the exported route
 set differs from the Phase 3 routes (see the mobile job in

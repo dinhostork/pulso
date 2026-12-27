@@ -121,7 +121,9 @@ interest, `civic-generalist` (held-out, three interests) saw all three in only
 43 of 200 refreshes; no calibration persona has three. The minimum of two
 affinity cards for each interest in a block fixes that, so the held-out result
 for this one criterion is not independent evidence. Precision did not decide
-the number, and a new corpus or real Stories (#142) should confirm it.
+the number. On the real Stories of #142 this persona saw all three interests in
+the first 20 cards, in the one order that was looked at; a new corpus should
+still confirm it.
 
 **The model of #139 gives the same figures**, to two decimals, for every
 persona: its one learned weight, 0.91 for reads against 1 for saves and
@@ -163,8 +165,9 @@ The margin is the distance between the two highest similarities:
 - Comparing with the two closest phrases of each area, instead of their mean,
   placed all 120. Three Stories are too few to justify 40 vectors instead of 8.
 - Real news is harder. On 176 real Stories, labelled by hand, one phrase for each
-  area placed 82%. Several phrases were not measured there; #142 reviews real
-  Stories.
+  area placed 82%. Several phrases were not measured there. The review of #142
+  found areas explaining unrelated Stories when there is little news about them
+  ([#160](https://github.com/dinhostork/pulso/issues/160)).
 
 `test_area_vectors.py` checks these figures.
 
