@@ -474,6 +474,7 @@ Major architectural and domain decisions are documented as ADRs.
 | [ADR-0019](docs/adr/0019-recommendation-signals-and-privacy.md) | Recommendation Uses Bounded, Private Signals of Interest |
 | [ADR-0020](docs/adr/0020-ranking-composition.md) | The For You Order Is a Fixed Mix, Frozen on Refresh |
 | [ADR-0021](docs/adr/0021-ranking-model-and-training-data.md) | The Ranking Model Learns General Weights from Licensed Public Data |
+| [ADR-0022](docs/adr/0022-engagement-is-a-habit-with-an-end.md) | Engagement Is a Habit with an End |
 
 ADRs describe **why** these decisions were made, which alternatives were considered and the conditions under which they may be revisited.
 
@@ -668,6 +669,9 @@ separate later phase.
 - visual identity: colors, typography, spacing;
 - shared mobile components;
 - existing screens redesigned, in light and dark.
+
+The [approved screens](docs/ux/phase-7/README.md) are published; the app does not
+follow them yet.
 
 ### Phase 8 — Pulse Evolution (v0.9.0)
 
