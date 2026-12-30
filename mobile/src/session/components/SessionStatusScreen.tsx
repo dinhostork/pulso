@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ErrorState, LoadingState } from "@/components/StatusState";
+import { Opening } from "@/motion/Opening";
 import { spacing, useTheme } from "@/theme";
 
 import type { SessionErrorCode } from "../types";
@@ -26,6 +27,15 @@ export function SessionProgressScreen({ label }: { label: string }) {
     <StatusFrame>
       <LoadingState label={label} />
     </StatusFrame>
+  );
+}
+
+/** The first screen of a cold start, while the stored session is checked. */
+export function RestoringScreen() {
+  return (
+    <Opening>
+      <LoadingState label="Restoring your session" />
+    </Opening>
   );
 }
 

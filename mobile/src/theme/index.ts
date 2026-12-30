@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, useColorScheme } from "react-native";
+import { useReducedMotion as useReducedMotionAtStart } from "react-native-reanimated";
 
 import { useTypography } from "./ThemeFonts";
 import { palettes, type ColorScheme, type Palette } from "./tokens";
@@ -21,9 +22,13 @@ export function useTheme(): Theme {
   return { scheme, colors: palettes[scheme], typography };
 }
 
-/** Follows the platform "reduce motion" setting; screens drop transitions when it is on. */
+/**
+ * Follows the platform "reduce motion" setting; screens drop transitions when it is
+ * on. React Native only answers later, so the first frame uses the value that
+ * Reanimated read when the app started.
+ */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(useReducedMotionAtStart());
   useEffect(() => {
     let active = true;
     AccessibilityInfo.isReduceMotionEnabled()

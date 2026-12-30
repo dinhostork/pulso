@@ -160,6 +160,7 @@ src/
     licences/         licence texts of the fonts and icons, and their screen (#166)
     recommendation/   notice, areas and Personalization screens, their copy and writes (#134)
     perspectives/     the Pulse and Perspective screens and queries, Opinion Engine cache helpers (#89, #93, #99)
+  motion/             durations, animation helpers, the opening and haptics (#168)
   navigation/         tab bar, stack, route parsing/hrefs and the external publisher seam
   server-state/       TanStack Query client, account-scoped keys and retry policy
   session/            credential storage, session controller, provider and session UI
@@ -284,6 +285,41 @@ colors and the type variants of the system's light or dark setting.
 - **Licences.** `/licences` shows the texts of `src/features/licences/`. See
   [Fonts and icons](../docs/licenses/fonts-and-icons.md) before adding a font or an
   icon set.
+
+### Motion and haptics
+
+`src/motion/` holds the approved
+[motion table](../docs/ux/phase-7/README.md#motion-and-haptics) as durations and a few
+helpers. An animation answers an action or shows a change; use a helper instead of
+Reanimated in a screen.
+
+| Helper                             | Use                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `CrossFade`                        | Loading to content (`content`, 160 ms) or a list that changes (`view`, 200 ms), in the same place       |
+| `EnterExit`                        | Something leaves (120 ms) and what replaces it enters (200 ms), like a dismissed card and its “Undo”    |
+| `GrowX`                            | A bar grows to its final width, with a delay per row                                                    |
+| `Selected`                         | The selected look over a control: 200 ms, or a short spring with `save`                                 |
+| `Opening`                          | The mark of a cold start, around “Restoring your session”                                               |
+| `confirmHaptic`, `publishedHaptic` | Light, after the server confirms a save or a mark; success, after an Opinion is published. No other use |
+
+- **Reduced motion.** With the system setting on, every helper shows its final state at
+  once, also when the setting changes while the app is open. `useReducedMotion` knows it
+  from the first frame.
+- **Never in the way.** New content takes taps and the screen reader's focus from its
+  first frame, and old content is inert while it fades. Movement uses only transform and
+  opacity, a new change takes over from where the last one stopped, and nothing waits for
+  an animation to end.
+- **Opening.** It plays once per cold start and only while the session is restored, so it
+  ends early when the app is ready. Someone who is signed out goes straight to sign-in.
+- **Haptics.** Nothing happens on the web, and a failure is ignored. `expo-haptics` adds
+  the `VIBRATE` permission on Android, which asks nothing of the reader.
+- **React Compiler.** Read and write shared values with `get()` and `set()`; the compiler
+  does not support `.value`.
+- **Versions.** Reanimated and Worklets are direct dependencies pinned to the same
+  versions as `overrides`; change both together.
+- **Tests.** Jest resolves Worklets with its own resolver. Route tests use the mock of
+  Reanimated that `expo-router/testing-library` installs, where every animation is already
+  at its end; `jest.setup.js` completes it.
 
 ## Story Feed
 

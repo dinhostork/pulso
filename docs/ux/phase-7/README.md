@@ -218,6 +218,9 @@ Duration tokens: `fast` 120, `base` 200, `slow` 320 and `reveal` 600 ms. The oth
 values are named exceptions. Entries use `cubic-bezier(.2, 0, 0, 1)`, and exits are
 shorter than entries. Skeletons have no shimmer.
 
+The opening and the shared helpers are applied (#168); each other moment comes with the
+issue of its screen.
+
 ## Known limits
 
 - The boards were drawn outside the design file, from its tokens and components.
