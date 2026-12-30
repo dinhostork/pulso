@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import * as SplashScreen from "expo-splash-screen";
 import { Pressable, Text } from "react-native";
 import { getAnimatedStyle } from "react-native-reanimated";
 
@@ -7,6 +8,12 @@ import { Opening } from "@/motion/Opening";
 import { Selected } from "@/motion/Selected";
 import { CrossFade, EnterExit } from "@/motion/Swap";
 import { DURATION, REVEAL_STAGGER } from "@/motion/tokens";
+
+jest.mock("expo", () => ({
+  ...jest.requireActual<object>("expo"),
+  isRunningInExpoGo: () => false,
+}));
+jest.mock("expo-splash-screen", () => ({ setOptions: jest.fn() }));
 
 let mockReduced = false;
 jest.mock("@/theme", () => ({
@@ -229,12 +236,19 @@ describe("Opening", () => {
     const first = await render(view);
     expect(screen.getByRole("image", { name: "Pulso" })).toBeTruthy();
     expect(screen.getByText("Restoring your session")).toBeTruthy();
-    expect(scales()).toEqual([0.15, 0]);
+    // It takes over from the complete mark of the splash screen, which leaves at once.
+    expect(scales()).toEqual([1]);
+    expect(SplashScreen.setOptions).toHaveBeenCalledWith({ duration: 0, fade: false });
+    await advance(2 * DURATION.fast + FRAME);
+    expect(scales()).toEqual(expect.arrayContaining([0.15, 0]));
     // The app is ready in the middle of it: the screen just goes.
     await advance(3 * FRAME);
     await first.unmount();
+    expect(SplashScreen.setOptions).toHaveBeenLastCalledWith({ duration: 400, fade: true });
 
     await render(view);
+    await advance(2 * DURATION.fast + FRAME);
     expect(scales()).toEqual([1]);
+    expect(SplashScreen.setOptions).toHaveBeenCalledTimes(2);
   });
 });

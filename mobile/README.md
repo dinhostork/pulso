@@ -311,6 +311,10 @@ Reanimated in a screen.
   an animation to end.
 - **Opening.** It plays once per cold start and only while the session is restored, so it
   ends early when the app is ready. Someone who is signed out goes straight to sign-in.
+  The native splash screen shows the same mark, so it leaves at once instead of fading
+  over the movement. The mark waits 120 ms for it to go, shrinks for 120 ms, and then the
+  bars grow. In Expo Go the
+  splash screen is not ours: check the opening in a build.
 - **Haptics.** Nothing happens on the web, and a failure is ignored. `expo-haptics` adds
   the `VIBRATE` permission on Android, which asks nothing of the reader.
 - **React Compiler.** Read and write shared values with `get()` and `set()`; the compiler
