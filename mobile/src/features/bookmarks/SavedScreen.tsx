@@ -151,6 +151,7 @@ function SavedContent({ accountId }: { accountId: string }) {
             label: saved.refreshStatus === "refreshing" ? "Refreshing…" : "Refresh",
             onPress: () => void saved.refresh(),
           }}
+          icon="bookmark"
           message="Save a Story from the Feed or its details to find it here later."
           title="No saved Stories"
         />

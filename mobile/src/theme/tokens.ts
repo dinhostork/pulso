@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 /**
  * The approved tokens of docs/ux/phase-7/README.md. Screens name roles
  * ("textSecondary", "brandPrimary"), never raw colors, so contrast is checked
@@ -101,5 +103,5 @@ export const spacing = { 4: 4, 8: 8, 12: 12, 16: 16, 20: 20, 24: 24, 32: 32, 40:
 
 export const radius = { sm: 6, md: 12, lg: 20, pill: 999 } as const;
 
-/** Minimum logical size of every touch target (44×44). */
-export const MIN_TOUCH_TARGET = 44;
+/** Minimum logical size of every touch target: 44×44, and 48×48 on Android. */
+export const MIN_TOUCH_TARGET = Platform.OS === "android" ? 48 : 44;

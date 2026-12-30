@@ -6,9 +6,11 @@ import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import type { PerspectiveDetail, PerspectiveRef, PositionValue } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { POSITIONS } from "@/components/positions";
 import { Screen } from "@/components/Screen";
 import { SectionHeading } from "@/components/SectionHeading";
-import { ErrorState, LoadingState } from "@/components/StatusState";
+import { ErrorNotice, ErrorState, LoadingState } from "@/components/StatusState";
+import { SYSTEM_LABEL } from "@/components/SystemTag";
 import { OpinionCard } from "@/features/opinions/OpinionCard";
 import { StoryLoadError } from "@/features/stories/StoryScreens";
 import {
@@ -22,14 +24,7 @@ import { useAccountId } from "@/session/SessionProvider";
 import { radius, spacing, useTheme } from "@/theme";
 
 import { classifyEngineReadFailure } from "./engineCache";
-import {
-  OWN_MEMBERSHIP,
-  PULSE_POSITION_LABELS,
-  SYSTEM_LABEL,
-  termsLabel,
-  termsText,
-  UPDATING_PERSPECTIVES,
-} from "./PulseScreen";
+import { OWN_MEMBERSHIP, termsLabel, termsText, UPDATING_PERSPECTIVES } from "./PulseScreen";
 import { knownStoryId, usePerspective } from "./usePerspective";
 
 const EDGES = ["bottom", "left", "right"] as const;
@@ -127,7 +122,7 @@ function Header({
   return (
     <View style={styles.header}>
       <SystemTerms terms={perspective.label_terms} title />
-      <AppText>Position: {PULSE_POSITION_LABELS[perspective.position]}</AppText>
+      <AppText>Position: {POSITIONS[perspective.position].name}</AppText>
       <AppText testID="perspective-grouped">
         Grouped by Pulso from {opinionCount(perspective.member_count)}
       </AppText>
@@ -141,7 +136,7 @@ function Header({
       ) : null}
       {perspective.viewer.is_member ? <AppText variant="label">{OWN_MEMBERSHIP}</AppText> : null}
       {refreshFailed ? (
-        <ErrorState
+        <ErrorNotice
           message="Could not refresh this Perspective. The earlier details are still shown."
           primary={{ label: "Try refreshing again", onPress: () => void refresh() }}
         />
@@ -201,6 +196,7 @@ function PerspectiveChanged({ storyId }: { storyId: string | null }) {
   return (
     <Screen edges={[...EDGES]}>
       <ErrorState
+        icon="layers"
         title="Perspective changed"
         message={PERSPECTIVE_CHANGED}
         primary={
@@ -222,6 +218,7 @@ function PerspectiveNotFound({ message }: { message: string }) {
   return (
     <Screen edges={[...EDGES]}>
       <ErrorState
+        icon="info"
         title="Perspective not found"
         message={message}
         primary={{
@@ -279,7 +276,7 @@ function PerspectiveContent({
   const membersState =
     members.data === undefined ? (
       members.isError ? (
-        <ErrorState
+        <ErrorNotice
           message="Could not load the Opinions in this Perspective."
           primary={{ label: "Retry Opinions", onPress: () => void members.refetch() }}
         />
@@ -292,7 +289,7 @@ function PerspectiveContent({
     members.data === undefined ? null : pageStatus === "loading" ? (
       <LoadingState label="Loading more Opinions" />
     ) : pageStatus === "expired" || pageStatus === "bound" ? (
-      <ErrorState
+      <ErrorNotice
         message={
           pageStatus === "expired"
             ? "This list has expired. Reload to see the current Opinions."
@@ -301,7 +298,7 @@ function PerspectiveContent({
         primary={{ label: "Reload Opinions", onPress: () => void refresh() }}
       />
     ) : pageStatus === "error" ? (
-      <ErrorState
+      <ErrorNotice
         message="Could not load more Opinions."
         primary={{ label: "Retry more Opinions", onPress: () => loadMore(true) }}
       />
@@ -359,6 +356,7 @@ export function PerspectiveScreen({ perspectiveIdParam }: { perspectiveIdParam: 
     return (
       <Screen edges={[...EDGES]}>
         <ErrorState
+          icon="info"
           title="Perspective not found"
           message="This Perspective link is not valid."
           primary={{ label: "Go to Feed", onPress: () => router.replace(FEED_HREF) }}

@@ -143,5 +143,12 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   context: { gap: 2 },
   labels: { flexDirection: "row", flexWrap: "wrap", gap: spacing[4] },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing[8] },
+  // In line with the text of `body`: its padding and its border.
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: spacing[16],
+    paddingHorizontal: spacing[8] + 2,
+    rowGap: spacing[8],
+  },
 });

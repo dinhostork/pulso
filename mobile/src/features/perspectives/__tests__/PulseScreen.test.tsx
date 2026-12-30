@@ -72,7 +72,9 @@ describe("navigation", () => {
     const { runtime, app } = await visit();
     const oppose = await screen.findByTestId("pulse-position-OPPOSE");
     expect(within(oppose).getByText(/3 Opinions not in a Perspective/)).toBeTruthy();
-    await fireEvent.press(within(oppose).getByRole("link", { name: "See all Oppose Opinions" }));
+    await fireEvent.press(
+      within(oppose).getByRole("link", { name: "See all Opinions with this position: Oppose" }),
+    );
     await waitFor(() => expect(app.pathname()).toBe(LIST));
     expect(await screen.findByRole("tab", { name: "Oppose" })).toBeSelected();
     await waitFor(() =>
@@ -99,7 +101,7 @@ describe("pulse.json", () => {
     ).toBeTruthy();
     expect(screen.getByTestId("pulse-participants")).toHaveTextContent("23 participants");
     expect(distribution.props.accessibilityLabel).toBe(
-      "Support 10, 44 percent; Oppose 7, 30 percent; Partial 4, 17 percent; Undecided 2, 9 percent",
+      "Support 10, 44 percent; Oppose 7, 30 percent; Partly support 4, 17 percent; Still forming a view 2, 9 percent",
     );
     expect(distribution.props.accessible).toBe(true);
     expect(within(distribution).getByText("10 · 44%")).toBeTruthy();
@@ -198,7 +200,9 @@ describe("pulse.json", () => {
 it("pulse-small.json shows counts only, with the threshold note", async () => {
   await visit(({ path }) => (path === API_PULSE ? json(engine.pulseSmall) : undefined));
   const distribution = await screen.findByTestId("pulse-distribution");
-  expect(distribution.props.accessibilityLabel).toBe("Support 4; Oppose 2; Partial 1; Undecided 0");
+  expect(distribution.props.accessibilityLabel).toBe(
+    "Support 4; Oppose 2; Partly support 1; Still forming a view 0",
+  );
   expect(screen.getByText("Percentages appear once 10 people take part.")).toBeTruthy();
   expect(screen.getByTestId("pulse-participants")).toHaveTextContent("7 participants");
   expect(screen.queryByText(/%/)).toBeNull();
@@ -321,7 +325,7 @@ describe("refreshing", () => {
     await waitFor(() => expect(app.pathname()).toBe(PULSE));
     expect(await screen.findByText("Updating Perspectives…")).toBeTruthy();
     expect(screen.getByTestId("pulse-distribution").props.accessibilityLabel).toBe(
-      "Support 6, 50 percent; Oppose 3, 25 percent; Partial 2, 17 percent; Undecided 1, 8 percent",
+      "Support 6, 50 percent; Oppose 3, 25 percent; Partly support 2, 17 percent; Still forming a view 1, 8 percent",
     );
     expect(screen.queryByText("Percentages appear once 10 people take part.")).toBeNull();
   });

@@ -7,7 +7,7 @@ import { LUCIDE_ICONS, type IconName, type IconShape } from "../../assets/icons/
 
 export type { IconName };
 
-const SIZE = { sm: 16, md: 20, lg: 24 } as const;
+const SIZE = { sm: 16, md: 20, lg: 24, xl: 30 } as const;
 
 function Shape({ shape }: { shape: IconShape }) {
   switch (shape[0]) {

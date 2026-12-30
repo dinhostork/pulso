@@ -1027,8 +1027,9 @@ Phase 7 gives the existing screens a visual identity, in light and dark. The
 [approved screens](phase-7/README.md) show them, and
 [ADR-0022](../adr/0022-engagement-is-a-habit-with-an-end.md) sets the limits of
 engagement. No API contract changes. This section is approved, and each item names
-its issue. **Implemented so far:** Licences (#166). Copy from earlier phases stays the
-same unless this section changes it.
+its issue. **Implemented so far:** Licences (#166), the position names and "See all
+Opinions with this position" (#167). Copy from earlier phases stays the same unless
+this section changes it.
 
 ### Position names
 

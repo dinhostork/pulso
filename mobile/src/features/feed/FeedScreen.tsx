@@ -315,6 +315,7 @@ function FeedContent({
             label: feed.refreshStatus === "refreshing" ? "Refreshing…" : "Refresh",
             onPress: () => void feed.refresh(),
           }}
+          icon="layers"
           message="Stories appear here once they are ready. There are none right now."
           title="No Stories yet"
         />

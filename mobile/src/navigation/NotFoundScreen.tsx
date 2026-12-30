@@ -11,6 +11,7 @@ export function NotFoundScreen() {
   return (
     <Screen edges={["top", "bottom", "left", "right"]}>
       <ErrorState
+        icon="info"
         message="This page does not exist in Pulso."
         primary={{ label: "Go to Feed", onPress: () => router.replace(FEED_HREF) }}
         title="Page not found"

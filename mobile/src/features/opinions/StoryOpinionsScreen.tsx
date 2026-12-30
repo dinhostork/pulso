@@ -3,11 +3,12 @@ import { useState, type ReactNode } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
 
 import { ApiError } from "@/api/errors";
-import type { Participation, PositionValue } from "@/api/types";
+import { POSITION_VALUES, type Participation, type PositionValue } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { POSITIONS } from "@/components/positions";
 import { Screen } from "@/components/Screen";
-import { EmptyState, ErrorState, LoadingState } from "@/components/StatusState";
+import { EmptyState, ErrorNotice, ErrorState, LoadingState } from "@/components/StatusState";
 import { InvalidStoryLink, StoryLoadError } from "@/features/stories/StoryScreens";
 import {
   opinionHref,
@@ -18,16 +19,13 @@ import {
 import { useAccountId } from "@/session/SessionProvider";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
-import { OpinionCard, POSITION_LABELS } from "./OpinionCard";
+import { OpinionCard } from "./OpinionCard";
 import { useStoryOpinions, useStoryParticipation } from "./useStoryOpinions";
 
 const EDGES = ["bottom", "left", "right"] as const;
 const FILTERS: { label: string; value: PositionValue | null }[] = [
   { label: "All", value: null },
-  { label: "Support", value: "SUPPORT" },
-  { label: "Oppose", value: "OPPOSE" },
-  { label: "Partly", value: "PARTIAL" },
-  { label: "Still forming a view", value: "UNDECIDED" },
+  ...POSITION_VALUES.map((value) => ({ label: POSITIONS[value].name, value })),
 ];
 
 function PositionFilters({
@@ -104,7 +102,7 @@ function ParticipationBanner({
   if (opinion?.state === "PUBLISHED") {
     return (
       <View style={[styles.banner, { borderColor: colors.borderSubtle }]}>
-        <AppText variant="label">Your Opinion · {POSITION_LABELS[opinion.position]}</AppText>
+        <AppText variant="label">Your Opinion · {POSITIONS[opinion.position].does}</AppText>
         {onCompose ? <Button label="Edit" onPress={onCompose} variant="secondary" /> : null}
       </View>
     );
@@ -162,7 +160,7 @@ function DiscussionPanel({
     pageStatus === "loading" ? (
       <LoadingState label="Loading more Opinions" />
     ) : pageStatus === "expired" || pageStatus === "bound" ? (
-      <ErrorState
+      <ErrorNotice
         message={
           pageStatus === "expired"
             ? "This list has expired. Reload to see the current Opinions."
@@ -171,7 +169,7 @@ function DiscussionPanel({
         primary={{ label: "Reload Opinions", onPress: () => void reload() }}
       />
     ) : pageStatus === "error" ? (
-      <ErrorState
+      <ErrorNotice
         message="Could not load more Opinions."
         primary={{ label: "Retry more Opinions", onPress: () => data.loadMore(true) }}
       />
@@ -198,7 +196,7 @@ function DiscussionPanel({
           <View style={styles.listEdge}>
             {header}
             {refreshError ? (
-              <ErrorState
+              <ErrorNotice
                 message="Could not refresh Opinions. The earlier list is still shown."
                 primary={{ label: "Try refreshing again", onPress: () => void reload() }}
               />
@@ -207,6 +205,7 @@ function DiscussionPanel({
         }
         ListEmptyComponent={
           <EmptyState
+            icon="message-circle"
             title="No Opinions yet"
             message={position === null ? undefined : "Try another position filter."}
           />

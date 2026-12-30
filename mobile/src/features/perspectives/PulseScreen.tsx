@@ -5,16 +5,17 @@ import { ApiError } from "@/api/errors";
 import type {
   Participation,
   PerspectiveSummary,
-  PositionValue,
   Pulse,
   PulseEntry,
   PulsePositionGroup,
 } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { POSITIONS } from "@/components/positions";
 import { Screen } from "@/components/Screen";
 import { SectionHeading } from "@/components/SectionHeading";
-import { ErrorState, LoadingState } from "@/components/StatusState";
+import { ErrorNotice, ErrorState, LoadingState } from "@/components/StatusState";
+import { SYSTEM_LABEL } from "@/components/SystemTag";
 import { OpinionCard } from "@/features/opinions/OpinionCard";
 import { useStoryParticipation } from "@/features/opinions/useStoryOpinions";
 import { InvalidStoryLink, StoryLoadError } from "@/features/stories/StoryScreens";
@@ -37,16 +38,8 @@ export const SMALL_SAMPLE_NOTE = "Percentages appear once 10 people take part.";
 export const NO_PERSPECTIVES =
   "No Perspectives yet. They appear when at least 3 Opinions make a similar point.";
 export const UPDATING_PERSPECTIVES = "Updating Perspectives…";
-export const SYSTEM_LABEL = "System label · not written by a person";
+export const ALL_WITH_POSITION = "See all Opinions with this position";
 export const OWN_MEMBERSHIP = "Your Opinion is in this Perspective.";
-
-/** Position names on the Pulse; the same words read in the list link. */
-export const PULSE_POSITION_LABELS: Record<PositionValue, string> = {
-  SUPPORT: "Support",
-  OPPOSE: "Oppose",
-  PARTIAL: "Partial",
-  UNDECIDED: "Undecided",
-};
 
 /** A Perspective may have no label terms; it is then called just "Perspective". */
 export function termsText(terms: readonly string[]): string {
@@ -65,7 +58,7 @@ function plural(count: number, one: string, many: string): string {
 export function distributionSummary(pulse: Pulse): string {
   return pulse.distribution
     .map((entry) => {
-      const name = PULSE_POSITION_LABELS[entry.position];
+      const name = POSITIONS[entry.position].name;
       return pulse.percentages_shown && entry.percent !== null
         ? `${name} ${entry.count}, ${entry.percent} percent`
         : `${name} ${entry.count}`;
@@ -92,7 +85,7 @@ function Distribution({ pulse }: { pulse: Pulse }) {
           <View key={entry.position} style={styles.row}>
             <View style={styles.rowText}>
               <AppText variant="label" style={styles.rowLabel}>
-                {PULSE_POSITION_LABELS[entry.position]}
+                {POSITIONS[entry.position].name}
               </AppText>
               <AppText>
                 {entry.count}
@@ -162,7 +155,7 @@ function PositionPerspectives({
   viewerPerspective: string | null;
 }) {
   const { colors, typography } = useTheme();
-  const name = PULSE_POSITION_LABELS[group.position];
+  const name = POSITIONS[group.position].name;
   if (group.items.length === 0 && group.unassigned_count === 0) return null;
   return (
     <View style={styles.section} testID={`pulse-position-${group.position}`}>
@@ -180,10 +173,11 @@ function PositionPerspectives({
           </AppText>
           <Link
             href={storyOpinionsHref(storyId, group.position)}
+            accessibilityLabel={`${ALL_WITH_POSITION}: ${name}`}
             accessibilityRole="link"
             style={[styles.link, typography.label, { color: colors.brandPrimary }]}
           >
-            {`See all ${name} Opinions`}
+            {ALL_WITH_POSITION}
           </Link>
         </View>
       ) : null}
@@ -273,7 +267,7 @@ function PulseContent({ accountId, storyId }: { accountId: string; storyId: stri
       >
         <AppText variant="screenTitle">The Pulse</AppText>
         {query.isRefetchError ? (
-          <ErrorState
+          <ErrorNotice
             message="Could not refresh the Pulse. The earlier figures are still shown."
             primary={{ label: "Try refreshing again", onPress: () => void refresh() }}
           />
