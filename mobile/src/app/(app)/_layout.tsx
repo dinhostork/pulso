@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { ReadingStack } from "@/navigation/ReadingStack";
 import {
   RestoreErrorScreen,
+  RestoringScreen,
   SessionProgressScreen,
 } from "@/session/components/SessionStatusScreen";
 import { useSession } from "@/session/SessionProvider";
@@ -28,7 +29,7 @@ export default function ProtectedLayout() {
       return <ReadingStack />;
     case "cold":
     case "restoring":
-      return <SessionProgressScreen label="Restoring your session" />;
+      return <RestoringScreen />;
     case "logging_out":
       return <SessionProgressScreen label="Signing out" />;
     case "restore_error":

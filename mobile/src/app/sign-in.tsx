@@ -3,6 +3,7 @@ import { useEffect } from "react";
 
 import {
   RestoreErrorScreen,
+  RestoringScreen,
   SessionProgressScreen,
 } from "@/session/components/SessionStatusScreen";
 import { SignInScreen } from "@/session/components/SignInScreen";
@@ -24,7 +25,7 @@ export default function SignInRoute() {
     case "authenticated":
     case "cold":
     case "restoring":
-      return <SessionProgressScreen label="Restoring your session" />;
+      return <RestoringScreen />;
     case "logging_out":
       return <SessionProgressScreen label="Signing out" />;
     case "restore_error":
