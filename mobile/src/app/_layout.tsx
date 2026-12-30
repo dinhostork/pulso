@@ -14,6 +14,14 @@ import { ThemeFonts } from "@/theme";
 // ThemeFonts hides it. The session starts to restore meanwhile, outside ThemeFonts.
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
+/** `EXPO_PUBLIC_GALLERY=1 npx expo start`. A production bundle drops the whole branch. */
+const Gallery =
+  __DEV__ && process.env.EXPO_PUBLIC_GALLERY === "1"
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- an import would ship it
+      (require("@/dev/ComponentGallery") as typeof import("@/dev/ComponentGallery"))
+        .ComponentGallery
+    : null;
+
 export default function RootLayout() {
   return (
     <QueryClientProvider client={sessionRuntime.queryClient}>
@@ -24,7 +32,7 @@ export default function RootLayout() {
               <SafeAreaProvider>
                 <StatusBar style="auto" />
                 <ThemeFonts>
-                  <Stack screenOptions={{ headerShown: false }} />
+                  {Gallery ? <Gallery /> : <Stack screenOptions={{ headerShown: false }} />}
                 </ThemeFonts>
               </SafeAreaProvider>
             </ReadingProvider>

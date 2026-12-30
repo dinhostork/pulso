@@ -146,9 +146,10 @@ src/
         pulse.tsx     the Story's Pulse (#93)
       perspectives/
         [perspectiveId].tsx  Perspective details and counterpoints (#99)
-  components/         shared reading primitives: text, button, status states, source row, screen
+  components/         shared components: text, controls, positions, notices and states
   config/
     env.ts            public, build-time-inlined configuration (API base URL)
+  dev/                the component gallery, for development only (#167)
   features/           feature screens rendered by the routes (feed, bookmarks, stories)
     feed/             Feed query/chain, Story card, visibility seam (#48)
     stories/          Story detail and source screens, their queries and labels (#49)
@@ -223,12 +224,36 @@ strings; #49 decides “Published” vs “First seen”).
 - **Text** (`AppText`) always scales with the platform text size and never
   truncates; titles and headings are announced as headers. Publication strings
   are passed as children, so they render as plain text.
-- **Buttons** are at least 44×44, wrap their label at large text, expose
-  disabled/busy states, and draw a visible focus ring for keyboard/web focus.
-  Variants differ by fill, outline or underline, never by color alone.
-- **Status**: `LoadingState` (labelled progress), `ErrorState` (alert text plus
-  retry/exit actions), `EmptyState` (success with nothing to show) and
-  `StatusLabel` (a worded status such as “Updating”).
+- **Controls** share `Control`: a target of at least 44×44 (48×48 on Android), the
+  pressed and inactive looks, and a focus ring outside the shape. It also turns off
+  Android's own square highlight.
+
+| Component                       | Use                                                                                                                              |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                        | `primary`, `secondary`, `danger` (the step that deletes) and `link`, with an optional icon. Disabled and busy are announced      |
+| `TextField`                     | Label always visible, helper, error and counter. Other props go to the input, so passwords keep autofill, paste and secure entry |
+| `OptionGroup`, `Option`         | One choice (radio) or many (checkbox), with an error below                                                                       |
+| `ChipGroup`, `Chip`             | The filters of a list, as tabs                                                                                                   |
+| `Card`, `SectionHeading`        | One grouped thing; the name of a part of a screen                                                                                |
+| `Notice`                        | A message inside a screen that keeps its content: `neutral`, `quiet`, `brand` or `danger`                                        |
+| `MenuRow`, `LinkRow`            | A menu destination or action; a link, or a disclosure with `expanded`                                                            |
+| `PositionMarker`, `PositionTag` | The shape of a position; shape and name together                                                                                 |
+| `SystemTag`                     | Marks text written by the system                                                                                                 |
+| `LoadingState`                  | Labelled progress, with skeletons as optional children                                                                           |
+| `ErrorState`, `EmptyState`      | Nothing to show: icon, title, text and actions. `info` is the icon when trying again cannot help                                 |
+| `ErrorNotice`                   | A failure beside content that is still shown, such as a refresh or the next page                                                 |
+| `Skeleton`, `SkeletonCard`      | Still blocks in the shape of what is loading, always inside `LoadingState`                                                       |
+| `StatusLabel`                   | A worded status such as “Updating”                                                                                               |
+
+- **Positions.** Names, colors and shapes come only from `components/positions.ts`.
+  `name` is the position (“Support”); `does` is what a person does (“Supports”).
+- **Errors** of a field are announced when they appear, and are read again as the
+  hint of the field.
+- **Component gallery.** `EXPO_PUBLIC_GALLERY=1 npx expo start` opens every component
+  and state, in light and dark, instead of the app. It is not a route, and a production
+  bundle does not contain it.
+- Until their Phase 7 issues, the sign-in, composer, report, areas and Opinion filter
+  controls still draw their own fields and options.
 - **Layout**: `Screen` applies safe-area edges, scrolls so every control stays
   reachable with large text on small screens, and wraps its header action below
   the title. The tab bar grows with the text size instead of clipping labels,
@@ -267,7 +292,7 @@ colors and the type variants of the system's light or dark setting.
 
 ### Logo, icons and images
 
-- **`Icon`** draws a Lucide icon in 16, 20 or 24 points (`sm`, `md`, `lg`), always
+- **`Icon`** draws a Lucide icon in 16, 20, 24 or 30 points (`sm` to `xl`), always
   with the same stroke. It is hidden from screen readers unless it gets a `label`;
   inside a control, the control has the name. To add one, copy its shapes from Lucide
   into `assets/icons/lucide/icons.ts`. Emoji and text characters are never icons, and a

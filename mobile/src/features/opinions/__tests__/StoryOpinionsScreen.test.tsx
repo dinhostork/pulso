@@ -56,7 +56,7 @@ it("keeps discussion off the Story: its entrance opens the Pulse, which leads to
 
 it("opens on the position filter that the route names", async () => {
   const { runtime } = await visit(undefined, `${THREAD}?position=PARTIAL`);
-  expect(await screen.findByRole("tab", { name: "Partly" })).toBeSelected();
+  expect(await screen.findByRole("tab", { name: "Partly support" })).toBeSelected();
   await waitFor(() =>
     expect(
       runtime.productCalls.some(

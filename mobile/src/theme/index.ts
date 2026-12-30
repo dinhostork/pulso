@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { AccessibilityInfo, useColorScheme } from "react-native";
 
 import { useTypography } from "./ThemeFonts";
@@ -15,8 +15,12 @@ export interface Theme {
   typography: Typography;
 }
 
+/** Shows one part of the tree in a given theme; only the component gallery sets it. */
+export const SchemeOverride = createContext<ColorScheme | null>(null);
+
 export function useTheme(): Theme {
-  const scheme: ColorScheme = useColorScheme() === "dark" ? "dark" : "light";
+  const system: ColorScheme = useColorScheme() === "dark" ? "dark" : "light";
+  const scheme = useContext(SchemeOverride) ?? system;
   const typography = useTypography();
   return { scheme, colors: palettes[scheme], typography };
 }

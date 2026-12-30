@@ -5,7 +5,13 @@ import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
 import { SourceRow } from "@/components/SourceRow";
-import { EmptyState, ErrorState, LoadingState, StatusLabel } from "@/components/StatusState";
+import {
+  EmptyState,
+  ErrorNotice,
+  ErrorState,
+  LoadingState,
+  StatusLabel,
+} from "@/components/StatusState";
 import { MIN_TOUCH_TARGET, palettes } from "@/theme";
 
 function flat(element: { props: { style?: unknown } }): Record<string, unknown> {
@@ -34,13 +40,13 @@ describe("AppText", () => {
 });
 
 describe("Button", () => {
-  it("is a labelled 44×44 target that wraps instead of fixing its height", async () => {
+  it("is a labelled target of at least 48×44 that wraps instead of fixing its height", async () => {
     const onPress = jest.fn();
     await render(<Button hint="Opens the publisher" label="Open publication" onPress={onPress} />);
     const button = screen.getByRole("button", { name: "Open publication" });
     expect(button.props.accessibilityHint).toBe("Opens the publisher");
     const style = flat(button);
-    expect(style.minHeight).toBe(MIN_TOUCH_TARGET);
+    expect(style.minHeight).toBe(48);
     expect(style.minWidth).toBe(MIN_TOUCH_TARGET);
     expect(style.height).toBeUndefined();
     expect(screen.getByText("Open publication").props.numberOfLines).toBeUndefined();
@@ -66,19 +72,36 @@ describe("Button", () => {
   it("draws a visible focus ring for keyboard and web focus", async () => {
     await render(<Button label="Retry" onPress={jest.fn()} variant="secondary" />);
     const button = screen.getByRole("button", { name: "Retry" });
-    expect(flat(button).borderWidth).toBe(1);
+    expect(flat(button).outlineWidth).toBeUndefined();
     await fireEvent(button, "focus");
+    // Outside the button, so it shows on a filled one and moves nothing.
     expect(flat(screen.getByRole("button", { name: "Retry" }))).toMatchObject({
-      borderWidth: 2,
-      borderColor: palettes.light.brandPrimary,
+      outlineWidth: 2,
+      outlineOffset: 2,
+      outlineColor: palettes.light.brandPrimary,
     });
     await fireEvent(button, "blur");
-    expect(flat(screen.getByRole("button", { name: "Retry" })).borderWidth).toBe(1);
+    expect(flat(screen.getByRole("button", { name: "Retry" })).outlineWidth).toBeUndefined();
   });
 
   it("distinguishes link buttons by underline, not color alone", async () => {
     await render(<Button label="Open" onPress={jest.fn()} variant="link" />);
     expect(flat(screen.getByText("Open")).textDecorationLine).toBe("underline");
+  });
+});
+
+describe("Button variants", () => {
+  it.each([
+    ["primary", "brandPrimary", "brandOnPrimary"],
+    ["danger", "statusDanger", "bgSurface"],
+  ] as const)("fills %s with its color and a readable label", async (variant, fill, text) => {
+    await render(<Button icon="trash-2" label="Go" onPress={jest.fn()} variant={variant} />);
+    const button = screen.getByRole("button", { name: "Go" });
+    expect(flat(button).backgroundColor).toBe(palettes.light[fill]);
+    expect(flat(screen.getByText("Go")).color).toBe(palettes.light[text]);
+    // The icon repeats the label, so it stays silent.
+    expect(screen.queryByTestId("icon-trash-2")).toBeNull();
+    expect(screen.getByTestId("icon-trash-2", { includeHiddenElements: true })).toBeTruthy();
   });
 });
 
@@ -113,8 +136,34 @@ describe("status states", () => {
     expect(leave).toHaveBeenCalledTimes(1);
   });
 
+  it("hides skeletons from screen readers and keeps the label", async () => {
+    await render(
+      <LoadingState label="Loading Opinions">
+        <Text>block</Text>
+      </LoadingState>,
+    );
+    expect(screen.getByText("Loading Opinions")).toBeTruthy();
+    expect(screen.queryByText("block")).toBeNull();
+    expect(screen.getByText("block", { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it("reports a failure beside content as an alert with its action", async () => {
+    const retry = jest.fn();
+    await render(
+      <ErrorNotice
+        message="Could not refresh Opinions."
+        primary={{ label: "Try refreshing again", onPress: retry }}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not refresh Opinions.");
+    await fireEvent.press(screen.getByRole("button", { name: "Try refreshing again" }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps empty results distinct from errors", async () => {
-    await render(<EmptyState message="Pull to refresh later." title="No Stories yet" />);
+    await render(
+      <EmptyState icon="layers" message="Pull to refresh later." title="No Stories yet" />,
+    );
     expect(screen.getByRole("header", { name: "No Stories yet" })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();

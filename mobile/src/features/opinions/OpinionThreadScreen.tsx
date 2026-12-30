@@ -17,7 +17,7 @@ import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Screen } from "@/components/Screen";
 import { SectionHeading } from "@/components/SectionHeading";
-import { EmptyState, ErrorState, LoadingState } from "@/components/StatusState";
+import { EmptyState, ErrorNotice, ErrorState, LoadingState } from "@/components/StatusState";
 import { DISPLAY_NAME_HREF, FEED_HREF } from "@/navigation/routes";
 import { useSession } from "@/session/SessionProvider";
 import type { SessionAccount } from "@/session/types";
@@ -199,6 +199,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
     return (
       <Screen edges={[...EDGES]}>
         <ErrorState
+          icon="info"
           title="Opinion not found"
           message="This Opinion is no longer available."
           primary={{ label: "Go back", onPress: back }}
@@ -208,7 +209,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
   const footer = (
     <View style={styles.section}>
       {thread.capped ? (
-        <ErrorState
+        <ErrorNotice
           message="You reached the 10-page limit. Refresh to start a new reply list."
           primary={{ label: "Refresh replies", onPress: () => void reload() }}
         />
@@ -217,12 +218,12 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
       ) : thread.replies.isFetchNextPageError ? (
         isStatus(thread.replies.error, 400) &&
         (thread.replies.error as ApiError).code === "invalid_cursor" ? (
-          <ErrorState
+          <ErrorNotice
             message="This reply list has expired."
             primary={{ label: "Refresh replies", onPress: () => void reload() }}
           />
         ) : (
-          <ErrorState
+          <ErrorNotice
             message="Could not load newer replies."
             primary={{ label: "Retry newer replies", onPress: thread.loadMore }}
           />
@@ -274,7 +275,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
                   controls={{ accountId: account.id, refresh: reload }}
                 />
               ) : thread.header.isError ? (
-                <ErrorState
+                <ErrorNotice
                   message="Could not open this Opinion."
                   primary={{ label: "Try again", onPress: () => void reload() }}
                 />
@@ -296,7 +297,7 @@ function Thread({ account, opinionId }: { account: SessionAccount; opinionId: st
                 primary={{ label: "Try again", onPress: () => void reload() }}
               />
             ) : (
-              <EmptyState title="No replies yet" />
+              <EmptyState icon="message-circle" title="No replies yet" />
             )
           }
           renderItem={({ item }) => (
@@ -415,6 +416,7 @@ export function OpinionThreadScreen({ opinionIdParam }: { opinionIdParam: unknow
     return (
       <Screen edges={[...EDGES]}>
         <ErrorState
+          icon="info"
           title="Invalid Opinion link"
           message="This Opinion link is not valid."
           primary={{ label: "Go to Feed", onPress: () => router.replace(FEED_HREF) }}

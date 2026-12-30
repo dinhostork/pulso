@@ -54,6 +54,7 @@ export function InvalidStoryLink() {
   return (
     <Screen edges={[...EDGES]}>
       <ErrorState
+        icon="info"
         message="This Story link is not valid."
         primary={{ label: "Go to Feed", onPress: () => router.replace(FEED_HREF) }}
         title="Story not found"
@@ -70,6 +71,7 @@ export function StoryLoadError({ error, onRetry }: { error: unknown; onRetry: ()
   if (status === 404 || status === 410) {
     return (
       <ErrorState
+        icon="info"
         message={
           status === 404
             ? "This Story does not exist. The link may be out of date."

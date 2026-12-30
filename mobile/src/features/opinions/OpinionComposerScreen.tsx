@@ -13,10 +13,11 @@ import {
 
 import { useMobileApi } from "@/api/MobileApiProvider";
 import { ApiError } from "@/api/errors";
-import type { Participation, PositionValue } from "@/api/types";
+import { POSITION_VALUES, type Participation, type PositionValue } from "@/api/types";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
+import { POSITIONS } from "@/components/positions";
 import { Screen } from "@/components/Screen";
 import { ErrorState, LoadingState } from "@/components/StatusState";
 import { InvalidStoryLink } from "@/features/stories/StoryScreens";
@@ -33,13 +34,6 @@ import { useOpinionWrite, type OpinionIntent } from "./useOpinionWrite";
 import { useStoryParticipation } from "./useStoryOpinions";
 import { queryKeys } from "@/server-state/query";
 import { useQueryClient } from "@tanstack/react-query";
-
-const POSITIONS: [PositionValue, string][] = [
-  ["SUPPORT", "Support"],
-  ["OPPOSE", "Oppose"],
-  ["PARTIAL", "Partly"],
-  ["UNDECIDED", "Still forming a view"],
-];
 
 const TEXT_ERRORS: Record<DiscussionTextError, string> = {
   empty: "Write an argument.",
@@ -343,12 +337,12 @@ function Composer({
             accessibilityLabel="Your position"
             style={styles.group}
           >
-            {POSITIONS.map(([value, label], index) => (
+            {POSITION_VALUES.map((value, index) => (
               <Pressable
                 key={value}
                 ref={index === 0 ? firstRadio : undefined}
                 accessibilityRole="radio"
-                accessibilityLabel={label}
+                accessibilityLabel={POSITIONS[value].name}
                 accessibilityState={{ checked: position === value, disabled: !editable }}
                 disabled={!editable}
                 onPress={() => {
@@ -364,7 +358,7 @@ function Composer({
                   color={position === value ? "brandPrimary" : "borderStrong"}
                   name={position === value ? "circle-dot" : "circle"}
                 />
-                <AppText style={styles.radioText}>{label}</AppText>
+                <AppText style={styles.radioText}>{POSITIONS[value].name}</AppText>
               </Pressable>
             ))}
           </View>

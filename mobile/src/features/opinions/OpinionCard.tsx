@@ -1,21 +1,15 @@
 import { Link, useRouter, type Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
-import type { Opinion, PositionValue } from "@/api/types";
+import type { Opinion } from "@/api/types";
 import { AppText } from "@/components/AppText";
+import { POSITIONS } from "@/components/positions";
 import { countLabel, formatRelativeTime } from "@/features/stories/format";
 import { storyOpinionComposeHref } from "@/navigation/routes";
 import { MIN_TOUCH_TARGET, radius, spacing, useTheme } from "@/theme";
 
 import { ContentActions } from "./ContentActions";
 import { RepresentsMeButton } from "./RepresentsMeButton";
-
-export const POSITION_LABELS: Record<PositionValue, string> = {
-  SUPPORT: "Supports",
-  OPPOSE: "Opposes",
-  PARTIAL: "Partly supports",
-  UNDECIDED: "Undecided",
-};
 
 const TOMBSTONES = {
   DELETED: "This Opinion was deleted.",
@@ -46,7 +40,7 @@ export function OpinionCard({
     opinion.state === "PUBLISHED"
       ? {
           name: opinion.author.display_name ?? "Pulso member",
-          position: POSITION_LABELS[opinion.position],
+          position: POSITIONS[opinion.position].does,
           time: formatRelativeTime(opinion.created_at, now),
           edited: opinion.edited_at !== null,
         }
@@ -111,7 +105,7 @@ function OpinionQuote({ opinion }: { opinion: Opinion }) {
   const { colors } = useTheme();
   if (opinion.state !== "PUBLISHED") return null;
   const name = opinion.author.display_name ?? "Pulso member";
-  const position = POSITION_LABELS[opinion.position];
+  const position = POSITIONS[opinion.position].does;
   return (
     <View
       accessible
